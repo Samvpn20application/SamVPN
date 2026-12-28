@@ -43,11 +43,11 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 private const val TELEGRAM_URL = "https://t.me/SAMVPN20"
-private const val GITHUB_URL = "https://github.com/CluvexStudio"
-private const val APP_SOURCE_URL = "https://github.com/SAMVPN20APP/Samvpn20APP"
-private const val XRAY_SOURCE_URL = "https://github.com/CluvexStudio/Xray-core"
-private const val LIB_SOURCE_URL = "https://github.com/CluvexStudio/AndroidLibXrayLite"
-private const val LICENSE_URL = "https://github.com/SAMVPN20APP/Samvpn20APP/blob/main/LICENSE"
+private const val GITHUB_URL = "https://github.com/Samvpn20application"
+private const val APP_SOURCE_URL = "https://github.com/Samvpn20application/SamVPN"
+private const val XRAY_SOURCE_URL = "https://github.com/XTLS/Xray-core"
+private const val LIB_SOURCE_URL = "https://github.com/2dust/AndroidLibXrayLite"
+private const val LICENSE_URL = "https://github.com/Samvpn20application/SamVPN/blob/main/LICENSE"
 
 @Composable
 internal fun AboutPage(contentPadding: PaddingValues, modifier: Modifier) {
@@ -79,17 +79,17 @@ internal fun AboutPage(contentPadding: PaddingValues, modifier: Modifier) {
         SettingsGroup(stringResource(Res.string.about_source_title)) {
             SettingsMenuRow(
                 title = stringResource(Res.string.about_source_app),
-                subtitle = "github.com/SAMVPN20APP/Samvpn20APP",
+                subtitle = "github.com/Samvpn20application/SamVPN",
                 art = SettingsArts.AppSource,
             ) { platform.openUri(APP_SOURCE_URL) }
             SettingsMenuRow(
                 title = stringResource(Res.string.about_source_xray),
-                subtitle = "github.com/CluvexStudio/Xray-core",
+                subtitle = "github.com/XTLS/Xray-core",
                 art = SettingsArts.Core,
             ) { platform.openUri(XRAY_SOURCE_URL) }
             SettingsMenuRow(
                 title = stringResource(Res.string.about_source_lib),
-                subtitle = "github.com/CluvexStudio/AndroidLibXrayLite",
+                subtitle = "github.com/2dust/AndroidLibXrayLite",
                 art = SettingsArts.SingBox,
             ) { platform.openUri(LIB_SOURCE_URL) }
             SettingsMenuRow(

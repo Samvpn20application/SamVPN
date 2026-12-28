@@ -28,7 +28,7 @@ import dev.cluvex.zedsecure.ui.platform.LocalPlatform
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-private const val POLICY_URL = "https://github.com/SAMVPN20APP/Samvpn20APP/blob/main/PRIVACY.md"
+private const val POLICY_URL = "https://github.com/Samvpn20application/SamVPN/blob/main/PRIVACY.md"
 
 @Composable
 fun PrivacyPage(

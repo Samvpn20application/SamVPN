@@ -1,5 +1,7 @@
 package dev.cluvex.zedsecure.ui.glass
 
+import dev.cluvex.zedsecure.shared.resources.samvpn_logo
+import androidx.compose.ui.draw.clip
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -424,16 +426,9 @@ private fun rememberZMotion(animate: Boolean, busy: Boolean): ZMotion {
 
 @Composable
 fun GlassZMark(color: Color, modifier: Modifier = Modifier) {
-    Canvas(modifier) {
-        val s = minOf(size.width / ZW, size.height / ZH)
-        val dx = (size.width - ZW * s) / 2f
-        val dy = (size.height - ZH * s) / 2f
-        withTransform({
-            translate(dx, dy)
-            scale(s, s, Offset.Zero)
-            translate(-ZX, -ZY)
-        }) {
-            drawPath(ZedPath, color)
-        }
-    }
+    androidx.compose.foundation.Image(
+        org.jetbrains.compose.resources.painterResource(dev.cluvex.zedsecure.shared.resources.Res.drawable.samvpn_logo),
+        contentDescription = null,
+        modifier = modifier.clip(androidx.compose.foundation.shape.CircleShape),
+    )
 }

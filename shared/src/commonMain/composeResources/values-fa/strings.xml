@@ -272,7 +272,7 @@
     <string name="group_manual">دستی</string>
 
     <string name="about_version">نسخه %1$s</string>
-    <string name="about_built_on">سام وی‌پی‌ان بر پایهٔ ZedSecure ساخت Cluvex Studio است (AGPL-3.0). ساخته شده بر پایهٔ هسته‌های Xray و sing-box، همراه با Psiphon، Tor، Snowflake، obfs4، Conjure، DNSTT، VayDNS، MasterDNS، AmneziaWG، OpenVPN، OpenConnect و IKEv2.</string>
+    <string name="about_built_on">سام وی‌پی‌ان — اتصال سریع و امن. متن‌باز (AGPL-3.0).</string>
     <string name="about_telegram">کانال تلگرام</string>
     <string name="about_github">گیت‌هاب</string>
     <string name="about_source_title">هستهٔ اوپن‌سورس</string>
@@ -1597,7 +1597,7 @@
     <string name="bento_updated_days">%1$d روز پیش به‌روز شد</string>
     <string name="bento_group_look">ظاهر بنتو</string>
     <string name="bento_palette_title">پالت رنگ</string>
-    <string name="bento_palette_brand">ZedLime</string>
+    <string name="bento_palette_brand">SamLime</string>
     <string name="bento_palette_accent">رنگ تأکیدی</string>
     <string name="bento_palette_pastel">پاستلی</string>
     <string name="bento_palette_vivid">پررنگ</string>

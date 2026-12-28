@@ -1605,7 +1605,7 @@
     <string name="bento_updated_days">%1$d 天前更新</string>
     <string name="bento_group_look">Bento 外观</string>
     <string name="bento_palette_title">配色</string>
-    <string name="bento_palette_brand">ZedLime</string>
+    <string name="bento_palette_brand">SamLime</string>
     <string name="bento_palette_accent">强调色</string>
     <string name="bento_palette_pastel">柔和</string>
     <string name="bento_palette_vivid">鲜艳</string>

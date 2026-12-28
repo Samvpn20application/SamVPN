@@ -859,11 +859,11 @@ class ConfigRepository(private val store: KeyValueStore) {
             ?: throw IllegalArgumentException("invalid zedsecure:// link")
         val name = payload.name
         return when (val src = payload.source) {
-            is ProfileSource.Psiphon -> { addPsiphon(src.settings, name); 1 }
-            is ProfileSource.DnsTunnel -> { addDnsTunnel(src.settings, name); 1 }
-            is ProfileSource.Tor -> { addTor(name); 1 }
+            is ProfileSource.Psiphon -> throw IllegalArgumentException("not supported in SamVPN")
+            is ProfileSource.DnsTunnel -> throw IllegalArgumentException("not supported in SamVPN")
+            is ProfileSource.Tor -> throw IllegalArgumentException("not supported in SamVPN")
             is ProfileSource.Ssh -> { addSsh(src.settings, name); 1 }
-            is ProfileSource.MasterDns -> { addMasterDns(src.settings, name); 1 }
+            is ProfileSource.MasterDns -> throw IllegalArgumentException("not supported in SamVPN")
             is ProfileSource.OpenConnect -> { addOpenConnect(src.settings, name); 1 }
             is ProfileSource.Ikev2 -> { addIkev2(src.settings, name); 1 }
             is ProfileSource.ProxyChain, is ProfileSource.CrossChain -> {
@@ -1801,7 +1801,7 @@ class ConfigRepository(private val store: KeyValueStore) {
             isLocked = true,
             note = meta.note.takeIf { it.isNotBlank() },
         )
-        when (VpnProfile.sourceOfPayload(payload) ?: throw ConfigParseException("This locked config holds a format ZedSecure cannot run")) {
+        when (VpnProfile.sourceOfPayload(payload) ?: throw ConfigParseException("This locked config holds a format SamVPN cannot run")) {
             is ProfileSource.Link, is ProfileSource.RawJson, is ProfileSource.SingBox -> profile.toXrayConfigJson()
             else -> Unit
         }

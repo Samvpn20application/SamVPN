@@ -913,18 +913,18 @@ fun NoirServersAddSheet(
 // SamVPN: removed                 add(NoirServersAddEntry(GlassIcons.Bolt, Res.string.psiphon_add_title, onPsiphon, free = true))
 // SamVPN: removed                 add(NoirServersAddEntry(GlassIcons.Layers, Res.string.tor_add_title, onTor, free = true))
                 add(NoirServersAddEntry(GlassIcons.Code, Res.string.ssh_add_title, onSsh))
-                add(NoirServersAddEntry(GlassIcons.Cloud, Res.string.warp_add_title, onWarp, free = true))
+// SamVPN: removed                 add(NoirServersAddEntry(GlassIcons.Cloud, Res.string.warp_add_title, onWarp, free = true))
                 if (platform.supportsSniSpoof) add(NoirServersAddEntry(GlassIcons.Wand, Res.string.snispoof_add_title, onSniSpoof))
             },
         )
-        ServersAddGroup(
-            Res.string.add_group_dns,
-            free,
-            listOf(
-                NoirServersAddEntry(GlassIcons.Globe, Res.string.dns_tunnel_add_title, onDnsTunnel),
-                NoirServersAddEntry(GlassIcons.Antenna, Res.string.master_dns_add_title, onMasterDns),
-            ),
-        )
+// SamVPN: removed         ServersAddGroup(
+// SamVPN: removed             Res.string.add_group_dns,
+// SamVPN: removed             free,
+// SamVPN: removed             listOf(
+// SamVPN: removed                 NoirServersAddEntry(GlassIcons.Globe, Res.string.dns_tunnel_add_title, onDnsTunnel),
+// SamVPN: removed                 NoirServersAddEntry(GlassIcons.Antenna, Res.string.master_dns_add_title, onMasterDns),
+// SamVPN: removed             ),
+// SamVPN: removed         )
         ServersAddGroup(
             Res.string.add_group_vpn,
             free,

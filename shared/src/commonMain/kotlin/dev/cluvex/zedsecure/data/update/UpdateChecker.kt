@@ -22,7 +22,7 @@ object PlayStore {
 enum class Distribution { PlayStore, GitHub, AppStore }
 
 object GitHubReleases {
-    const val REPO = "SAMVPN20APP/Samvpn20APP"
+    const val REPO = "Samvpn20application/SamVPN"
 
     const val PROJECT_URL = "https://github.com/$REPO"
 

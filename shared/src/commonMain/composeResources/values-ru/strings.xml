@@ -1605,7 +1605,7 @@
     <string name="bento_updated_days">обновлено %1$d дн. назад</string>
     <string name="bento_group_look">Вид Bento</string>
     <string name="bento_palette_title">Палитра</string>
-    <string name="bento_palette_brand">ZedLime</string>
+    <string name="bento_palette_brand">SamLime</string>
     <string name="bento_palette_accent">Акцент</string>
     <string name="bento_palette_pastel">Пастель</string>
     <string name="bento_palette_vivid">Яркая</string>
