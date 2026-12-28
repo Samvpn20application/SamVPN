@@ -91,19 +91,19 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Deb, TargetFormat.Rpm, TargetFormat.AppImage, TargetFormat.Msi, TargetFormat.Dmg)
             modules("java.net.http", "jdk.localedata")
-            packageName = "ZedSecure"
+            packageName = "SamVPN"
             packageVersion = zedVersion
-            description = "ZedSecure VPN client"
-            vendor = "Cluvex Studio"
+            description = "SamVPN VPN client"
+            vendor = "SamVPN"
             linux {
                 iconFile.set(project.file("icons/zedsecure.png"))
-                packageName = "zedsecure"
+                packageName = "samvpn"
                 menuGroup = "Network"
                 shortcut = true
             }
             windows {
                 iconFile.set(project.file("icons/zedsecure.ico"))
-                menuGroup = "ZedSecure"
+                menuGroup = "SamVPN"
                 shortcut = true
             }
             macOS {

@@ -91,7 +91,7 @@ object LinuxBroker {
                 }
                 Outcome.Dismissed -> return false
                 Outcome.Refused -> {
-                    println("[$LABEL] polkit did not authorise this account; ZedSecure will ask for the sudo password itself from now on")
+                    println("[$LABEL] polkit did not authorise this account; SamVPN will ask for the sudo password itself from now on")
                     setPrefersSudo()
                 }
                 Outcome.Failed -> return false

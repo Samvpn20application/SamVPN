@@ -100,7 +100,7 @@ object DesktopProbe {
         val host = uri.host ?: return -1
         val port = if (uri.port > 0) uri.port else if (https) 443 else 80
         val path = (uri.rawPath?.takeIf { it.isNotEmpty() } ?: "/") + (uri.rawQuery?.let { "?$it" } ?: "")
-        val request = ("GET $path HTTP/1.1\r\nHost: $host\r\nUser-Agent: ZedSecure\r\n" +
+        val request = ("GET $path HTTP/1.1\r\nHost: $host\r\nUser-Agent: SamVPN\r\n" +
             "Accept: */*\r\nConnection: keep-alive\r\n\r\n").toByteArray()
         var best = -1L
         val coldStart = System.nanoTime()
