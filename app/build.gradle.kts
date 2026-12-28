@@ -43,7 +43,7 @@ android {
                 keyPassword = keystoreProperties["keyPassword"] as String
                 enableV1Signing = true
                 enableV2Signing = true
-                enableV3Signing = true
+                enableV3Signing = false
             }
         }
     }
