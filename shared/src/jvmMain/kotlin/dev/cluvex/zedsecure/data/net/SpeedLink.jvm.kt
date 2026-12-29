@@ -72,7 +72,7 @@ private class JvmSpeedLink(private val host: String, private val socksPort: Int?
         val head = buildString {
             append(method).append(' ').append(path).append(" HTTP/1.1\r\n")
             append("Host: ").append(host).append("\r\n")
-            append("User-Agent: ZedSecure-SpeedTest\r\n")
+            append("User-Agent: SamVPN-SpeedTest\r\n")
             append("Accept: */*\r\n")
             append("Accept-Encoding: identity\r\n")
             append("Origin: https://").append(host).append("\r\n")

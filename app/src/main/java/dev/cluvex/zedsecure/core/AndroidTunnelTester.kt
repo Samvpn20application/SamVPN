@@ -61,7 +61,7 @@ class AndroidTunnelTester : TunnelTester {
                         return@withContext TunnelProbe(ok = true, setupMs = setup, totalMs = elapsed(start))
                     }
                     if (!full) return@withContext TunnelProbe(ok = true, setupMs = setup, totalMs = setup)
-                    out.write("GET ${target.path} HTTP/1.1\r\nHost: ${target.host}\r\nUser-Agent: ZedSecure\r\nConnection: close\r\n\r\n".toByteArray())
+                    out.write("GET ${target.path} HTTP/1.1\r\nHost: ${target.host}\r\nUser-Agent: SamVPN\r\nConnection: close\r\n\r\n".toByteArray())
                     out.flush()
                     val status = readLine(inp)
                     val code = status.split(' ').getOrNull(1)?.toIntOrNull() ?: 0

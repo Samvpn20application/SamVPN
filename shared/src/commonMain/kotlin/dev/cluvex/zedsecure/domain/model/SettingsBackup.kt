@@ -7,7 +7,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 
 object SettingsBackup {
-    const val FILE_NAME = "zedsecure-settings.json"
+    const val FILE_NAME = "samvpn-settings.json"
     private const val MARK = "zedsecureSettings"
     private const val VERSION = 1
 

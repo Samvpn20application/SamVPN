@@ -225,6 +225,7 @@ internal fun NoirHome(
     originCode: String? = null,
     onRefreshPing: () -> Unit = {},
     onShowSites: (() -> Unit)? = null,
+    samSub: Subscription? = null,
 ) {
     val look = LocalNoirLook.current
     val c = look.colors
@@ -451,6 +452,10 @@ internal fun NoirHome(
                         Spacer(Modifier.height(12.dp))
                         LockedNote(lockedNote)
                     }
+                    dev.cluvex.zedsecure.ui.sam.SamNoirChip(
+                        samSub,
+                        Modifier.padding(top = 12.dp).align(Alignment.CenterHorizontally),
+                    )
                     blocks.forEachIndexed { i, block ->
                         if (!(i == 0 && block == NoirBlock.Board)) {
                             val order = 5 + i
@@ -490,7 +495,8 @@ internal fun NoirHome(
                                     )
                                 }
                                 NoirBlock.Plan -> {
-                                    val sub = active?.subscription?.takeIf { it.used != null || it.expireAt != null }
+                                    // SamVPN: the plan is shown by SamNoirChip above.
+                                    val sub: Subscription? = null
                                     if (sub != null) {
                                         Spacer(Modifier.height(20.dp))
                                         PlanBlock(sub, onBrowseConfigs, Modifier.rise(order))

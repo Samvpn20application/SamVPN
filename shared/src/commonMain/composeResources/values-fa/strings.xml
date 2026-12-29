@@ -417,13 +417,13 @@
     <string name="mode_vpn_explained">VPN</string>
     <string name="mode_vpn_explained_body">یک تونل سیستمی می‌سازد تا همهٔ برنامه‌ها از آن عبور کنند. انتخاب معمول همین است.</string>
     <string name="mode_proxy_explained">فقط پروکسی</string>
-    <string name="mode_proxy_explained_body">پروکسی محلی SOCKS (و در صورت فعال بودن، HTTP) را بدون تونل اجرا می‌کند. فقط برنامه‌هایی که به این پورت وصلشان کنید عبور می‌کنند. با Xray، سایفون، Tor، SSH، DNSTT، VayDNS و MasterDNS کار می‌کند؛ sing-box، OpenConnect، IKEv2 و زنجیره‌ها همیشه به‌صورت VPN اجرا می‌شوند.</string>
+    <string name="mode_proxy_explained_body">پروکسی محلی SOCKS (و در صورت فعال بودن، HTTP) را بدون تونل اجرا می‌کند. فقط برنامه‌هایی که به این پورت وصلشان کنید عبور می‌کنند. با کانفیگ‌های Xray و SSH کار می‌کند؛ sing-box، OpenConnect، IKEv2 و زنجیره‌ها همیشه به‌صورت VPN اجرا می‌شوند.</string>
     <string name="mode_system_proxy">پروکسی سیستم</string>
     <string name="mode_system_proxy_body">پروکسی سیستم را روی GNOME، KDE، ویندوز یا مک تنظیم می‌کند. مرورگرها و بیشتر برنامه‌ها از آن پیروی می‌کنند و دسترسی مدیر لازم نیست. حالت پیش‌فرض همین است.</string>
     <string name="mode_socks">فقط SOCKS</string>
     <string name="mode_socks_body">فقط یک پروکسی SOCKS و HTTP محلی روی 127.0.0.1 باز می‌کند و چیز دیگری را تغییر نمی‌دهد. هر برنامه را خودتان روی آن تنظیم کنید.</string>
     <string name="mode_tun">TUN (VPN)</string>
-    <string name="mode_tun_body">همهٔ برنامه‌ها را از یک کارت شبکهٔ مجازی عبور می‌دهد، حتی برنامه‌هایی که پروکسی سیستم را نادیده می‌گیرند. در هر اجرای SamVPN فقط یک‌بار دسترسی مدیر سیستم می‌خواهد. در ویندوز و مک، Tor و سایفون، و زنجیره‌هایی که با آن‌ها شروع می‌شوند، همچنان از پروکسی سیستم استفاده می‌کنند.</string>
+    <string name="mode_tun_body">همهٔ برنامه‌ها را از یک کارت شبکهٔ مجازی عبور می‌دهد، حتی برنامه‌هایی که پروکسی سیستم را نادیده می‌گیرند. در هر اجرای SamVPN فقط یک‌بار دسترسی مدیر سیستم می‌خواهد.</string>
     <string name="mode_tun_system_proxy">پروکسی سیستم هم تنظیم شود</string>
     <string name="mode_tun_system_proxy_sum">برنامه‌هایی که پروکسی سیستم را می‌خوانند، مثل کروم، تا وقتی تونل وصل است از همین اتصال استفاده می‌کنند. با قطع اتصال پاک می‌شود.</string>
     <string name="tray_server">سرور</string>
@@ -827,7 +827,7 @@
     <string name="openconnect_auth_title">احراز هویت</string>
     <string name="action_ok">باشه</string>
     <string name="real_delay_note_title">تاخیر واقعی چیست</string>
-    <string name="real_delay_note_body">تاخیر واقعی فقط روی کانفیگ‌هایی اندازه‌گیری می‌شود که با هستهٔ Xray کار می‌کنند\nتور و سایفون و تونل‌های DNS و SSH و OpenConnect و IKEv2 موتور جداگانهٔ خودشان را دارند و برای آن‌ها عددی نشان داده نمی‌شود\nپس اگر کنار سروری عددی ندیدی به این معنی نیست که خراب است</string>
+    <string name="real_delay_note_body">تاخیر واقعی فقط روی کانفیگ‌هایی اندازه‌گیری می‌شود که با هستهٔ Xray کار می‌کنند\nSSH و OpenConnect و IKEv2 موتور جداگانهٔ خودشان را دارند و برای آن‌ها عددی نشان داده نمی‌شود\nپس اگر کنار سروری عددی ندیدی به این معنی نیست که خراب است</string>
 
     <string name="personalize_tiles_title">کاشی‌های ترافیک خانه</string>
     <string name="personalize_title">شخصی‌سازی</string>
@@ -1081,7 +1081,7 @@
     <string name="privacy_nocollect_title">جمع‌آوری نمی‌شود</string>
     <string name="privacy_nocollect_body">اپ هیچ کتابخانهٔ آنالیتیکس، تله‌متری، گزارش کرش، تبلیغات یا ردیابی ندارد، و اصلاً حساب کاربری‌ای وجود ندارد که با آن شناسایی شوی.</string>
     <string name="privacy_third_title">قابلیت‌های اختیاری با سرویس‌های دیگر تماس می‌گیرند</string>
-    <string name="privacy_third_body">تشخیص موقعیت، تست سرعت (کلودفلر)، دانلود قوانین مسیریابی (گیت‌هاب)، بررسی به‌روزرسانی (صفحهٔ گوگل‌پلی) و DNS یا زیرساخت Tor که انتخاب کرده‌ای، هرکدام به بیرون وصل می‌شوند و IP تو را می‌بینند.</string>
+    <string name="privacy_third_body">تشخیص موقعیت، تست سرعت (کلودفلر)، دانلود قوانین مسیریابی (گیت‌هاب)، بررسی به‌روزرسانی (گیت‌هاب) و DNS انتخابی تو، هرکدام به بیرون وصل می‌شوند و IP تو را می‌بینند.</string>
     <string name="privacy_perm_title">فهرست اپ‌های نصب‌شده</string>
     <string name="privacy_perm_body">پروکسی per-app فقط برای نمایش فهرست، اپ‌های نصب‌شده را می‌خواند. این کار روی خود دستگاه انجام می‌شود و هرگز ارسال نمی‌شود؛ فقط انتخاب تو ذخیره می‌شود.</string>
     <string name="privacy_deviceid_title">شناسهٔ دستگاه</string>
@@ -1110,7 +1110,7 @@
     <string name="connect_style_bar">نوار</string>
     <string name="connect_style_icon">آیکون</string>
     <string name="connect_style_switch">کلید</string>
-    <string name="connect_style_hero_note">دکمهٔ جدا ندارد. برای اتصال روی هستهٔ Z بزنید.</string>
+    <string name="connect_style_hero_note">دکمهٔ جدا ندارد. برای اتصال روی SV بزنید.</string>
     <string name="theme_profile_title">تم‌های آماده</string>
     <string name="theme_profile_sub">یک ست رنگ آماده. بعدش هر رنگ را می‌توانید جدا تغییر دهید.</string>
     <string name="theme_profile_none">پیش‌فرض</string>
@@ -1419,7 +1419,7 @@
     <string name="tour_set_routing_title">مسیریابی</string>
     <string name="tour_set_routing_body">قانون‌های این‌که چه ترافیکی از تونل برود و چه چیزی مستقیم، لیست جدا برای هر برنامه، و فایل‌های geoip و geosite که قانون‌ها با آن‌ها تطبیق می‌شوند.</string>
     <string name="tour_set_tunnels_title">تونل‌ها</string>
-    <string name="tour_set_tunnels_body">تونل‌های DNS (VayDNS و DNSTT) و ریزالورشان، Tor با پل‌ها و Snowflake، و رمز و فشرده‌سازی و کانال‌های تونل SSH.</string>
+    <string name="tour_set_tunnels_body">رمز، فشرده‌سازی و کانال‌های تونل SSH.</string>
     <string name="tour_set_core_title">هسته</string>
     <string name="tour_set_core_body">آدرس تونل و MTU و DNS؛ ورودی SOCKS و sniffing و سطح لاگ؛ مالتی‌پلکس؛ تکه‌تکه‌کردن TLS؛ بخش sing-box؛ این‌که Auto چطور سرور را انتخاب و عوض می‌کند؛ و آدرس‌های تست تأخیر و اتصال خودکار.</string>
     <string name="tour_set_tools_title">نقشه و تست سرعت</string>
@@ -1437,7 +1437,7 @@
     <string name="tour_servers_tab_title">سرورهای تو</string>
     <string name="tour_servers_tab_body">هر چیزی دربارهٔ سرورها در این تب است.</string>
     <string name="tour_add_title">افزودن سرور</string>
-    <string name="tour_add_body">لینک را paste کن، QR اسکن کن، فایل باز کن (‎.ovpn، ‎.json)، دستی بساز، یا Psiphon و Tor و تونل DNS و OpenConnect و بقیه را اضافه کن.</string>
+    <string name="tour_add_body">لینک اشتراک SamVPN را paste کن، QR اسکن کن، فایل (‎.json) باز کن، یا کانفیگ را دستی اضافه کن.</string>
     <string name="tour_subs_title">اشتراک‌ها</string>
     <string name="tour_subs_body">لینک اشتراک را اینجا اضافه کن. همین صفحه حجم باقی‌مانده را نشان می‌دهد، به‌روزرسانی و تغییر نام می‌کند، گروه می‌سازد، و حذف هم همین‌جاست.</string>
     <string name="tour_ping_title">تست سرورها</string>
@@ -1833,7 +1833,7 @@
     <string name="glass_tinted">مات</string>
     <string name="glass_material_foot">حالت شفاف بیشتر پشت شیشه را نشان می‌دهد. حالت مات پررنگ‌تر است و خواندنش راحت‌تر است.</string>
     <string name="glass_connect_control">دکمهٔ اتصال</string>
-    <string name="glass_control_z">Z</string>
+    <string name="glass_control_z">SV</string>
     <string name="glass_control_button">دکمه</string>
     <string name="glass_control_switch">کلید</string>
     <string name="glass_control_slider">کشویی</string>
@@ -1867,7 +1867,7 @@
     <string name="glass_tint_brown">قهوه‌ای</string>
     <string name="glass_tint_graphite">گرافیتی</string>
     <string name="glass_choose_server">یک سرور انتخاب کنید</string>
-    <string name="glass_tap_to_connect">برای اتصال روی Z بزنید</string>
+    <string name="glass_tap_to_connect">برای اتصال روی SV بزنید</string>
     <string name="glass_connection">اتصال</string>
     <string name="glass_test">تست</string>
     <string name="glass_testing">در حال تست…</string>
@@ -2169,4 +2169,23 @@
     <string name="aether_keys_api_hint">درخواست کلید جدید به کجا برود. خالی بگذارید تا آدرس خود کلودفلر استفاده شود.</string>
     <string name="aether_api_address_hint">یک IP یا نام دامنه، با پورت یا بدون آن</string>
     <string name="aether_tools_on_connect">روی این دستگاه اسکن اندپوینت و گرفتن کلید هنگام اتصال انجام می‌شود</string>
+    <string name="sam_renew">تمدید اشتراک</string>
+    <string name="sam_support">پشتیبانی</string>
+    <string name="sam_channel">کانال</string>
+    <string name="sam_plan_title">اشتراک شما</string>
+    <string name="sam_days_label">روزهای باقی‌مانده</string>
+    <string name="sam_days_value">%1$s روز</string>
+    <string name="sam_traffic_label">حجم باقی‌مانده</string>
+    <string name="sam_unlimited">نامحدود</string>
+    <string name="sam_expired">منقضی شده</string>
+    <string name="sam_no_expiry">بدون تاریخ انقضا</string>
+    <string name="sam_warn_badge">نیاز به تمدید</string>
+    <string name="sam_warn_title">اشتراک SamVPN شما رو به اتمام است</string>
+    <string name="sam_warn_days">اشتراک شما %1$s روز دیگر تمام می‌شود. برای قطع نشدن اتصال، تمدید کنید.</string>
+    <string name="sam_warn_traffic">کمتر از ده درصد حجم شما باقی مانده است (%1$s).</string>
+    <string name="sam_warn_expired">اشتراک شما تمام شده است. برای اتصال دوباره، تمدید کنید.</string>
+    <string name="sam_warn_banner">اشتراک شما رو به اتمام است. برای تمدید روی «تمدید اشتراک» بزنید.</string>
+    <string name="sam_used_of">%1$s مصرف‌شده از %2$s</string>
+    <string name="sam_announce_open">باز کردن</string>
+    <string name="sam_announce_close">بستن</string>
 </resources>

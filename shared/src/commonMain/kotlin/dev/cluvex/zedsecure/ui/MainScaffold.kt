@@ -380,6 +380,14 @@ fun MainScaffold(
                         else TopDestination.Servers
                     },
                     onSecretUnlocked = { spaceUnlocked = true },
+                    samSubscription = dev.cluvex.zedsecure.ui.sam.SamSubs.pick(
+                        activeProfile?.let { p ->
+                            p.subscriptionId.ifBlank { p.autoSelectSettings()?.subscriptionId.orEmpty() }
+                                .takeIf { it.isNotBlank() }
+                                ?.let { id -> subscriptions.firstOrNull { it.id == id } }
+                        },
+                        subscriptions,
+                    ),
                     bentoActive = activeProfile?.let { p ->
                         dev.cluvex.zedsecure.ui.bento.BentoActiveServer(
                             name = homeName ?: p.name,

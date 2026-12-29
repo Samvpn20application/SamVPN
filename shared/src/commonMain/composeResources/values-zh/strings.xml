@@ -297,14 +297,14 @@
     <string name="mode_vpn_explained">VPN</string>
     <string name="mode_vpn_explained_body">创建系统隧道，路由所有应用的流量。这是常规选择。</string>
     <string name="mode_proxy_explained">仅代理</string>
-    <string name="mode_proxy_explained_body">运行本地 SOCKS 代理（开启后还有 HTTP），不建立隧道。只有指向该端口的应用才会走代理。适用于 Xray、Psiphon、Tor、SSH、DNSTT、VayDNS 和 MasterDNS；sing-box、OpenConnect、IKEv2 和链式连接始终以 VPN 方式运行。</string>
+    <string name="mode_proxy_explained_body">运行本地 SOCKS 代理（开启后还有 HTTP），不建立隧道。只有指向该端口的应用才会走代理。适用于 Xray 和 SSH 配置；sing-box、OpenConnect、IKEv2 和链式连接始终以 VPN 方式运行。</string>
 
     <string name="mode_system_proxy">系统代理</string>
     <string name="mode_system_proxy_body">在 GNOME、KDE、Windows 或 macOS 上设置系统代理。浏览器和大多数应用会遵循它，无需管理员权限。这是默认模式。</string>
     <string name="mode_socks">仅 SOCKS</string>
     <string name="mode_socks_body">只在 127.0.0.1 上开启本地 SOCKS 和 HTTP 代理，不做其他更改。请自行在各应用中设置。</string>
     <string name="mode_tun">TUN（VPN）</string>
-    <string name="mode_tun_body">通过虚拟网卡转发所有应用的流量，包括忽略系统代理的应用。SamVPN 每次运行只需要一次管理员权限。在 Windows 和 macOS 上，Tor 和 Psiphon，以及以它们开头的链，仍使用系统代理。</string>
+    <string name="mode_tun_body">通过虚拟网卡转发所有应用的流量，包括忽略系统代理的应用。SamVPN 每次运行只需要一次管理员权限。</string>
     <string name="mode_tun_system_proxy">同时设置系统代理</string>
     <string name="mode_tun_system_proxy_sum">隧道连接期间，读取系统代理的应用（如 Chrome）也使用同一连接。断开时会清除。</string>
     <string name="tray_server">服务器</string>
@@ -835,7 +835,7 @@
     <string name="openconnect_auth_title">身份验证</string>
     <string name="action_ok">确定</string>
     <string name="real_delay_note_title">关于真实延迟</string>
-    <string name="real_delay_note_body">真实延迟只测量运行在 Xray 内核上的配置\nTor 和 Psiphon 以及 DNS 隧道 SSH OpenConnect 和 IKEv2 各自使用独立的引擎 所以不会显示数值\n如果服务器旁边没有数值 并不代表这个服务器有问题</string>
+    <string name="real_delay_note_body">真实延迟只测量运行在 Xray 内核上的配置\nSSH OpenConnect 和 IKEv2 各自使用独立的引擎 所以不会显示数值\n如果服务器旁边没有数值 并不代表这个服务器有问题</string>
 
     <string name="personalize_tiles_title">主页流量卡片</string>
     <string name="personalize_title">个性化</string>
@@ -1089,7 +1089,7 @@
     <string name="privacy_nocollect_title">不会收集</string>
     <string name="privacy_nocollect_body">应用不含任何分析、遥测、崩溃上报、广告或追踪库，也没有可用于识别你的账号。</string>
     <string name="privacy_third_title">可选功能会连接第三方</string>
-    <string name="privacy_third_body">位置查询、测速（Cloudflare）、路由规则下载（GitHub）、更新检查（Google Play 页面）以及你选择的 DNS 或 Tor 基础设施都会向外连接，并且必然会看到你的 IP 地址。</string>
+    <string name="privacy_third_body">位置查询、测速（Cloudflare）、路由规则下载（GitHub）、更新检查（GitHub）以及你选择的 DNS 都会向外连接，并且会看到你的 IP 地址。</string>
     <string name="privacy_perm_title">已安装应用列表</string>
     <string name="privacy_perm_body">分应用代理读取已安装应用仅为向你展示列表。读取在设备上完成，绝不外传；仅保存你的选择。</string>
     <string name="privacy_deviceid_title">设备 ID</string>
@@ -1118,7 +1118,7 @@
     <string name="connect_style_bar">长条</string>
     <string name="connect_style_icon">图标</string>
     <string name="connect_style_switch">开关</string>
-    <string name="connect_style_hero_note">没有独立按钮，点 Z 核心即可连接。</string>
+    <string name="connect_style_hero_note">没有独立按钮，点 SV 核心即可连接。</string>
     <string name="theme_profile_title">预设主题</string>
     <string name="theme_profile_sub">现成的配色。应用后每个颜色仍可单独修改。</string>
     <string name="theme_profile_none">默认</string>
@@ -1427,7 +1427,7 @@
     <string name="tour_set_routing_title">路由</string>
     <string name="tour_set_routing_body">决定哪些流量走隧道、哪些直连的规则，按应用分流的名单，以及规则所依据的 geoip 和 geosite 文件。</string>
     <string name="tour_set_tunnels_title">隧道</string>
-    <string name="tour_set_tunnels_body">DNS 隧道（VayDNS 与 DNSTT）及其解析器、带网桥和 Snowflake 的 Tor，以及 SSH 隧道的加密、压缩和通道数。</string>
+    <string name="tour_set_tunnels_body">SSH 隧道的加密、压缩和通道数。</string>
     <string name="tour_set_core_title">内核</string>
     <string name="tour_set_core_body">隧道地址、MTU 与 DNS；SOCKS 入站、嗅探与日志级别；多路复用；TLS 分片；sing-box 部分；自动选择如何挑选和切换服务器；以及延迟测试地址与自动连接。</string>
     <string name="tour_set_tools_title">地图与测速</string>
@@ -1445,7 +1445,7 @@
     <string name="tour_servers_tab_title">你的服务器</string>
     <string name="tour_servers_tab_body">与服务器有关的一切都在这个标签页。</string>
     <string name="tour_add_title">添加服务器</string>
-    <string name="tour_add_body">粘贴链接、扫描二维码、打开文件（.ovpn、.json）、手动添加，或设置 Psiphon、Tor、DNS 隧道、OpenConnect 等。</string>
+    <string name="tour_add_body">粘贴 SamVPN 订阅链接、扫描二维码、打开文件（.json）或手动添加配置。</string>
     <string name="tour_subs_title">订阅</string>
     <string name="tour_subs_body">在这里添加订阅链接。同一页面还会显示剩余流量，可刷新、重命名、新建分组或删除。</string>
     <string name="tour_ping_title">测试服务器</string>
@@ -1841,7 +1841,7 @@
     <string name="glass_tinted">着色</string>
     <string name="glass_material_foot">透明会显示更多玻璃后方的内容。着色更实，也更易阅读。</string>
     <string name="glass_connect_control">连接控件</string>
-    <string name="glass_control_z">Z</string>
+    <string name="glass_control_z">SV</string>
     <string name="glass_control_button">按钮</string>
     <string name="glass_control_switch">开关</string>
     <string name="glass_control_slider">滑块</string>
@@ -1875,7 +1875,7 @@
     <string name="glass_tint_brown">棕色</string>
     <string name="glass_tint_graphite">石墨</string>
     <string name="glass_choose_server">选择服务器</string>
-    <string name="glass_tap_to_connect">轻点 Z 连接</string>
+    <string name="glass_tap_to_connect">轻点 SV 连接</string>
     <string name="glass_connection">连接</string>
     <string name="glass_test">测试</string>
     <string name="glass_testing">正在测试…</string>

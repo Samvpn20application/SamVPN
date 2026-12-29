@@ -276,13 +276,13 @@
     <string name="mode_vpn_explained">VPN</string>
     <string name="mode_vpn_explained_body">Crea un túnel del sistema por el que pasan todas las apps. Es la opción habitual.</string>
     <string name="mode_proxy_explained">Solo proxy</string>
-    <string name="mode_proxy_explained_body">Ejecuta el proxy SOCKS local (y HTTP, si está activado) sin túnel. Solo se enrutan las apps que configures para usar el puerto. Funciona con Xray, Psiphon, Tor, SSH, DNSTT, VayDNS y MasterDNS; sing-box, OpenConnect, IKEv2 y las cadenas siempre funcionan como VPN.</string>
+    <string name="mode_proxy_explained_body">Ejecuta el proxy SOCKS local (y HTTP, si está activado) sin túnel. Solo se enrutan las apps que configures para usar el puerto. Funciona con configuraciones Xray y SSH; sing-box, OpenConnect, IKEv2 y las cadenas siempre funcionan como VPN.</string>
     <string name="mode_system_proxy">Proxy del sistema</string>
     <string name="mode_system_proxy_body">Configura el proxy del sistema en GNOME, KDE, Windows o macOS. Los navegadores y la mayoría de las apps lo usan, y no se necesitan permisos de administrador. Es la opción predeterminada.</string>
     <string name="mode_socks">Solo SOCKS</string>
     <string name="mode_socks_body">Solo abre un proxy SOCKS y HTTP local en 127.0.0.1 y no cambia nada más. Configura tú cada app para que lo use.</string>
     <string name="mode_tun">TUN (VPN)</string>
-    <string name="mode_tun_body">Envía todas las apps por un adaptador de red virtual, incluso las que ignoran el proxy del sistema. Pide permisos de administrador una vez por cada inicio de SamVPN. En Windows y macOS, Tor y Psiphon, y las cadenas que empiezan por ellos, siguen usando el proxy del sistema.</string>
+    <string name="mode_tun_body">Envía todas las apps por un adaptador de red virtual, incluso las que ignoran el proxy del sistema. Pide permisos de administrador una vez por cada inicio de SamVPN.</string>
     <string name="mode_tun_system_proxy">Configurar también el proxy del sistema</string>
     <string name="mode_tun_system_proxy_sum">Las apps que leen el proxy del sistema, como Chrome, usan la misma conexión mientras el túnel está activo. Se desactiva al desconectar.</string>
     <string name="tray_server">Servidor</string>
@@ -798,7 +798,7 @@
     <string name="openconnect_auth_title">Autenticación</string>
     <string name="action_ok">Aceptar</string>
     <string name="real_delay_note_title">Sobre la latencia real</string>
-    <string name="real_delay_note_body">La latencia real solo se mide en las configuraciones que funcionan con el núcleo Xray\nTor y Psiphon y los túneles DNS y SSH y OpenConnect e IKEv2 usan cada uno su propio motor por eso no se muestra ningún número para ellos\nAsí que si no ves un número junto a un servidor no significa que ese servidor no funcione</string>
+    <string name="real_delay_note_body">La latencia real solo se mide en las configuraciones que funcionan con el núcleo Xray\nSSH, OpenConnect e IKEv2 usan su propio motor, por eso no se muestra ningún número para ellos\nAsí que si no ves un número junto a un servidor no significa que ese servidor no funcione</string>
     <string name="personalize_tiles_title">Recuadros de tráfico en Inicio</string>
     <string name="personalize_title">Personalización</string>
     <string name="personalize_download">Icono y número de descarga</string>
@@ -1044,7 +1044,7 @@
     <string name="privacy_nocollect_title">No se recopila</string>
     <string name="privacy_nocollect_body">La app no contiene bibliotecas de analíticas, telemetría, informes de fallos, publicidad ni rastreo, y no hay ninguna cuenta con la que identificarte.</string>
     <string name="privacy_third_title">Las funciones opcionales contactan con terceros</string>
-    <string name="privacy_third_body">La consulta de ubicación, la prueba de velocidad (Cloudflare), la descarga de reglas de enrutamiento (GitHub), la comprobación de actualizaciones (la ficha de Play) y la infraestructura DNS o Tor que elijas se conectan al exterior, y cada una ve tu dirección IP.</string>
+    <string name="privacy_third_body">La consulta de ubicación, la prueba de velocidad (Cloudflare), la descarga de reglas de enrutamiento (GitHub), la comprobación de actualizaciones (GitHub) y el DNS que elijas se conectan al exterior, y cada una ve tu dirección IP.</string>
     <string name="privacy_perm_title">Lista de apps instaladas</string>
     <string name="privacy_perm_body">El proxy por aplicación lee tus apps instaladas solo para mostrarte la lista. Se lee en el dispositivo y nunca se transmite; solo se guarda tu selección.</string>
     <string name="privacy_deviceid_title">ID del dispositivo</string>
@@ -1073,7 +1073,7 @@
     <string name="connect_style_bar">Barra</string>
     <string name="connect_style_icon">Icono</string>
     <string name="connect_style_switch">Interruptor</string>
-    <string name="connect_style_hero_note">Sin botón aparte. Toca el núcleo Z para conectar.</string>
+    <string name="connect_style_hero_note">Sin botón aparte. Toca el núcleo SV para conectar.</string>
     <string name="theme_profile_title">Temas predefinidos</string>
     <string name="theme_profile_sub">Un conjunto de colores listo para usar. Cada color se puede editar después.</string>
     <string name="theme_profile_none">Predeterminado</string>
@@ -1380,7 +1380,7 @@
     <string name="tour_set_routing_title">Enrutamiento</string>
     <string name="tour_set_routing_body">Reglas sobre qué va por el túnel y qué va directo, una lista por aplicación y los archivos geoip y geosite con los que se comparan esas reglas.</string>
     <string name="tour_set_tunnels_title">Túneles</string>
-    <string name="tour_set_tunnels_body">Los túneles DNS (VayDNS y DNSTT) y sus resolvedores, Tor con sus puentes y Snowflake, y el cifrado, la compresión y los canales del túnel SSH.</string>
+    <string name="tour_set_tunnels_body">El cifrado, la compresión y los canales del túnel SSH.</string>
     <string name="tour_set_core_title">El núcleo</string>
     <string name="tour_set_core_body">Dirección del túnel, MTU y DNS; la entrada SOCKS, la detección de tráfico y el nivel de registro; la multiplexación; la fragmentación TLS; la parte sing-box; cómo Auto elige y cambia de servidor; y las URL de prueba de latencia y la conexión automática.</string>
     <string name="tour_set_tools_title">Mapa y prueba de velocidad</string>
@@ -1398,7 +1398,7 @@
     <string name="tour_servers_tab_title">Tus servidores</string>
     <string name="tour_servers_tab_body">Todo lo relacionado con los servidores está en esta pestaña.</string>
     <string name="tour_add_title">Añadir un servidor</string>
-    <string name="tour_add_body">Pega un enlace, escanea un código QR, abre un archivo (.ovpn, .json), añade uno a mano o configura Psiphon, Tor, un túnel DNS, OpenConnect y los demás.</string>
+    <string name="tour_add_body">Pega tu enlace de suscripción de SamVPN, escanea un código QR, abre un archivo (.json) o añade una configuración a mano.</string>
     <string name="tour_subs_title">Suscripciones</string>
     <string name="tour_subs_body">Añade aquí un enlace de suscripción; el mismo panel muestra cuántos datos le quedan, la actualiza, le cambia el nombre, crea tus propios grupos o la elimina.</string>
     <string name="tour_ping_title">Probar los servidores</string>
@@ -1794,7 +1794,7 @@
     <string name="glass_tinted">Tintado</string>
     <string name="glass_material_foot">Transparente deja ver más de lo que hay detrás del cristal. Tintado es más sólido y fácil de leer.</string>
     <string name="glass_connect_control">Control de conexión</string>
-    <string name="glass_control_z">Z</string>
+    <string name="glass_control_z">SV</string>
     <string name="glass_control_button">Botón</string>
     <string name="glass_control_switch">Interruptor</string>
     <string name="glass_control_slider">Deslizador</string>
@@ -1828,7 +1828,7 @@
     <string name="glass_tint_brown">Marrón</string>
     <string name="glass_tint_graphite">Grafito</string>
     <string name="glass_choose_server">Elige un servidor</string>
-    <string name="glass_tap_to_connect">Toca la Z para conectar</string>
+    <string name="glass_tap_to_connect">Toca SV para conectar</string>
     <string name="glass_connection">Conexión</string>
     <string name="glass_test">Probar</string>
     <string name="glass_testing">Probando…</string>

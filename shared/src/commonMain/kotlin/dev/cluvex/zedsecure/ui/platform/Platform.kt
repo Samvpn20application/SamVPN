@@ -37,6 +37,15 @@ interface Platform {
 
     fun toast(message: String)
 
+    // SamVPN: local alert notification (subscription expiry) and small key/value prefs.
+    fun postAlert(title: String, body: String) {}
+
+    fun samPref(key: String): String? = dev.cluvex.zedsecure.ui.sam.SamMemPrefs.map[key]
+
+    fun setSamPref(key: String, value: String?) {
+        if (value == null) dev.cluvex.zedsecure.ui.sam.SamMemPrefs.map.remove(key) else dev.cluvex.zedsecure.ui.sam.SamMemPrefs.map[key] = value
+    }
+
     fun shareFiles(files: List<Pair<String, ByteArray>>) {}
 
     fun saveFile(name: String, mime: String, bytes: ByteArray) {}

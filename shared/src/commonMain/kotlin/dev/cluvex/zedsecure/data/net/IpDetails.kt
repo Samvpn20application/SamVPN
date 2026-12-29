@@ -1,5 +1,6 @@
 package dev.cluvex.zedsecure.data.net
 
+import dev.cluvex.zedsecure.platform.AppInfo
 import dev.cluvex.zedsecure.core.VpnManager
 import dev.cluvex.zedsecure.domain.model.ConnectionState
 import dev.cluvex.zedsecure.platform.currentTimeMillis
@@ -349,7 +350,7 @@ class IpDetailsRepository(
         private suspend fun detailsGet(url: String): String = httpGetViaSocks(
             url,
             socksPort = VpnManager.activeSocksPort,
-            userAgent = "ZedSecure",
+            userAgent = AppInfo.userAgent,
             connectTimeoutMs = TIMEOUT_MS,
             readTimeoutMs = TIMEOUT_MS,
             closeConnection = true,

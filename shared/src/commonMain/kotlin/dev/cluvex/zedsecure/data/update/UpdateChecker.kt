@@ -22,7 +22,8 @@ object PlayStore {
 enum class Distribution { PlayStore, GitHub, AppStore }
 
 object GitHubReleases {
-    const val REPO = "Samvpn20application/SamVPN"
+    // SamVPN TEST build: points at SamVPN-Test. Final 1.0.1 must switch back to "Samvpn20application/SamVPN".
+    const val REPO = "Samvpn20application/SamVPN-Test"
 
     const val PROJECT_URL = "https://github.com/$REPO"
 

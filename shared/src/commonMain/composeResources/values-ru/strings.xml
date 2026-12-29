@@ -297,14 +297,14 @@
     <string name="mode_vpn_explained">VPN</string>
     <string name="mode_vpn_explained_body">Создаёт системный туннель, через который проходит трафик всех приложений. Обычный выбор.</string>
     <string name="mode_proxy_explained">Только прокси</string>
-    <string name="mode_proxy_explained_body">Запускает локальный SOCKS-прокси (и HTTP, если включён) без туннеля. Проходит трафик только приложений, направленных на порт. Работает с Xray, Psiphon, Tor, SSH, DNSTT, VayDNS и MasterDNS; sing-box, OpenConnect, IKEv2 и цепочки всегда запускаются как VPN.</string>
+    <string name="mode_proxy_explained_body">Запускает локальный SOCKS-прокси (и HTTP, если включён) без туннеля. Проходит трафик только приложений, направленных на порт. Работает с конфигурациями Xray и SSH; sing-box, OpenConnect, IKEv2 и цепочки всегда запускаются как VPN.</string>
 
     <string name="mode_system_proxy">Системный прокси</string>
     <string name="mode_system_proxy_body">Настраивает системный прокси в GNOME, KDE, Windows или macOS. Браузеры и большинство приложений используют его, права администратора не нужны. Режим по умолчанию.</string>
     <string name="mode_socks">Только SOCKS</string>
     <string name="mode_socks_body">Открывает только локальный прокси SOCKS и HTTP на 127.0.0.1 и больше ничего не меняет. Укажите его в нужных приложениях сами.</string>
     <string name="mode_tun">TUN (VPN)</string>
-    <string name="mode_tun_body">Пропускает все приложения через виртуальный сетевой адаптер, даже те, что игнорируют системный прокси. Запрашивает права администратора один раз за запуск SamVPN. В Windows и macOS Tor и Psiphon, а также цепочки, которые с них начинаются, по-прежнему используют системный прокси.</string>
+    <string name="mode_tun_body">Пропускает все приложения через виртуальный сетевой адаптер, даже те, что игнорируют системный прокси. Запрашивает права администратора один раз за запуск SamVPN.</string>
     <string name="mode_tun_system_proxy">Также задать системный прокси</string>
     <string name="mode_tun_system_proxy_sum">Приложения, которые читают системный прокси, например Chrome, используют то же подключение, пока работает туннель. Сбрасывается при отключении.</string>
     <string name="tray_server">Сервер</string>
@@ -835,7 +835,7 @@
     <string name="openconnect_auth_title">Аутентификация</string>
     <string name="action_ok">OK</string>
     <string name="real_delay_note_title">О реальной задержке</string>
-    <string name="real_delay_note_body">Реальная задержка измеряется только для конфигураций которые работают на ядре Xray\nTor и Psiphon и DNS туннели и SSH и OpenConnect и IKEv2 используют собственный движок поэтому для них число не показывается\nПоэтому если рядом с сервером нет числа это не значит что сервер сломан</string>
+    <string name="real_delay_note_body">Реальная задержка измеряется только для конфигураций которые работают на ядре Xray\nSSH, OpenConnect и IKEv2 используют собственный движок поэтому для них число не показывается\nПоэтому если рядом с сервером нет числа это не значит что сервер сломан</string>
 
     <string name="personalize_tiles_title">Плитки трафика на главном</string>
     <string name="personalize_title">Персонализация</string>
@@ -1089,7 +1089,7 @@
     <string name="privacy_nocollect_title">Не собирается</string>
     <string name="privacy_nocollect_body">В приложении нет библиотек аналитики, телеметрии, отчётов о сбоях, рекламы или трекинга, и нет аккаунта, по которому вас можно было бы опознать.</string>
     <string name="privacy_third_title">Дополнительные функции обращаются к третьим сторонам</string>
-    <string name="privacy_third_body">Определение местоположения, тест скорости (Cloudflare), загрузка правил маршрутизации (GitHub), проверка обновлений (страница Google Play) и выбранный вами DNS или инфраструктура Tor обращаются наружу, и каждое из них видит ваш IP-адрес.</string>
+    <string name="privacy_third_body">Определение местоположения, тест скорости (Cloudflare), загрузка правил маршрутизации (GitHub), проверка обновлений (GitHub) и выбранный вами DNS обращаются наружу, и каждое из них видит ваш IP-адрес.</string>
     <string name="privacy_perm_title">Список установленных приложений</string>
     <string name="privacy_perm_body">Прокси для отдельных приложений читает список установленных приложений только чтобы показать его вам. Чтение происходит на устройстве и никуда не передаётся; сохраняется лишь ваш выбор.</string>
     <string name="privacy_deviceid_title">Идентификатор устройства</string>
@@ -1118,7 +1118,7 @@
     <string name="connect_style_bar">Полоса</string>
     <string name="connect_style_icon">Значок</string>
     <string name="connect_style_switch">Переключатель</string>
-    <string name="connect_style_hero_note">Отдельной кнопки нет. Нажмите на ядро Z, чтобы подключиться.</string>
+    <string name="connect_style_hero_note">Отдельной кнопки нет. Нажмите на ядро SV, чтобы подключиться.</string>
     <string name="theme_profile_title">Готовые темы</string>
     <string name="theme_profile_sub">Готовый набор цветов. Каждый цвет потом можно изменить.</string>
     <string name="theme_profile_none">По умолчанию</string>
@@ -1427,7 +1427,7 @@
     <string name="tour_set_routing_title">Маршрутизация</string>
     <string name="tour_set_routing_body">Правила, что идёт через туннель, а что напрямую, список по приложениям и файлы geoip и geosite, по которым сверяются правила.</string>
     <string name="tour_set_tunnels_title">Туннели</string>
-    <string name="tour_set_tunnels_body">DNS-туннели (VayDNS и DNSTT) и их резолверы, Tor с мостами и Snowflake, а также шифр, сжатие и каналы SSH-туннеля.</string>
+    <string name="tour_set_tunnels_body">Шифр, сжатие и каналы SSH-туннеля.</string>
     <string name="tour_set_core_title">Ядро</string>
     <string name="tour_set_core_body">Адрес туннеля, MTU и DNS; входящий SOCKS, sniffing и уровень логов; мультиплексирование; фрагментация TLS; часть sing-box; как «Авто» выбирает и меняет серверы; адреса теста задержки и автоподключение.</string>
     <string name="tour_set_tools_title">Карта и тест скорости</string>
@@ -1445,7 +1445,7 @@
     <string name="tour_servers_tab_title">Ваши серверы</string>
     <string name="tour_servers_tab_body">Всё о серверах находится на этой вкладке.</string>
     <string name="tour_add_title">Добавить сервер</string>
-    <string name="tour_add_body">Вставьте ссылку, отсканируйте QR, откройте файл (.ovpn, .json), добавьте вручную или настройте Psiphon, Tor, DNS-туннель, OpenConnect и другое.</string>
+    <string name="tour_add_body">Вставьте ссылку подписки SamVPN, отсканируйте QR, откройте файл (.json) или добавьте конфиг вручную.</string>
     <string name="tour_subs_title">Подписки</string>
     <string name="tour_subs_body">Ссылку на подписку добавляют здесь. Тут же видно остаток трафика, обновление, переименование, свои группы и удаление.</string>
     <string name="tour_ping_title">Тест серверов</string>
@@ -1841,7 +1841,7 @@
     <string name="glass_tinted">Тонированное</string>
     <string name="glass_material_foot">Прозрачное стекло показывает больше того, что под ним. Тонированное плотнее и легче читается.</string>
     <string name="glass_connect_control">Кнопка подключения</string>
-    <string name="glass_control_z">Z</string>
+    <string name="glass_control_z">SV</string>
     <string name="glass_control_button">Кнопка</string>
     <string name="glass_control_switch">Переключатель</string>
     <string name="glass_control_slider">Ползунок</string>
@@ -1875,7 +1875,7 @@
     <string name="glass_tint_brown">Коричневый</string>
     <string name="glass_tint_graphite">Графит</string>
     <string name="glass_choose_server">Выберите сервер</string>
-    <string name="glass_tap_to_connect">Нажмите Z, чтобы подключиться</string>
+    <string name="glass_tap_to_connect">Нажмите SV, чтобы подключиться</string>
     <string name="glass_connection">Подключение</string>
     <string name="glass_test">Проверить</string>
     <string name="glass_testing">Проверка…</string>

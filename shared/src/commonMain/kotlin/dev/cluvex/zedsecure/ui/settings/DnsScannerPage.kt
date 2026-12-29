@@ -330,7 +330,7 @@ internal fun DnsScannerPage(
         if (engine != null) {
             val req = when {
                 root == null -> request.copy(capture = false, pcapPath = "", sourcePort = 0)
-                form.rootPcap -> request.copy(fwmark = ROOT_FWMARK, pcapPath = "/sdcard/Download/zedsecure-dns-${currentTimeMillis() / 1000}.pcap")
+                form.rootPcap -> request.copy(fwmark = ROOT_FWMARK, pcapPath = "/sdcard/Download/samvpn-dns-${currentTimeMillis() / 1000}.pcap")
                 else -> request.copy(fwmark = ROOT_FWMARK)
             }
             DnsScanHub.start(engine, req, previous, e2ePlan(form.mode == "simple"))

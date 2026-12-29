@@ -191,6 +191,7 @@ fun HomeScreen(
     onPickServer: (String) -> Unit = {},
     onOpenSpeedTest: (() -> Unit)? = null,
     onOpenMap: (() -> Unit)? = null,
+    samSubscription: dev.cluvex.zedsecure.domain.config.Subscription? = null,
 ) {
     val ui by connectionVm.ui.collectAsStateWithLifecycle()
     val live = ui.state == ConnectionState.Connected
@@ -217,6 +218,8 @@ fun HomeScreen(
     var showLogs by remember { mutableStateOf(false) }
     var logsOnSites by remember { mutableStateOf(false) }
     val haptics = LocalHapticFeedback.current
+
+    dev.cluvex.zedsecure.ui.sam.SamHomeEffects(samSubscription, live)
 
     if (design != AppDesign.Old) {
         Box(modifier.fillMaxSize()) {
@@ -328,6 +331,7 @@ fun HomeScreen(
                     },
                     originCode = originCode,
                     onRefreshPing = { homeVm.refreshPing() },
+                    samSub = samSubscription,
                 )
             } else {
                 PixelHome(
@@ -834,8 +838,8 @@ private fun Hero(
                     softWrap = false,
                 )
                 else -> Text(
-                    text = "Z",
-                    fontSize = coreTextSize(size, 0.315f),
+                    text = "SV",
+                    fontSize = coreTextSize(size, 0.26f),
                     fontWeight = FontWeight.Bold,
                     style = MaterialTheme.typography.displayLarge,
                     color = Color.White,

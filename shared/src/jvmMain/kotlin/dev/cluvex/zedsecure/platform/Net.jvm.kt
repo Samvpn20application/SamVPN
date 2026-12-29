@@ -65,7 +65,7 @@ internal actual suspend fun httpTimedTransfer(
         connectTimeout = connectTimeoutMs
         readTimeout = readTimeoutMs
         instanceFollowRedirects = true
-        setRequestProperty("User-Agent", "ZedSecure-SpeedTest")
+        setRequestProperty("User-Agent", "SamVPN-SpeedTest")
         setRequestProperty("Accept-Encoding", "identity")
     }
     var bytes = 0L

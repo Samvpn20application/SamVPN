@@ -296,14 +296,14 @@
     <string name="mode_vpn_explained">VPN</string>
     <string name="mode_vpn_explained_body">Creates a system tunnel so every app is routed. This is the normal choice.</string>
     <string name="mode_proxy_explained">Proxy only</string>
-    <string name="mode_proxy_explained_body">Runs the local SOCKS proxy (and HTTP, if enabled) without a tunnel. Only apps you point at the port are routed. Works with Xray, Psiphon, Tor, SSH, DNSTT, VayDNS and MasterDNS; sing-box, OpenConnect, IKEv2 and chains always run as a VPN.</string>
+    <string name="mode_proxy_explained_body">Runs the local SOCKS proxy (and HTTP, if enabled) without a tunnel. Only apps you point at the port are routed. Works with Xray and SSH configs; sing-box, OpenConnect, IKEv2 and chains always run as a VPN.</string>
 
     <string name="mode_system_proxy">System proxy</string>
     <string name="mode_system_proxy_body">Sets the system proxy on GNOME, KDE, Windows or macOS. Browsers and most apps follow it, and no administrator rights are needed. This is the default.</string>
     <string name="mode_socks">SOCKS only</string>
     <string name="mode_socks_body">Only opens a local SOCKS and HTTP proxy on 127.0.0.1 and changes nothing else. Point each app at it yourself.</string>
     <string name="mode_tun">TUN (VPN)</string>
-    <string name="mode_tun_body">Sends every app through a virtual network adapter, including apps that ignore the system proxy. Asks for administrator rights once each time SamVPN runs. On Windows and macOS, Tor and Psiphon, and chains that start with them, keep using the system proxy.</string>
+    <string name="mode_tun_body">Sends every app through a virtual network adapter, including apps that ignore the system proxy. Asks for administrator rights once each time SamVPN runs.</string>
     <string name="mode_tun_system_proxy">Also set the system proxy</string>
     <string name="mode_tun_system_proxy_sum">Apps that read the system proxy, such as Chrome, use the same connection while the tunnel is up. It is cleared when you disconnect.</string>
     <string name="tray_server">Server</string>
@@ -834,7 +834,7 @@
     <string name="openconnect_auth_title">Authentication</string>
     <string name="action_ok">OK</string>
     <string name="real_delay_note_title">About real delay</string>
-    <string name="real_delay_note_body">Real delay is only measured for configs that run on the Xray core\nTor and Psiphon and the DNS tunnels and SSH and OpenConnect and IKEv2 each use their own engine so no number is shown for them\nSo if you do not see a number next to a server it does not mean that server is broken</string>
+    <string name="real_delay_note_body">Real delay is only measured for configs that run on the Xray core\nSSH, OpenConnect and IKEv2 use their own engine so no number is shown for them\nSo if you do not see a number next to a server it does not mean that server is broken</string>
 
     <string name="personalize_tiles_title">Home traffic tiles</string>
     <string name="personalize_title">Personalization</string>
@@ -1088,7 +1088,7 @@
     <string name="privacy_nocollect_title">Not collected</string>
     <string name="privacy_nocollect_body">The app contains no analytics, telemetry, crash reporting, advertising or tracking libraries, and there is no account to identify you by.</string>
     <string name="privacy_third_title">Optional features reach third parties</string>
-    <string name="privacy_third_body">The location lookup, the speed test (Cloudflare), routing-rule downloads (GitHub), the update check (the Play listing) and your chosen DNS or Tor infrastructure each connect out, and each of them sees your IP address.</string>
+    <string name="privacy_third_body">The location lookup, the speed test (Cloudflare), routing-rule downloads (GitHub), the update check (GitHub) and your chosen DNS each connect out, and each of them sees your IP address.</string>
     <string name="privacy_perm_title">Installed-app list</string>
     <string name="privacy_perm_body">The per-app proxy reads your installed apps only to show you the list. It is read on the device and never transmitted; only your selection is saved.</string>
     <string name="privacy_deviceid_title">Device ID</string>
@@ -1117,7 +1117,7 @@
     <string name="connect_style_bar">Bar</string>
     <string name="connect_style_icon">Icon</string>
     <string name="connect_style_switch">Switch</string>
-    <string name="connect_style_hero_note">No separate button. Tap the Z core to connect.</string>
+    <string name="connect_style_hero_note">No separate button. Tap the SV core to connect.</string>
     <string name="theme_profile_title">Theme presets</string>
     <string name="theme_profile_sub">A ready-made colour set. Every colour stays editable afterwards.</string>
     <string name="theme_profile_none">Default</string>
@@ -1426,7 +1426,7 @@
     <string name="tour_set_routing_title">Routing</string>
     <string name="tour_set_routing_body">Rules for what goes through the tunnel and what goes direct, a per-app list, and the geoip and geosite files those rules are matched against.</string>
     <string name="tour_set_tunnels_title">Tunnels</string>
-    <string name="tour_set_tunnels_body">The DNS tunnels (VayDNS and DNSTT) and their resolvers, Tor with its bridges and Snowflake, and the SSH tunnel’s cipher, compression and channels.</string>
+    <string name="tour_set_tunnels_body">The SSH tunnel’s cipher, compression and channels.</string>
     <string name="tour_set_core_title">The core</string>
     <string name="tour_set_core_body">Tunnel address, MTU and DNS; the SOCKS inbound, sniffing and log level; multiplexing; TLS fragmenting; the sing-box side; how Auto picks and switches servers; the delay-test URLs and auto-connect.</string>
     <string name="tour_set_tools_title">Map and speed test</string>
@@ -1444,7 +1444,7 @@
     <string name="tour_servers_tab_title">Your servers</string>
     <string name="tour_servers_tab_body">Everything about servers is in this tab.</string>
     <string name="tour_add_title">Add a server</string>
-    <string name="tour_add_body">Paste a link, scan a QR code, open a file (.ovpn, .json), add one by hand, or set up Psiphon, Tor, a DNS tunnel, OpenConnect and the rest.</string>
+    <string name="tour_add_body">Paste your SamVPN subscription link, scan a QR code, open a file (.json), or add a config by hand.</string>
     <string name="tour_subs_title">Subscriptions</string>
     <string name="tour_subs_body">Add a subscription link here, and the same sheet shows how much data it has left, refreshes it, renames it, makes your own groups, or deletes it.</string>
     <string name="tour_ping_title">Test the servers</string>
@@ -1840,7 +1840,7 @@
     <string name="glass_tinted">Tinted</string>
     <string name="glass_material_foot">Clear shows more of what is behind the glass. Tinted is more solid and easier to read.</string>
     <string name="glass_connect_control">Connect Control</string>
-    <string name="glass_control_z">Z</string>
+    <string name="glass_control_z">SV</string>
     <string name="glass_control_button">Button</string>
     <string name="glass_control_switch">Switch</string>
     <string name="glass_control_slider">Slider</string>
@@ -1874,7 +1874,7 @@
     <string name="glass_tint_brown">Brown</string>
     <string name="glass_tint_graphite">Graphite</string>
     <string name="glass_choose_server">Choose a server</string>
-    <string name="glass_tap_to_connect">Tap Z to connect</string>
+    <string name="glass_tap_to_connect">Tap SV to connect</string>
     <string name="glass_connection">Connection</string>
     <string name="glass_test">Test</string>
     <string name="glass_testing">Testing…</string>
@@ -2176,4 +2176,23 @@
     <string name="aether_keys_api_hint">Where requests for new keys go. Leave these empty to use Cloudflare\'s own address.</string>
     <string name="aether_api_address_hint">An IP address or domain name, with or without a port</string>
     <string name="aether_tools_on_connect">On this device the endpoint scan and new keys run when you connect</string>
+    <string name="sam_renew">Renew subscription</string>
+    <string name="sam_support">Support</string>
+    <string name="sam_channel">Channel</string>
+    <string name="sam_plan_title">Your subscription</string>
+    <string name="sam_days_label">Days left</string>
+    <string name="sam_days_value">%1$s days</string>
+    <string name="sam_traffic_label">Traffic left</string>
+    <string name="sam_unlimited">Unlimited</string>
+    <string name="sam_expired">Expired</string>
+    <string name="sam_no_expiry">No expiry</string>
+    <string name="sam_warn_badge">Renew soon</string>
+    <string name="sam_warn_title">Your SamVPN subscription is running out</string>
+    <string name="sam_warn_days">Your subscription ends in %1$s day(s). Renew it to stay connected.</string>
+    <string name="sam_warn_traffic">Less than 10 percent of your traffic is left (%1$s).</string>
+    <string name="sam_warn_expired">Your subscription has expired. Renew it to connect again.</string>
+    <string name="sam_warn_banner">Your subscription is about to end. Tap Renew subscription to extend it.</string>
+    <string name="sam_used_of">%1$s used of %2$s</string>
+    <string name="sam_announce_open">Open</string>
+    <string name="sam_announce_close">Close</string>
 </resources>

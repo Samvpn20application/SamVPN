@@ -184,7 +184,7 @@ class AndroidPlatform(
 
     override fun shareText(text: String) {
         if (text.length > INLINE_SHARE_LIMIT) {
-            ZsxSharing.shareText(context, "zedsecure-export.txt", text)
+            ZsxSharing.shareText(context, "samvpn-export.txt", text)
             return
         }
         val intent = Intent(Intent.ACTION_SEND).apply {
@@ -193,7 +193,42 @@ class AndroidPlatform(
         }
         val chooser = Intent.createChooser(intent, null).apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
         runCatching { context.startActivity(chooser) }
-            .onFailure { ZsxSharing.shareText(context, "zedsecure-export.txt", text) }
+            .onFailure { ZsxSharing.shareText(context, "samvpn-export.txt", text) }
+    }
+
+    private val samPrefs by lazy { context.getSharedPreferences("samvpn_extra", Context.MODE_PRIVATE) }
+
+    override fun samPref(key: String): String? = samPrefs.getString(key, null)
+
+    override fun setSamPref(key: String, value: String?) {
+        samPrefs.edit().apply { if (value == null) remove(key) else putString(key, value) }.apply()
+    }
+
+    override fun postAlert(title: String, body: String) {
+        runCatching {
+            val nm = context.getSystemService(android.app.NotificationManager::class.java) ?: return
+            if (android.os.Build.VERSION.SDK_INT >= 26) {
+                nm.createNotificationChannel(
+                    android.app.NotificationChannel("samvpn_alerts", "SamVPN", android.app.NotificationManager.IMPORTANCE_DEFAULT),
+                )
+            }
+            val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
+            val pi = launch?.let {
+                android.app.PendingIntent.getActivity(
+                    context, 4711, it,
+                    android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE,
+                )
+            }
+            val n = androidx.core.app.NotificationCompat.Builder(context, "samvpn_alerts")
+                .setSmallIcon(dev.cluvex.zedsecure.R.drawable.ic_tile_zed)
+                .setContentTitle(title)
+                .setContentText(body)
+                .setStyle(androidx.core.app.NotificationCompat.BigTextStyle().bigText(body))
+                .setAutoCancel(true)
+                .apply { if (pi != null) setContentIntent(pi) }
+                .build()
+            nm.notify(4711, n)
+        }
     }
 
     override fun openUri(url: String) {
