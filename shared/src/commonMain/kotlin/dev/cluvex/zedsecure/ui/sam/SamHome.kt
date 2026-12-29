@@ -16,7 +16,19 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Immutable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -214,18 +226,127 @@ fun SamHomeEffects(sub: Subscription?, connected: Boolean) {
     }
 }
 
-/** Noir home: one compact chip («23 days · 45 GB»); tap opens a sheet with details and renew / support / channel. Hidden without subscription info. */
-@Composable
-fun SamNoirChip(sub: Subscription?, modifier: Modifier = Modifier) {
-    if (sub == null || !with(SamSubs) { sub.hasInfo() }) return
-    val c = Noir.colors
-    val plan = SamSubs.plan(sub)
-    var open by remember { mutableStateOf(false) }
-    val tone = when {
-        plan.critical -> c.bad
-        plan.warn -> c.warn
-        else -> c.text2
+/** Colors the subscription chip and its sheet take from the design they sit in. */
+@Immutable
+data class SamPalette(
+    val sheet: Color,
+    val raised: Color,
+    val text: Color,
+    val text2: Color,
+    val good: Color,
+    val warn: Color,
+    val bad: Color,
+    val bar: Color,
+    val accent: Color,
+    val onAccent: Color,
+    val scrim: Color = Color.Black.copy(alpha = 0.45f),
+)
+
+/** Text styles the chip and sheet use, so each design keeps its own typeface. */
+@Immutable
+data class SamTypes(
+    val chip: TextStyle,
+    val title: TextStyle,
+    val label: TextStyle,
+    val body: TextStyle,
+    val caption: TextStyle,
+    val stat: TextStyle,
+    val button: TextStyle,
+)
+
+object SamStyles {
+    @Composable
+    fun noirPalette(): SamPalette {
+        val c = Noir.colors
+        return SamPalette(c.sheet, c.raised2, c.text, c.text2, c.good, c.warn, c.bad, c.chalk, c.accent, c.onAccent, c.scrim)
     }
+
+    @Composable
+    fun noirTypes() = SamTypes(
+        chip = NoirType.label(13.sp, FontWeight.SemiBold),
+        title = NoirType.title(24.sp),
+        label = NoirType.label(15.sp, FontWeight.SemiBold),
+        body = NoirType.body(13.5.sp),
+        caption = NoirType.caption(12.sp),
+        stat = NoirType.label(16.sp, FontWeight.Bold),
+        button = NoirType.label(15.sp, FontWeight.SemiBold),
+    )
+
+    @Composable
+    fun bentoPalette(): SamPalette {
+        val c = dev.cluvex.zedsecure.ui.bento.Bento.colors
+        return SamPalette(
+            sheet = c.surface,
+            raised = c.surface2,
+            text = c.ink,
+            text2 = c.muted,
+            good = c.good,
+            warn = c.mid,
+            bad = if (c.dark) c.danger else c.bad,
+            bar = c.lime,
+            accent = c.lime,
+            onAccent = c.onLime,
+        )
+    }
+
+    @Composable
+    fun glassPalette(): SamPalette {
+        val c = dev.cluvex.zedsecure.ui.glass.Glass.colors
+        return SamPalette(
+            sheet = c.sheet,
+            raised = c.fill2,
+            text = c.label,
+            text2 = c.label2,
+            good = c.green,
+            warn = c.orange,
+            bad = c.red,
+            bar = c.tint,
+            accent = c.tint,
+            onAccent = Color.White,
+            scrim = c.dim,
+        )
+    }
+
+    /** Material 3 look used by the Pixel and classic home designs. */
+    @Composable
+    fun materialPalette(): SamPalette {
+        val cs = MaterialTheme.colorScheme
+        return SamPalette(
+            sheet = cs.surfaceContainerLow,
+            raised = cs.surfaceContainerHighest,
+            text = cs.onSurface,
+            text2 = cs.onSurfaceVariant,
+            good = Color(0xFF34A853),
+            warn = Color(0xFFE8A317),
+            bad = cs.error,
+            bar = cs.primary,
+            accent = cs.primary,
+            onAccent = cs.onPrimary,
+            scrim = cs.scrim.copy(alpha = 0.32f),
+        )
+    }
+
+    @Composable
+    fun materialTypes(): SamTypes {
+        val t = MaterialTheme.typography
+        return SamTypes(
+            chip = t.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+            title = t.headlineSmall.copy(fontWeight = FontWeight.Bold),
+            label = t.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+            body = t.bodyMedium,
+            caption = t.labelMedium,
+            stat = t.titleMedium.copy(fontWeight = FontWeight.Bold),
+            button = t.labelLarge.copy(fontWeight = FontWeight.SemiBold, fontSize = 15.sp),
+        )
+    }
+}
+
+/** True when the chip has something to show for this subscription. */
+fun samChipShown(sub: Subscription?): Boolean = sub != null && with(SamSubs) { sub.hasInfo() }
+
+/** Compact chip text («23 روز · 45 GB»), or null when there is nothing to show. */
+@Composable
+private fun samChipLabel(sub: Subscription, plan: SamPlan): String? {
     val days = when {
         plan.expired -> stringResource(Res.string.sam_expired)
         plan.daysLeft == null -> null
@@ -233,118 +354,195 @@ fun SamNoirChip(sub: Subscription?, modifier: Modifier = Modifier) {
     }
     val traffic = plan.remainingBytes?.let { ltrIsolate(SamSubs.bytes(it)) }
         ?: if (sub.total == null && sub.used != null) stringResource(Res.string.sam_unlimited) else null
-    val label = listOfNotNull(days, traffic).joinToString("  ·  ")
-    if (label.isBlank()) return
+    return listOfNotNull(days, traffic).joinToString("  ·  ").takeIf { it.isNotBlank() }
+}
+
+/** Noir home: one compact chip («23 days · 45 GB»); tap opens a sheet with details and renew / support / channel. Hidden without subscription info. */
+@Composable
+fun SamNoirChip(sub: Subscription?, modifier: Modifier = Modifier) {
+    SamPlanChip(sub, SamStyles.noirPalette(), SamStyles.noirTypes(), modifier, sheet = { s, plan, dismiss ->
+        NoirSheet(onDismiss = dismiss, title = stringResource(Res.string.sam_plan_title)) {
+            SamPlanBody(s, plan, SamStyles.noirPalette(), SamStyles.noirTypes()) { text, primary, h, onClick, m ->
+                NoirButton(
+                    text = text,
+                    onClick = onClick,
+                    kind = if (primary) NoirButtonKind.Accent else NoirButtonKind.Secondary,
+                    height = h,
+                    modifier = m,
+                )
+            }
+        }
+    })
+}
+
+/**
+ * The same chip and sheet for every other home design (Bento, Glass, Pixel, classic):
+ * colors and text styles come from the design, the content and links are shared.
+ */
+@Composable
+fun SamPlanChip(
+    sub: Subscription?,
+    palette: SamPalette,
+    types: SamTypes,
+    modifier: Modifier = Modifier,
+    sheet: (@Composable (Subscription, SamPlan, () -> Unit) -> Unit)? = null,
+) {
+    if (sub == null || !samChipShown(sub)) return
+    val plan = SamSubs.plan(sub)
+    var open by remember { mutableStateOf(false) }
+    val tone = when {
+        plan.critical -> palette.bad
+        plan.warn -> palette.warn
+        else -> palette.text2
+    }
+    val label = samChipLabel(sub, plan) ?: return
     Row(
         modifier
             .clip(RoundedCornerShape(50))
-            .background(if (plan.warn) tone.copy(alpha = 0.14f) else c.raised2)
+            .background(if (plan.warn) tone.copy(alpha = 0.14f) else palette.raised)
             .clickable { open = true }
             .padding(horizontal = 14.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Box(Modifier.size(7.dp).clip(RoundedCornerShape(50)).background(if (plan.warn) tone else c.good))
-        Text(label, style = NoirType.label(13.sp, FontWeight.SemiBold), color = if (plan.warn) tone else c.text, maxLines = 1)
+        Box(Modifier.size(7.dp).clip(RoundedCornerShape(50)).background(if (plan.warn) tone else palette.good))
+        Text(label, style = types.chip, color = if (plan.warn) tone else palette.text, maxLines = 1)
     }
-    if (open) SamPlanSheet(sub, plan) { open = false }
+    if (open) {
+        val dismiss = { open = false }
+        if (sheet != null) sheet(sub, plan, dismiss) else SamGenericSheet(sub, plan, palette, types, dismiss)
+    }
 }
 
 @Composable
-private fun SamPlanSheet(sub: Subscription, plan: SamPlan, onDismiss: () -> Unit) {
-    val c = Noir.colors
-    val platform = LocalPlatform.current
-    NoirSheet(onDismiss = onDismiss, title = stringResource(Res.string.sam_plan_title)) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            val name = sub.title?.takeIf { it.isNotBlank() } ?: sub.name
-            if (name.isNotBlank()) {
-                Text(name, style = NoirType.label(15.sp, FontWeight.SemiBold), color = c.text2, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                SamStat(
-                    label = stringResource(Res.string.sam_days_label),
-                    value = when {
-                        plan.expired -> stringResource(Res.string.sam_expired)
-                        plan.daysLeft == null -> stringResource(Res.string.sam_no_expiry)
-                        else -> stringResource(Res.string.sam_days_value, ltrIsolate(plan.daysLeft.toString()))
-                    },
-                    alert = plan.lowDays,
-                    modifier = Modifier.weight(1f),
-                )
-                SamStat(
-                    label = stringResource(Res.string.sam_traffic_label),
-                    value = plan.remainingBytes?.let { ltrIsolate(SamSubs.bytes(it)) } ?: stringResource(Res.string.sam_unlimited),
-                    alert = plan.lowTraffic,
-                    modifier = Modifier.weight(1f),
-                )
-            }
-            val used = sub.used
-            if (used != null) {
-                Text(
-                    stringResource(
-                        Res.string.sam_used_of,
-                        ltrIsolate(SamSubs.bytes(used)),
-                        plan.totalBytes?.let { ltrIsolate(SamSubs.bytes(it)) } ?: stringResource(Res.string.sam_unlimited),
-                    ),
-                    style = NoirType.body(13.5.sp),
-                    color = c.text2,
-                )
-            }
-            val frac = plan.fractionLeft
-            if (frac != null) {
-                Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(c.raised2)) {
-                    Box(
-                        Modifier.fillMaxWidth(frac.coerceAtLeast(0.02f)).fillMaxHeight()
-                            .clip(RoundedCornerShape(3.dp)).background(if (plan.critical) c.bad else if (plan.lowTraffic) c.warn else c.chalk),
+private fun SamGenericSheet(sub: Subscription, plan: SamPlan, palette: SamPalette, types: SamTypes, onDismiss: () -> Unit) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        containerColor = palette.sheet,
+        contentColor = palette.text,
+        scrimColor = palette.scrim,
+        dragHandle = {
+            Box(
+                Modifier.padding(top = 10.dp, bottom = 6.dp).size(width = 38.dp, height = 4.dp)
+                    .clip(RoundedCornerShape(50)).background(palette.text2.copy(alpha = 0.35f)),
+            )
+        },
+    ) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 18.dp)) {
+            Text(
+                stringResource(Res.string.sam_plan_title),
+                style = types.title,
+                color = palette.text,
+                modifier = Modifier.padding(start = 22.dp, end = 22.dp, top = 4.dp, bottom = 12.dp),
+            )
+            SamPlanBody(sub, plan, palette, types) { text, primary, h, onClick, m ->
+                Box(
+                    m.height(h).clip(RoundedCornerShape(50))
+                        .background(if (primary) palette.accent else palette.raised)
+                        .clickable(onClick = onClick),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text,
+                        style = types.button,
+                        color = if (primary) palette.onAccent else palette.text,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
                     )
                 }
-            }
-            if (plan.warn) {
-                Text(
-                    stringResource(if (plan.expired) Res.string.sam_warn_expired else Res.string.sam_warn_banner),
-                    style = NoirType.body(13.5.sp),
-                    color = if (plan.critical) c.bad else c.warn,
-                )
-            }
-            Spacer(Modifier.height(4.dp))
-            NoirButton(
-                text = stringResource(Res.string.sam_renew),
-                onClick = { platform.openUri(SamLinks.RENEW) },
-                kind = NoirButtonKind.Accent,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                NoirButton(
-                    text = stringResource(Res.string.sam_support),
-                    onClick = { platform.openUri(SamLinks.SUPPORT) },
-                    kind = NoirButtonKind.Secondary,
-                    height = 46.dp,
-                    modifier = Modifier.weight(1f),
-                )
-                NoirButton(
-                    text = stringResource(Res.string.sam_channel),
-                    onClick = { platform.openUri(SamLinks.CHANNEL) },
-                    kind = NoirButtonKind.Secondary,
-                    height = 46.dp,
-                    modifier = Modifier.weight(1f),
-                )
             }
         }
     }
 }
 
+/** Sheet content shared by all designs: days / traffic left, used of total, bar, warning, renew / support / channel. */
 @Composable
-private fun SamStat(label: String, value: String, alert: Boolean, modifier: Modifier) {
-    val c = Noir.colors
+private fun SamPlanBody(
+    sub: Subscription,
+    plan: SamPlan,
+    palette: SamPalette,
+    types: SamTypes,
+    button: @Composable (text: String, primary: Boolean, height: Dp, onClick: () -> Unit, modifier: Modifier) -> Unit,
+) {
+    val c = palette
+    val platform = LocalPlatform.current
+    Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        val name = sub.title?.takeIf { it.isNotBlank() } ?: sub.name
+        if (name.isNotBlank()) {
+            Text(name, style = types.label, color = c.text2, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+            SamStat(
+                label = stringResource(Res.string.sam_days_label),
+                value = when {
+                    plan.expired -> stringResource(Res.string.sam_expired)
+                    plan.daysLeft == null -> stringResource(Res.string.sam_no_expiry)
+                    else -> stringResource(Res.string.sam_days_value, ltrIsolate(plan.daysLeft.toString()))
+                },
+                alert = plan.lowDays,
+                palette = c,
+                types = types,
+                modifier = Modifier.weight(1f),
+            )
+            SamStat(
+                label = stringResource(Res.string.sam_traffic_label),
+                value = plan.remainingBytes?.let { ltrIsolate(SamSubs.bytes(it)) } ?: stringResource(Res.string.sam_unlimited),
+                alert = plan.lowTraffic,
+                palette = c,
+                types = types,
+                modifier = Modifier.weight(1f),
+            )
+        }
+        val used = sub.used
+        if (used != null) {
+            Text(
+                stringResource(
+                    Res.string.sam_used_of,
+                    ltrIsolate(SamSubs.bytes(used)),
+                    plan.totalBytes?.let { ltrIsolate(SamSubs.bytes(it)) } ?: stringResource(Res.string.sam_unlimited),
+                ),
+                style = types.body,
+                color = c.text2,
+            )
+        }
+        val frac = plan.fractionLeft
+        if (frac != null) {
+            Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(c.raised)) {
+                Box(
+                    Modifier.fillMaxWidth(frac.coerceAtLeast(0.02f)).fillMaxHeight()
+                        .clip(RoundedCornerShape(3.dp)).background(if (plan.critical) c.bad else if (plan.lowTraffic) c.warn else c.bar),
+                )
+            }
+        }
+        if (plan.warn) {
+            Text(
+                stringResource(if (plan.expired) Res.string.sam_warn_expired else Res.string.sam_warn_banner),
+                style = types.body,
+                color = if (plan.critical) c.bad else c.warn,
+            )
+        }
+        Spacer(Modifier.height(4.dp))
+        button(stringResource(Res.string.sam_renew), true, 52.dp, { platform.openUri(SamLinks.RENEW) }, Modifier.fillMaxWidth())
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+            button(stringResource(Res.string.sam_support), false, 46.dp, { platform.openUri(SamLinks.SUPPORT) }, Modifier.weight(1f))
+            button(stringResource(Res.string.sam_channel), false, 46.dp, { platform.openUri(SamLinks.CHANNEL) }, Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun SamStat(label: String, value: String, alert: Boolean, palette: SamPalette, types: SamTypes, modifier: Modifier) {
     Column(
-        modifier.clip(RoundedCornerShape(14.dp)).background(c.raised2).padding(horizontal = 12.dp, vertical = 10.dp),
+        modifier.clip(RoundedCornerShape(14.dp)).background(palette.raised).padding(horizontal = 12.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        Text(label, style = NoirType.caption(12.sp), color = c.text2, maxLines = 1)
+        Text(label, style = types.caption, color = palette.text2, maxLines = 1)
         Text(
             value,
-            style = NoirType.label(16.sp, FontWeight.Bold),
-            color = if (alert) c.warn else c.text,
+            style = types.stat,
+            color = if (alert) palette.warn else palette.text,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

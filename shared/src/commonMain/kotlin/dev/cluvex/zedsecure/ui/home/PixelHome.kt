@@ -160,6 +160,7 @@ internal fun PixelHome(
     onBurst: () -> Unit,
     onStatusTap: () -> Unit,
     modifier: Modifier = Modifier,
+    samSub: dev.cluvex.zedsecure.domain.config.Subscription? = null,
 ) {
     val cs = MaterialTheme.colorScheme
     val live = ui.state == ConnectionState.Connected
@@ -285,6 +286,14 @@ internal fun PixelHome(
                                             .padding(horizontal = 16.dp, vertical = 12.dp),
                                     )
                                 }
+                            }
+                            if (dev.cluvex.zedsecure.ui.sam.samChipShown(samSub)) {
+                                Spacer(Modifier.height(8.dp))
+                                dev.cluvex.zedsecure.ui.sam.SamPlanChip(
+                                    samSub,
+                                    dev.cluvex.zedsecure.ui.sam.SamStyles.materialPalette(),
+                                    dev.cluvex.zedsecure.ui.sam.SamStyles.materialTypes(),
+                                )
                             }
                             Spacer(Modifier.height(6.dp))
                         }

@@ -161,6 +161,7 @@ internal fun BentoHome(
     onBurst: () -> Unit,
     onStatusTap: () -> Unit,
     modifier: Modifier = Modifier,
+    samSub: dev.cluvex.zedsecure.domain.config.Subscription? = null,
 ) {
     val c = Bento.colors
     val prefs = Bento.prefs
@@ -229,7 +230,15 @@ internal fun BentoHome(
                         modifier = Modifier.tourTarget(TourTargets.CONFIG_CARD),
                     )
 
-                    active?.subscription?.let { sub -> BentoSubscriptionStrip(sub, onClick = onBrowseConfigs) }
+                    // SamVPN: the plan is shown by the subscription chip (same as Noir); the old strip only when there is no chip.
+                    if (dev.cluvex.zedsecure.ui.sam.samChipShown(samSub)) {
+                        dev.cluvex.zedsecure.ui.sam.SamPlanChip(
+                            samSub,
+                            dev.cluvex.zedsecure.ui.sam.SamStyles.bentoPalette(),
+                            dev.cluvex.zedsecure.ui.sam.SamStyles.materialTypes(),
+                            Modifier.align(Alignment.CenterHorizontally),
+                        )
+                    }
 
                     if (prefs.homeSpeed) {
                         Row(

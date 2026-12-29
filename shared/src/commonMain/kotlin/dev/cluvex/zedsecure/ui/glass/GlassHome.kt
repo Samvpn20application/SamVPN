@@ -125,6 +125,7 @@ fun GlassHome(
     onRefreshInfo: () -> Unit,
     onShowLogs: () -> Unit,
     onStatusTap: () -> Unit,
+    samSub: dev.cluvex.zedsecure.domain.config.Subscription? = null,
 ) {
     val c = Glass.colors
     val prefs = Glass.prefs
@@ -166,7 +167,8 @@ fun GlassHome(
         val rows = 2 + (if (showLocation) 1 else 0) + (if (localProxyAddress != null) 1 else 0)
         val cardSpace = if (card) 74.dp + 38.dp * rows else 0.dp
         val speedSpace = if (prefs.homeSpeed) 130.dp else 0.dp
-        val fixed = top + 10.dp + 44.dp + 8.dp + 41.dp + 26.dp + cardSpace + speedSpace + bottom + 16.dp
+        val chipSpace = if (dev.cluvex.zedsecure.ui.sam.samChipShown(samSub)) 40.dp else 0.dp
+        val fixed = top + 10.dp + 44.dp + 8.dp + 41.dp + 26.dp + cardSpace + speedSpace + chipSpace + bottom + 16.dp
         val hero = (maxHeight - fixed).coerceIn(206.dp, 300.dp)
 
         Column(
@@ -215,6 +217,12 @@ fun GlassHome(
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 2.dp),
                 )
             }
+            dev.cluvex.zedsecure.ui.sam.SamPlanChip(
+                samSub,
+                dev.cluvex.zedsecure.ui.sam.SamStyles.glassPalette(),
+                dev.cluvex.zedsecure.ui.sam.SamStyles.materialTypes(),
+                Modifier.padding(start = 20.dp, end = 20.dp, top = 6.dp),
+            )
 
             Hero(
                 phase = phase,

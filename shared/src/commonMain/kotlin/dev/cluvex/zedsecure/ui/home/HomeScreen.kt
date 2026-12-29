@@ -240,6 +240,7 @@ fun HomeScreen(
                     onOpenSpeedTest = onOpenSpeedTest,
                     onOpenMap = onOpenMap,
                     onRefreshInfo = { homeVm.refresh(force = true) },
+                    samSub = samSubscription,
                     onShowLogs = { showLogs = true },
                     onStatusTap = {
                         val now = currentTimeMillis()
@@ -270,6 +271,7 @@ fun HomeScreen(
                     onOpenSpeedTest = onOpenSpeedTest,
                     onOpenMap = onOpenMap,
                     onRefreshInfo = { homeVm.refresh(force = true) },
+                    samSub = samSubscription,
                     onSecretUnlocked = onSecretUnlocked,
                     onShowLogs = { showLogs = true },
                     onBurst = {
@@ -353,6 +355,7 @@ fun HomeScreen(
                     contentPadding = contentPadding,
                     onToggleConnection = onToggleConnection,
                     onBrowseConfigs = onBrowseConfigs,
+                    samSub = samSubscription,
                     onSecretUnlocked = onSecretUnlocked,
                     onShowLogs = { showLogs = true },
                     onBurst = {
@@ -573,6 +576,15 @@ fun HomeScreen(
                                     .padding(horizontal = 16.dp, vertical = 12.dp),
                             )
                         }
+                    }
+
+                    if (dev.cluvex.zedsecure.ui.sam.samChipShown(samSubscription)) {
+                        Spacer(Modifier.height(12.dp))
+                        dev.cluvex.zedsecure.ui.sam.SamPlanChip(
+                            samSubscription,
+                            dev.cluvex.zedsecure.ui.sam.SamStyles.materialPalette(),
+                            dev.cluvex.zedsecure.ui.sam.SamStyles.materialTypes(),
+                        )
                     }
                   }
                 }
