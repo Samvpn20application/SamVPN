@@ -10,7 +10,14 @@ import dev.cluvex.zedsecure.domain.model.AppSettings
  *
  * Geosite codes were checked against FDeghy/Iran-v2ray-rules and Loyalsoldier/v2ray-rules-dat (2026-12).
  */
-enum class GuardianCategory(val geosite: List<String>, private val inline: () -> List<String>) {
+enum class GuardianCategory(
+    val geosite: List<String>,
+    private val inline: () -> List<String>,
+    /** geoip codes, used only when the installed geoip.dat carries them. */
+    val geoip: List<String> = emptyList(),
+    /** CIDRs that always apply (apps that connect by raw IP, e.g. Telegram MTProto, WhatsApp). */
+    private val inlineIps: () -> List<String> = { emptyList() },
+) {
     Malware(listOf("malware", "cryptominers"), { listOf("domain:coinhive.com", "domain:coin-hive.com", "domain:cryptoloot.pro") }),
     Ads(listOf("category-ads-all"), { GENERAL_ADS }),
     Phishing(listOf("phishing"), { emptyList() }),
@@ -18,12 +25,19 @@ enum class GuardianCategory(val geosite: List<String>, private val inline: () ->
     Adult(listOf("category-porn", "nsfw"), { ADULT }),
     Government(listOf("category-gov-ir"), { listOf("domain:gov.ir", "domain:dolat.ir", "domain:president.ir", "domain:majlis.ir", "domain:parliran.ir", "domain:mfa.ir", "domain:police.ir", "domain:adliran.ir") }),
     Payment(listOf("category-payment-ir"), { PAYMENT }),
-    Social(listOf("category-social-media-!cn", "category-social-media-ir"), { SOCIAL }),
+    Social(
+        listOf("category-social-media-!cn", "category-social-media-ir"),
+        { SOCIAL },
+        geoip = listOf("telegram", "facebook", "twitter"),
+        inlineIps = { TELEGRAM_IPS + META_IPS },
+    ),
     Crypto(listOf("category-cryptocurrency"), { CRYPTO }),
     FakeNews(emptyList(), { GuardianFakeNews.DOMAINS.map { "domain:$it" } }),
     ;
 
     val domains: List<String> get() = inline()
+
+    val ips: List<String> get() = inlineIps()
 
     companion object {
         fun enabled(s: AppSettings): Set<GuardianCategory> = buildSet {
@@ -62,15 +76,26 @@ enum class GuardianCategory(val geosite: List<String>, private val inline: () ->
         fun geositeCodes(on: Set<GuardianCategory>, has: (String) -> Boolean): List<String> =
             entries.filter { it in on }.flatMap { it.geosite }.distinct().filter(has)
 
+        /** Inline CIDRs for the categories that are on, deduplicated. */
+        fun inlineIps(on: Set<GuardianCategory>): List<String> =
+            entries.filter { it in on }.flatMap { it.ips }.distinct()
+
+        /** geoip codes for the categories that are on, kept only when [has] says geoip.dat carries them. */
+        fun geoipCodes(on: Set<GuardianCategory>, has: (String) -> Boolean): List<String> =
+            entries.filter { it in on }.flatMap { it.geoip }.distinct().filter(has)
+
         /** sing-box route rule matchers (used with action "reject"); null when nothing is on. */
         fun singBoxRule(on: Set<GuardianCategory>): Map<String, List<String>>? {
             val all = inlineDomains(on)
-            if (all.isEmpty()) return null
+            val ips = inlineIps(on)
+            if (all.isEmpty() && ips.isEmpty()) return null
             val suffix = all.filter { it.startsWith("domain:") }.map { it.removePrefix("domain:") }
             val full = all.filter { it.startsWith("full:") }.map { it.removePrefix("full:") }
             return buildMap {
                 if (suffix.isNotEmpty()) put("domain_suffix", suffix)
                 if (full.isNotEmpty()) put("domain", full)
+                // sing-box ORs the domain and ip_cidr matchers of one rule.
+                if (ips.isNotEmpty()) put("ip_cidr", ips)
             }
         }
 
@@ -138,6 +163,23 @@ enum class GuardianCategory(val geosite: List<String>, private val inline: () ->
             "domain:tiktokcdn.com", "domain:tiktokv.com", "domain:telegram.org", "domain:t.me",
             "domain:telegram.me", "domain:snapchat.com", "domain:threads.net", "domain:linkedin.com",
             "domain:reddit.com", "domain:bsky.app", "domain:rubika.ir", "domain:eitaa.com", "domain:bale.ai",
+            "domain:telegram.dog", "domain:telesco.pe", "domain:tdesktop.com", "domain:graph.facebook.com",
+            "domain:whatsapp.com", "domain:whatsapp.net", "domain:wa.me", "domain:messenger.com",
+            "domain:fb.com", "domain:fbsbx.com", "domain:ig.me", "domain:instagr.am",
+        )
+
+        /** Telegram's published DC ranges (core.telegram.org/resources/cidr.txt); MTProto connects by IP. */
+        private val TELEGRAM_IPS = listOf(
+            "91.108.4.0/22", "91.108.8.0/22", "91.108.12.0/22", "91.108.16.0/22", "91.108.20.0/22",
+            "91.108.56.0/22", "95.161.64.0/20", "149.154.160.0/20", "185.76.151.0/24",
+            "2001:67c:4e8::/48", "2001:b28:f23c::/48", "2001:b28:f23d::/48", "2001:b28:f23f::/48",
+        )
+
+        /** Meta (AS32934) ranges: Instagram, WhatsApp and Facebook apps also connect by IP. */
+        private val META_IPS = listOf(
+            "31.13.24.0/21", "31.13.64.0/18", "57.144.0.0/14", "66.220.144.0/20", "69.63.176.0/20",
+            "69.171.224.0/19", "102.132.96.0/20", "129.134.0.0/16", "157.240.0.0/16", "163.70.128.0/17",
+            "173.252.64.0/18", "179.60.192.0/22", "185.60.216.0/22", "204.15.20.0/22", "2a03:2880::/32",
         )
 
         private val CRYPTO = listOf(

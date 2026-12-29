@@ -31,6 +31,7 @@ class AppContainer(context: Context) {
         dev.cluvex.zedsecure.core.SshHostKeys.attach(AndroidKeyValueStore(context, "zed_ssh_keys"))
 
         AppInfo.versionName = BuildConfig.VERSION_NAME
+        AppInfo.versionCode = BuildConfig.VERSION_CODE
 
         DeviceIdentity.id = runCatching {
             android.provider.Settings.Secure.getString(

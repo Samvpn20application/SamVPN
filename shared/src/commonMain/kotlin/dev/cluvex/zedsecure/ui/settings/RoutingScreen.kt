@@ -115,6 +115,8 @@ fun RoutingScreen(
     if (guardianOpen) {
         GuardianSheet(settings = settings, onUpdate = onUpdate, onDismiss = { guardianOpen = false })
     }
+    var serviceTestOpen by remember { mutableStateOf(false) }
+    if (serviceTestOpen) ServiceAccessSheet(onDismiss = { serviceTestOpen = false })
     var menuOpen by remember { mutableStateOf(false) }
     val duplicateMsg = stringResource(Res.string.routing_preset_duplicate)
 
@@ -261,6 +263,8 @@ fun RoutingScreen(
                     )
                     HorizontalDivider(Modifier.padding(vertical = 4.dp))
                     GuardianEntryRow(settings) { guardianOpen = true }
+                    HorizontalDivider(Modifier.padding(vertical = 4.dp))
+                    ServiceAccessEntryRow { serviceTestOpen = true }
                 }
                 platform.geoAssets?.let { geo -> GeoFilesBanner(geo, settings) }
 

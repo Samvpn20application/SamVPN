@@ -918,8 +918,8 @@
     <string name="update_check_title">بررسی به‌روزرسانی</string>
     <string name="update_check_summary">جست‌وجوی نسخهٔ جدیدتر در گوگل‌پلی</string>
     <string name="update_checking">در حال بررسی…</string>
-    <string name="update_up_to_date">آخرین نسخه را دارید</string>
-    <string name="update_check_failed">بررسی به‌روزرسانی ناموفق بود</string>
+    <string name="update_up_to_date">برنامه به‌روز است؛ آخرین نسخه را دارید</string>
+    <string name="update_check_failed">بررسی به‌روزرسانی انجام نشد؛ اتصال اینترنت را بررسی کنید و دوباره امتحان کنید</string>
     <string name="rate_title">امتیاز به SamVPN</string>
     <string name="rate_summary">ثبت امتیاز و نظر در گوگل‌پلی</string>
     <string name="rate_prompt_title">از SamVPN راضی هستید؟</string>
@@ -2205,4 +2205,14 @@
     <string name="guardian_cat_fakenews">اخبار جعلی</string>
     <string name="guardian_youtube_note">تبلیغات یوتیوب از سرور خود ویدیو پخش می‌شه؛ این گزینه بخشی از تبلیغات رو کم می‌کنه، نه همه رو.</string>
     <string name="guardian_apply_note">تغییرات از اتصال بعدی اعمال می‌شن.</string>
+    <string name="svc_test_title">تست دسترسی سرویس‌ها</string>
+    <string name="svc_test_desc">بررسی باز شدن ابزارهای هوش مصنوعی و شبکه‌های اجتماعی با سرور فعلی</string>
+    <string name="svc_test_start">شروع تست</string>
+    <string name="svc_test_running">در حال تست…</string>
+    <string name="svc_test_connect_first">اول وصل شوید</string>
+    <string name="svc_test_ai">هوش مصنوعی و ابزارهای تحریمی</string>
+    <string name="svc_test_social">شبکه‌های اجتماعی</string>
+    <string name="svc_test_ok">باز می‌شود</string>
+    <string name="svc_test_blocked">تحریم‌شده</string>
+    <string name="svc_test_error">خطا</string>
 </resources>

@@ -2212,4 +2212,14 @@
     <string name="guardian_cat_fakenews">Fake news</string>
     <string name="guardian_youtube_note">YouTube serves ads from the same servers as the video, so this cuts some ads, not all.</string>
     <string name="guardian_apply_note">Changes apply the next time you connect.</string>
+    <string name="svc_test_title">Service access test</string>
+    <string name="svc_test_desc">Check which AI tools and social apps open through the current server</string>
+    <string name="svc_test_start">Start test</string>
+    <string name="svc_test_running">Testing…</string>
+    <string name="svc_test_connect_first">Connect first</string>
+    <string name="svc_test_ai">AI and sanctioned tools</string>
+    <string name="svc_test_social">Social networks</string>
+    <string name="svc_test_ok">Opens</string>
+    <string name="svc_test_blocked">Geo-blocked</string>
+    <string name="svc_test_error">Error</string>
 </resources>

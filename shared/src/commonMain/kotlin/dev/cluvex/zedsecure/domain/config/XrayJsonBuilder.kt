@@ -704,6 +704,16 @@ object XrayJsonBuilder {
                             putJsonArray("domain") { add("geosite:$code") }
                         }
                     }
+                    val guardIps = GuardianCategory.inlineIps(guardOn) +
+                        GuardianCategory.geoipCodes(guardOn) { options.geoAssetsAvailable && options.geoCodes?.hasIp(it) == true }
+                            .map { "geoip:$it" }
+                    if (guardIps.isNotEmpty()) {
+                        addJsonObject {
+                            put("type", "field")
+                            put("outboundTag", "block")
+                            putJsonArray("ip") { guardIps.forEach { add(it) } }
+                        }
+                    }
 
                     if (options.rulesets.isNotEmpty()) {
                         rules.forEach { r ->

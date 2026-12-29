@@ -83,8 +83,8 @@ fun NudgeHost(
             socks,
             settings.language.tag ?: "en",
         ) ?: return@LaunchedEffect
-        if (UpdateChecker.compareVersions(info.versionName, AppInfo.versionName) <= 0) return@LaunchedEffect
-        val snoozed = info.versionName == settings.dismissedUpdateVersion &&
+        if (!UpdateChecker.isNewer(info)) return@LaunchedEffect
+        val snoozed = info.key == settings.dismissedUpdateVersion &&
             now - settings.dismissedUpdateAtMs < NudgePolicy.UPDATE_DISMISS_SNOOZE_MS
         if (!snoozed) pendingUpdate = info
     }
@@ -107,7 +107,7 @@ fun NudgeHost(
                 pendingUpdate = null
                 onUpdateSettings {
                     it.copy(
-                        dismissedUpdateVersion = update.versionName,
+                        dismissedUpdateVersion = update.key,
                         dismissedUpdateAtMs = currentTimeMillis(),
                     )
                 }
@@ -155,11 +155,11 @@ fun UpdateDialog(info: UpdateInfo, onDismiss: () -> Unit) {
         text = {
             Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    VersionPill(AppInfo.versionName, MaterialTheme.colorScheme.surfaceVariant)
+                    VersionPill(if (info.versionCode > 0 && AppInfo.versionCode > 0) "${AppInfo.versionName} (${AppInfo.versionCode})" else AppInfo.versionName, MaterialTheme.colorScheme.surfaceVariant)
                     Spacer(Modifier.width(8.dp))
                     Text("→", style = MaterialTheme.typography.titleMedium)
                     Spacer(Modifier.width(8.dp))
-                    VersionPill(info.versionName, MaterialTheme.colorScheme.primaryContainer)
+                    VersionPill(if (AppInfo.versionCode > 0) info.key else info.versionName, MaterialTheme.colorScheme.primaryContainer)
                 }
                 if (info.releaseNotes.isNotBlank()) {
                     Spacer(Modifier.padding(top = 12.dp))
@@ -295,8 +295,8 @@ fun ManualUpdateCheckHost(
         )
         when {
             info == null -> platform.toast(failed)
-            UpdateChecker.compareVersions(info.versionName, AppInfo.versionName) > 0 -> found = info
-            else -> platform.toast(upToDate)
+            UpdateChecker.isNewer(info) -> found = info
+            else -> platform.toast("$upToDate (${AppInfo.versionName})")
         }
         onFinished()
     }

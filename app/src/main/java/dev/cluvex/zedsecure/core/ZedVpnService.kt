@@ -27,6 +27,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
@@ -40,6 +41,7 @@ class ZedVpnService : VpnService() {
     private var tun: ParcelFileDescriptor? = null
     private var statsJob: Job? = null
     private var notifSettingsJob: Job? = null
+    private var guardianJob: Job? = null
     private var lastDownBps = 0L
     private var lastUpBps = 0L
     private var lastTotalDown = 0L
@@ -1104,6 +1106,7 @@ class ZedVpnService : VpnService() {
         stage = VpnNotifications.Stage.Connected
         connectWhen = System.currentTimeMillis()
         watchNotificationSettings()
+        watchGuardianSettings()
         VpnManager.onConnected(remark)
         notify(connectedNotification(0, 0, 0, 0))
         ZedWidgetProvider.refresh(this, force = true)
@@ -1229,6 +1232,56 @@ class ZedVpnService : VpnService() {
         if (started) {
             builtNetworkType = type
             LogBus.append("I/Routing: the network is now $type; the rules for it are in use")
+        } else {
+            VpnManager.onError(coreStartError())
+            stopEverything()
+        }
+    }
+
+    /** Guardian toggles change the routing rules, so rebuild the tunnel config while connected. */
+    private fun watchGuardianSettings() {
+        guardianJob?.cancel()
+        val repository = (application as dev.cluvex.zedsecure.ZedSecureApp).container.settingsRepository
+        guardianJob = scope.launch {
+            repository.settings
+                .map { dev.cluvex.zedsecure.domain.config.GuardianCategory.enabled(it) }
+                .distinctUntilChanged()
+                .drop(1)
+                .collectLatest {
+                    delay(GUARDIAN_SETTLE_MS)
+                    while (swappingCore) delay(SWAP_POLL_MS)
+                    reloadForGuardian()
+                }
+        }
+    }
+
+    private fun reloadForGuardian() {
+        if (!connected || userStop || killSwitchActive || reconnecting) return
+        val plan = StartPlanner(this).planActive(allowProxyOnly = proxyOnly) as? StartPlanner.Plan.Start
+        if (plan == null) {
+            LogBus.append("W/Guardian: blocking changed; reconnect to apply it")
+            return
+        }
+        val hotSwap = kind == VpnManager.KIND_XRAY && !autoSelectSession && plan.kind == VpnManager.KIND_XRAY &&
+            plan.proxyOnly == proxyOnly && plan.remark == remark &&
+            plan.socksPort == (VpnManager.activeSocksPort ?: plan.socksPort)
+        if (!hotSwap) {
+            LogBus.append("I/Guardian: blocking changed; restarting the tunnel to apply it")
+            AndroidVpn.start(this, plan.configJson, plan.remark, plan.socksPort, plan.kind, plan.engine, plan.proxyOnly)
+            return
+        }
+        swappingCore = true
+        val started = try {
+            val config = ported(plan.configJson, plan.socksPort)
+            XrayController.start(config) || run {
+                Thread.sleep(SWAP_RETRY_MS)
+                XrayController.start(config)
+            }
+        } finally {
+            swappingCore = false
+        }
+        if (started) {
+            LogBus.append("I/Guardian: blocking changed; the new rules are in use")
         } else {
             VpnManager.onError(coreStartError())
             stopEverything()
@@ -1611,6 +1664,8 @@ class ZedVpnService : VpnService() {
     private fun stopEngines() {
         geoReloadJob?.cancel()
         geoReloadJob = null
+        guardianJob?.cancel()
+        guardianJob = null
         notifSettingsJob?.cancel()
         notifSettingsJob = null
         statsJob?.cancel()
@@ -2283,6 +2338,7 @@ class ZedVpnService : VpnService() {
         private const val SWAP_RETRY_MS = 1_000L
         private const val RETRY_FIRST_MS = 3_000L
         private const val RECONNECT_ATTEMPT_MS = 150_000L
+        private const val GUARDIAN_SETTLE_MS = 1_200L
         private const val STALE_ATTEMPT_MS = 8_000L
         private const val RETRY_MAX_MS = 60_000L
 

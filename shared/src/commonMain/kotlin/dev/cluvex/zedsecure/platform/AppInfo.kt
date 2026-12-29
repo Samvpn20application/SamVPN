@@ -7,6 +7,10 @@ object AppInfo {
     @Volatile
     var versionName: String = "3.0.9"
 
+    /** Android versionCode (0 where the platform has none); the update check compares it first. */
+    @Volatile
+    var versionCode: Int = 0
+
     val userAgent: String get() = "SamVPN/$versionName"
 }
 

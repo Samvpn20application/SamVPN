@@ -22,22 +22,38 @@ object PlayStore {
 enum class Distribution { PlayStore, GitHub, AppStore }
 
 object GitHubReleases {
-    // SamVPN TEST build: points at SamVPN-Test. Final 1.0.1 must switch back to "Samvpn20application/SamVPN".
+    /**
+     * SamVPN TEST build: SamVPN-Test, where every release is a prerelease, so the checker lists /releases.
+     * PUBLIC build: REPO = "Samvpn20application/SamVPN" and INCLUDE_PRERELEASES = false (uses /releases/latest).
+     */
     const val REPO = "Samvpn20application/SamVPN-Test"
+
+    const val INCLUDE_PRERELEASES = true
 
     const val PROJECT_URL = "https://github.com/$REPO"
 
     const val LATEST_URL = "$PROJECT_URL/releases/latest"
 
     const val LATEST_API = "https://api.github.com/repos/$REPO/releases/latest"
+
+    const val LIST_API = "https://api.github.com/repos/$REPO/releases?per_page=30"
 }
 
+/**
+ * [versionCode] comes from a `versionCode: N` marker in the release body (we write it as
+ * `<!-- versionCode: N -->`); 0 when the release has none, and then only [versionName] is compared.
+ */
 data class UpdateInfo(
     val versionName: String,
     val releaseNotes: String,
     val downloadUrl: String? = null,
     val assets: Map<String, String> = emptyMap(),
-)
+    val versionCode: Int = 0,
+    val tag: String = "",
+) {
+    /** What a dismissal snoozes: test builds share a versionName, so the code is part of it. */
+    val key: String get() = if (versionCode > 0) "$versionName ($versionCode)" else versionName
+}
 
 object UpdateChecker {
     private const val BROWSER_UA =
@@ -65,7 +81,7 @@ object UpdateChecker {
     private suspend fun fetchFromGitHub(abis: List<String>, socksPort: Int?): UpdateInfo? = runCatching {
         val response = httpJson(
             method = "GET",
-            url = GitHubReleases.LATEST_API,
+            url = if (GitHubReleases.INCLUDE_PRERELEASES) GitHubReleases.LIST_API else GitHubReleases.LATEST_API,
             headers = mapOf(
                 "Accept" to "application/vnd.github+json",
                 "User-Agent" to AppInfo.userAgent,
@@ -77,16 +93,44 @@ object UpdateChecker {
             socksPort = socksPort,
         )
         if (response.code !in 200..299) return@runCatching null
-        parseGitHubRelease(response.body, abis)
+        if (GitHubReleases.INCLUDE_PRERELEASES) newestOf(response.body, abis) else parseGitHubRelease(response.body, abis)
     }.getOrNull()
 
     private val releaseJson = Json { ignoreUnknownKeys = true; isLenient = true }
+
+    /**
+     * Newest non-draft release (prereleases included) from a /releases list. Only releases whose body
+     * carries a `versionCode: N` marker count: test builds share a versionName, and older unmarked test
+     * tags (v1.0.2-test, v1.0.3-test) must never look newer than a 1.0.1 build with a higher code.
+     */
+    fun newestOf(body: String, abis: List<String>): UpdateInfo? {
+        val list = releaseJson.parseToJsonElement(body) as? JsonArray ?: return null
+        return list.mapNotNull { element ->
+            val obj = element as? JsonObject ?: return@mapNotNull null
+            if ((obj["draft"] as? JsonPrimitive)?.content == "true") return@mapNotNull null
+            parseGitHubRelease(obj.toString(), abis)?.takeIf { it.versionCode > 0 }
+        }.reduceOrNull { best, next -> if (compareInfo(next, best) > 0) next else best }
+    }
+
+    /** Orders two releases: by versionCode when both carry one, otherwise by versionName. */
+    fun compareInfo(a: UpdateInfo, b: UpdateInfo): Int =
+        if (a.versionCode > 0 && b.versionCode > 0 && a.versionCode != b.versionCode) a.versionCode.compareTo(b.versionCode)
+        else compareVersions(a.versionName, b.versionName)
+
+    /** True when [info] is newer than the running app (versionCode first, then versionName). */
+    fun isNewer(info: UpdateInfo, currentName: String = AppInfo.versionName, currentCode: Int = AppInfo.versionCode): Boolean =
+        if (info.versionCode > 0 && currentCode > 0) info.versionCode > currentCode
+        else compareVersions(info.versionName, currentName) > 0
+
+    private val VERSION_CODE_MARK = Regex("""versionCode\s*[:=]\s*(\d+)""")
 
     fun parseGitHubRelease(body: String, abis: List<String>): UpdateInfo? {
         val root = releaseJson.parseToJsonElement(body) as? JsonObject ?: return null
         fun JsonObject.text(key: String) = (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
         val tag = root.text("tag_name") ?: return null
         val version = Regex("""\d+(?:\.\d+)+""").find(tag)?.value ?: return null
+        val notes = root.text("body").orEmpty()
+        val code = VERSION_CODE_MARK.find(notes)?.groupValues?.get(1)?.toIntOrNull() ?: 0
         val assets = (root["assets"] as? JsonArray).orEmpty().mapNotNull { element ->
             val asset = element as? JsonObject ?: return@mapNotNull null
             val name = asset.text("name") ?: return@mapNotNull null
@@ -99,9 +143,11 @@ object UpdateChecker {
         }
         return UpdateInfo(
             versionName = version,
-            releaseNotes = releaseNotesFrom(root.text("body").orEmpty()),
+            releaseNotes = releaseNotesFrom(notes),
             downloadUrl = apk ?: root.text("html_url") ?: GitHubReleases.LATEST_URL,
             assets = assets,
+            versionCode = code,
+            tag = tag,
         )
     }
 
