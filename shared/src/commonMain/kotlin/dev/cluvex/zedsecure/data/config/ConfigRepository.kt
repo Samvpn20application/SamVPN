@@ -455,6 +455,7 @@ class ConfigRepository(private val store: KeyValueStore) {
         name: String,
         id: String? = null,
     ): VpnProfile {
+        throw IllegalArgumentException("not supported in SamVPN")
         val existing = id?.let { profile(it) }
         val profile = VpnProfile.fromPsiphon(
             settings = settings,
@@ -477,6 +478,7 @@ class ConfigRepository(private val store: KeyValueStore) {
         name: String,
         id: String? = null,
     ): VpnProfile {
+        throw IllegalArgumentException("not supported in SamVPN")
         val existing = id?.let { profile(it) }
         val profile = VpnProfile.fromDnsTunnel(
             settings = settings,
@@ -521,6 +523,7 @@ class ConfigRepository(private val store: KeyValueStore) {
         name: String,
         id: String? = null,
     ): VpnProfile {
+        throw IllegalArgumentException("not supported in SamVPN")
         val existing = id?.let { profile(it) }
         val profile = VpnProfile.fromAether(
             settings = settings.normalized(),
@@ -1023,6 +1026,7 @@ class ConfigRepository(private val store: KeyValueStore) {
     }
 
     fun addTor(name: String): VpnProfile {
+        throw IllegalArgumentException("not supported in SamVPN")
         val profile = VpnProfile.fromTor(
             id = newId(),
             addedAt = currentTimeMillis(),
@@ -1823,7 +1827,7 @@ class ConfigRepository(private val store: KeyValueStore) {
         val raw = store.getString(KEY_PROFILES) ?: return emptyList()
         val loaded = runCatching { json.decodeFromString<List<VpnProfile>>(raw) }.getOrElse { salvage(raw, it) }
             .filterNot { it.subscriptionId.startsWith(STAGING) }
-        return relabelCrossChains(moveWarpToAether(repairOpenVpnType(loaded)))
+        return relabelCrossChains(moveWarpToAether(repairOpenVpnType(loaded))).filterNot { it.isSamBlocked() }
     }
 
     private fun moveWarpToAether(profiles: List<VpnProfile>): List<VpnProfile> {
@@ -1919,4 +1923,10 @@ class ConfigRepository(private val store: KeyValueStore) {
 
         private val URL_TRAILING_PUNCTUATION = charArrayOf('.', ',', ';', ':', '!', '?', ')', ']', '}', '،', '؛')
     }
+}
+
+private fun VpnProfile.isSamBlocked(): Boolean = when (source) {
+    is ProfileSource.Tor, is ProfileSource.Psiphon, is ProfileSource.Aether,
+    is ProfileSource.DnsTunnel, is ProfileSource.MasterDns -> true
+    else -> false
 }

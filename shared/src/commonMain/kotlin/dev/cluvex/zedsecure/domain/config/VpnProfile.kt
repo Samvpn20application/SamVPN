@@ -673,7 +673,8 @@ data class VpnProfile(
                     .copy(isLocked = locked)
             }
             val parsed = ConfigParser.parse(link)
-            if (parsed.isWarp) {
+            if (parsed.isWarp) throw ConfigParseException("not supported in SamVPN")
+            if (false) {
                 return fromAether(
                     AetherWarp.fromServer(parsed),
                     id,

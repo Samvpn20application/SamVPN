@@ -62,7 +62,7 @@ class SettingsRepository(context: Context) {
             accentColor = prefs.getInt("accent_color", d.accentColor),
             colorStyle = prefs.enum("color_style", d.colorStyle),
             colorContrast = prefs.enum("color_contrast", d.colorContrast),
-            appDesign = prefs.enum("app_design", d.appDesign),
+            appDesign = prefs.enum("app_design_v2", d.appDesign),
             amoledBlack = prefs.getBoolean("amoled_black", d.amoledBlack),
             language = prefs.enum("language", d.language),
 
@@ -293,7 +293,7 @@ class SettingsRepository(context: Context) {
             putInt("accent_color", s.accentColor)
             putString("color_style", s.colorStyle.name)
             putString("color_contrast", s.colorContrast.name)
-            putString("app_design", s.appDesign.name)
+            putString("app_design_v2", s.appDesign.name)
             putBoolean("amoled_black", s.amoledBlack)
             putString("language", s.language.name)
             putArgb("custom_color_download", s.customDownloadColor)

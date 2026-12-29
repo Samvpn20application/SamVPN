@@ -1000,7 +1000,6 @@
 
     <string name="add_group_import">Import</string>
     <string name="add_free_badge">Free</string>
-    <string name="add_free_hint">Psiphon, Tor and Cloudflare WARP are free and need no server of your own. Everything else connects to your own server or subscription.</string>
     <string name="add_group_tunnels">Tunnels</string>
     <string name="add_group_dns">DNS tunnels</string>
     <string name="add_group_vpn">VPN protocols</string>
@@ -1522,7 +1521,6 @@
     <string name="manual_xdrive_hint">XDRIVE carries VLESS through a storage service. It needs VLESS Encryption on both sides; multiplexing is turned on for it automatically.</string>
     <string name="manual_xdrive_settings">xdriveSettings JSON (service, remoteFolder, secrets…)</string>
     <string name="warp_add_title">Cloudflare WARP</string>
-    <string name="warp_add_body">Registers a free WARP device with Cloudflare and adds it as a MASQUE server. If you are connected, registration goes through the current connection.</string>
     <string name="warp_add_terms">By adding WARP you accept Cloudflare's terms of service (cloudflare.com/application/terms).</string>
     <string name="warp_registering">Registering with Cloudflare…</string>
     <string name="warp_failed">Registration failed: %1$s</string>

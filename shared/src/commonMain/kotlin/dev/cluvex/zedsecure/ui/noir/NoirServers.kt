@@ -1421,25 +1421,6 @@ private fun ServersRadar(modifier: Modifier = Modifier) {
     }
 }
 
-@Composable
-private fun ServersFreeHint(free: String) {
-    val c = Noir.colors
-    val shape = NoirShapes.small()
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp)
-            .clip(shape)
-            .background(c.accent.copy(alpha = 0.08f))
-            .border(1.dp, c.accent.copy(alpha = 0.22f), shape)
-            .padding(14.dp),
-        verticalAlignment = Alignment.Top,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        ServersTag(free, color = c.onAccent, container = c.accent, modifier = Modifier.padding(top = 2.dp))
-        Text(stringResource(Res.string.add_free_hint), style = NoirType.body(14.sp), color = c.text, modifier = Modifier.weight(1f))
-    }
-}
 
 @Composable
 private fun ServersAddGroup(title: StringResource, free: String, entries: List<NoirServersAddEntry>) {

@@ -993,7 +993,6 @@
 
     <string name="add_group_import">افزودن</string>
     <string name="add_free_badge">رایگان</string>
-    <string name="add_free_hint">سایفون، Tor و Cloudflare WARP رایگان هستند و سرور شخصی لازم ندارند. بقیهٔ روش‌ها به سرور یا اشتراک خودتان وصل می‌شوند.</string>
     <string name="add_group_tunnels">تونل‌ها</string>
     <string name="add_group_dns">تونل‌های DNS</string>
     <string name="add_group_vpn">پروتکل‌های VPN</string>
@@ -1515,7 +1514,6 @@
     <string name="manual_xdrive_hint">XDRIVE ترافیک VLESS را از راه یک سرویس ذخیره‌سازی می‌برد. به VLESS Encryption در هر دو طرف نیاز دارد و Mux برایش خودکار روشن می‌شود.</string>
     <string name="manual_xdrive_settings">JSON تنظیمات xdriveSettings (service، remoteFolder، secrets…)</string>
     <string name="warp_add_title">Cloudflare WARP</string>
-    <string name="warp_add_body">یک دستگاه رایگان WARP در Cloudflare ثبت می‌کند و آن را به‌صورت سرور MASQUE اضافه می‌کند. اگر وصل هستید، ثبت از راه همان اتصال انجام می‌شود.</string>
     <string name="warp_add_terms">با افزودن WARP شرایط استفادهٔ Cloudflare را می‌پذیرید (cloudflare.com/application/terms).</string>
     <string name="warp_registering">در حال ثبت در Cloudflare…</string>
     <string name="warp_failed">ثبت ناموفق بود: %1$s</string>

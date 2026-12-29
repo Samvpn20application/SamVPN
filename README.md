@@ -73,3 +73,6 @@
 کد منبع این برنامه تحت مجوز AGPL-3.0 منتشر شده است.
 
 
+
+## مجوز و منبع
+SamVPN بر پایه پروژه متن‌باز [ZedSecure](https://github.com/CluvexStudio/ZedSecure) ساخته شده و تحت مجوز AGPL-3.0 منتشر می‌شود. فایل‌های LICENSE، NOTICE و COPYRIGHT در همین مخزن هستند.

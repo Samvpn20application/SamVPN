@@ -169,11 +169,6 @@ class AppAiBridge(
 
         return runCatching {
             when (kind.lowercase()) {
-                "tor" -> {
-                    repository.addTor(label)
-                    "created the Tor server \"$label\". Tor is slow by design; expect seconds, not milliseconds."
-                }
-
                 "ssh" -> {
                     val host = s("host")
                     if (host.isBlank()) return "ssh needs a host"
@@ -327,7 +322,6 @@ class AppAiBridge(
 
         const val PROTOCOLS = """{
 "createDirectly":{
- "tor":{"fields":{},"note":"no fields; bridges are configured in Settings"},
  "ssh":{"fields":{"host":"required","port":"default 22","username":"required","password":"or privateKey","privateKey":"PEM, optional","hostKey":"SHA256: fingerprint of the server key, optional"}}
 },
 "viaImportConfig":{
