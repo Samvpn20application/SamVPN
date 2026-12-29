@@ -182,6 +182,9 @@ class StartPlanner(context: Context) {
                 ipv6 = s.enableIpv6,
                 device = s.singBoxDeviceOptions(),
                 lan = s.lanShare(),
+                adBlock = dev.cluvex.zedsecure.domain.config.GuardianCategory.singBoxRule(
+                    dev.cluvex.zedsecure.domain.config.GuardianCategory.enabled(s),
+                ),
             ).json
         }
         profile.sshSettings()?.let {

@@ -146,6 +146,15 @@ class SettingsRepository(context: Context) {
             domainStrategy = prefs.enum("domain_strategy", d.domainStrategy),
             routingMode = prefs.enum("routing_mode", d.routingMode),
             blockAds = prefs.getBoolean("block_ads", d.blockAds),
+            blockYoutubeAds = prefs.getBoolean("block_youtube_ads", d.blockYoutubeAds),
+            guardMalware = prefs.getBoolean("guard_malware", d.guardMalware),
+            guardPhishing = prefs.getBoolean("guard_phishing", d.guardPhishing),
+            guardAdult = prefs.getBoolean("guard_adult", d.guardAdult),
+            guardGovernment = prefs.getBoolean("guard_government", d.guardGovernment),
+            guardPayment = prefs.getBoolean("guard_payment", d.guardPayment),
+            guardSocial = prefs.getBoolean("guard_social", d.guardSocial),
+            guardCrypto = prefs.getBoolean("guard_crypto", d.guardCrypto),
+            guardFakeNews = prefs.getBoolean("guard_fake_news", d.guardFakeNews),
             customProxyRules = prefs.str("custom_proxy_rules", d.customProxyRules),
             customDirectRules = prefs.str("custom_direct_rules", d.customDirectRules),
             customBlockRules = prefs.str("custom_block_rules", d.customBlockRules),
@@ -379,6 +388,15 @@ class SettingsRepository(context: Context) {
             putString("domain_strategy", s.domainStrategy.name)
             putString("routing_mode", s.routingMode.name)
             putBoolean("block_ads", s.blockAds)
+            putBoolean("block_youtube_ads", s.blockYoutubeAds)
+            putBoolean("guard_malware", s.guardMalware)
+            putBoolean("guard_phishing", s.guardPhishing)
+            putBoolean("guard_adult", s.guardAdult)
+            putBoolean("guard_government", s.guardGovernment)
+            putBoolean("guard_payment", s.guardPayment)
+            putBoolean("guard_social", s.guardSocial)
+            putBoolean("guard_crypto", s.guardCrypto)
+            putBoolean("guard_fake_news", s.guardFakeNews)
             putString("custom_proxy_rules", s.customProxyRules)
             putString("custom_direct_rules", s.customDirectRules)
             putString("custom_block_rules", s.customBlockRules)

@@ -36,6 +36,8 @@ object SingBoxConfigs {
         device: DeviceOptions = DeviceOptions(),
 
         lan: XrayJsonBuilder.LanShare? = null,
+
+        adBlock: Map<String, List<String>>? = null,
     ): Prepared {
         val given = SingBoxJson.parse(json) as? JsonObject
             ?: throw IllegalArgumentException("the sing-box config is not a JSON object")
@@ -54,7 +56,7 @@ object SingBoxConfigs {
         }
 
         val route = root["route"] as? JsonObject
-        val newRoute = if (hasTun) route else routeForAddedTun(route)
+        val newRoute = withAdBlock(if (hasTun) route else routeForAddedTun(route), adBlock)
 
         val prepared = JsonObject(buildMap {
             putAll(root)
@@ -273,6 +275,21 @@ object SingBoxConfigs {
         put("tag", LOCAL_TAG)
         put("listen", "127.0.0.1")
         put("listen_port", port)
+    }
+
+    /** Puts a reject rule for the ad hosts right after the sniff / hijack-dns rules, so it matches sniffed domains first. */
+    private fun withAdBlock(route: JsonObject?, adBlock: Map<String, List<String>>?): JsonObject? {
+        if (adBlock.isNullOrEmpty()) return route
+        val rules = (route?.get("rules") as? JsonArray)?.toList().orEmpty()
+        val lead = rules.indexOfLast { val a = (it as? JsonObject)?.string("action"); a == "sniff" || a == "hijack-dns" } + 1
+        val adRule = buildJsonObject {
+            adBlock.forEach { (key, values) -> put(key, JsonArray(values.map { JsonPrimitive(it) })) }
+            put("action", "reject")
+        }
+        return JsonObject(buildMap<String, JsonElement> {
+            route?.let { putAll(it) }
+            put("rules", JsonArray(rules.take(lead) + adRule + rules.drop(lead)))
+        })
     }
 
     private fun routeForAddedTun(route: JsonObject?): JsonObject {

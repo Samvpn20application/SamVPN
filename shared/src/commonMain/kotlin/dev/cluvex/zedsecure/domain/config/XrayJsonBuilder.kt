@@ -689,6 +689,22 @@ object XrayJsonBuilder {
                         }
                     }
 
+                    val guardOn = options.guardian + (if (options.blockAds) setOf(GuardianCategory.Ads) else emptySet())
+                    GuardianCategory.inlineDomains(guardOn).takeIf { it.isNotEmpty() }?.let { blocked ->
+                        addJsonObject {
+                            put("type", "field")
+                            put("outboundTag", "block")
+                            putJsonArray("domain") { blocked.forEach { add(it) } }
+                        }
+                    }
+                    GuardianCategory.geositeCodes(guardOn) { options.geoAssetsAvailable && options.geoCodes?.hasSite(it) == true }.forEach { code ->
+                        addJsonObject {
+                            put("type", "field")
+                            put("outboundTag", "block")
+                            putJsonArray("domain") { add("geosite:$code") }
+                        }
+                    }
+
                     if (options.rulesets.isNotEmpty()) {
                         rules.forEach { r ->
                             addJsonObject {
@@ -705,13 +721,6 @@ object XrayJsonBuilder {
                         customRule(options.customBlockRules, "block", geo, options.geoCodes).forEach { add(it) }
                         customRule(options.customDirectRules, "direct", geo, options.geoCodes).forEach { add(it) }
                         customRule(options.customProxyRules, "proxy", geo, options.geoCodes).forEach { add(it) }
-                    }
-                    if (options.blockAds && geoSite(options, "category-ads-all")) {
-                        addJsonObject {
-                            put("type", "field")
-                            put("outboundTag", "block")
-                            putJsonArray("domain") { add("geosite:category-ads-all") }
-                        }
                     }
                     if (options.bypassLan) {
                         addJsonObject {
@@ -778,6 +787,8 @@ object XrayJsonBuilder {
         val bypassLan: Boolean = true,
         val bypassIran: Boolean = false,
         val blockAds: Boolean = false,
+
+        val guardian: Set<GuardianCategory> = emptySet(),
 
         val geoAssetsAvailable: Boolean = false,
 

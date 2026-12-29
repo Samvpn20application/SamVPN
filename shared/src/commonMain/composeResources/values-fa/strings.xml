@@ -2188,4 +2188,21 @@
     <string name="sam_used_of">%1$s مصرف‌شده از %2$s</string>
     <string name="sam_announce_open">باز کردن</string>
     <string name="sam_announce_close">بستن</string>
+    <string name="guardian_entry_title">گاردین — مسدودسازی محتوا</string>
+    <string name="guardian_title">گاردین</string>
+    <string name="guardian_desc">گاردین موارد ناخواسته مانند تبلیغات و محتوای مضر را مسدود می‌کند.</string>
+    <string name="guardian_blocked">مسدود است</string>
+    <string name="guardian_allowed">مجاز است</string>
+    <string name="guardian_cat_malware">بدافزارها</string>
+    <string name="guardian_cat_ads">تبلیغات و ردیاب‌ها</string>
+    <string name="guardian_cat_phishing">محتوای فریبنده</string>
+    <string name="guardian_cat_youtube">تبلیغات یوتیوب</string>
+    <string name="guardian_cat_adult">محتوای بزرگسالان</string>
+    <string name="guardian_cat_gov">دولتی</string>
+    <string name="guardian_cat_payment">درگاه‌های پرداخت</string>
+    <string name="guardian_cat_social">شبکه‌های اجتماعی</string>
+    <string name="guardian_cat_crypto">کریپتو</string>
+    <string name="guardian_cat_fakenews">اخبار جعلی</string>
+    <string name="guardian_youtube_note">تبلیغات یوتیوب از سرور خود ویدیو پخش می‌شه؛ این گزینه بخشی از تبلیغات رو کم می‌کنه، نه همه رو.</string>
+    <string name="guardian_apply_note">تغییرات از اتصال بعدی اعمال می‌شن.</string>
 </resources>

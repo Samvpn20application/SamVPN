@@ -366,7 +366,18 @@ data class AppSettings(
 
     val domainStrategy: DomainStrategy = DomainStrategy.AsIs,
     val routingMode: RoutingMode = RoutingMode.BypassLan,
-    val blockAds: Boolean = false,
+    val blockAds: Boolean = true,
+
+    val blockYoutubeAds: Boolean = true,
+
+    val guardMalware: Boolean = true,
+    val guardPhishing: Boolean = true,
+    val guardAdult: Boolean = false,
+    val guardGovernment: Boolean = false,
+    val guardPayment: Boolean = false,
+    val guardSocial: Boolean = false,
+    val guardCrypto: Boolean = false,
+    val guardFakeNews: Boolean = false,
 
     val customProxyRules: String = "",
     val customDirectRules: String = "",

@@ -2130,4 +2130,21 @@
     <string name="aether_keys_api_hint">A dónde van las solicitudes de claves nuevas. Déjalo vacío para usar la dirección de Cloudflare.</string>
     <string name="aether_api_address_hint">Una dirección IP o un nombre de dominio, con o sin puerto</string>
     <string name="aether_tools_on_connect">En este dispositivo, el escaneo y las claves nuevas se hacen al conectar</string>
+    <string name="guardian_entry_title">Guardian — content blocking</string>
+    <string name="guardian_title">Guardian</string>
+    <string name="guardian_desc">Guardian blocks unwanted things such as ads and harmful content.</string>
+    <string name="guardian_blocked">Blocked</string>
+    <string name="guardian_allowed">Allowed</string>
+    <string name="guardian_cat_malware">Malware</string>
+    <string name="guardian_cat_ads">Ads and trackers</string>
+    <string name="guardian_cat_phishing">Deceptive content (phishing)</string>
+    <string name="guardian_cat_youtube">YouTube ads</string>
+    <string name="guardian_cat_adult">Adult content</string>
+    <string name="guardian_cat_gov">Government</string>
+    <string name="guardian_cat_payment">Payment gateways</string>
+    <string name="guardian_cat_social">Social networks</string>
+    <string name="guardian_cat_crypto">Crypto</string>
+    <string name="guardian_cat_fakenews">Fake news</string>
+    <string name="guardian_youtube_note">YouTube serves ads from the same servers as the video, so this cuts some ads, not all.</string>
+    <string name="guardian_apply_note">Changes apply the next time you connect.</string>
 </resources>

@@ -25,6 +25,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 fun AppSettings.usesGeoFiles(): Boolean {
+    if (dev.cluvex.zedsecure.domain.config.GuardianCategory.enabled(this).any { it.geosite.isNotEmpty() }) return true
     if (blockAds || routingMode == RoutingMode.BypassIran || routingMode == RoutingMode.BypassLanAndIran) return true
     return RoutingMigration.effectiveRulesets(this).any { rule ->
         rule.enabled && (rule.domain.any(RuleValidation::isGeoDomain) || rule.ip.any(RuleValidation::isGeoIp))

@@ -110,6 +110,11 @@ fun RoutingScreen(
     var deleting by remember { mutableStateOf<RulesetItem?>(null) }
     var unlocking by remember { mutableStateOf<RulesetItem?>(null) }
     var presetOpen by remember { mutableStateOf(false) }
+    var guardianOpen by remember { mutableStateOf(false) }
+
+    if (guardianOpen) {
+        GuardianSheet(settings = settings, onUpdate = onUpdate, onDismiss = { guardianOpen = false })
+    }
     var menuOpen by remember { mutableStateOf(false) }
     val duplicateMsg = stringResource(Res.string.routing_preset_duplicate)
 
@@ -254,6 +259,8 @@ fun RoutingScreen(
                         checked = settings.blockAds,
                         onCheckedChange = { v -> onUpdate { it.copy(blockAds = v) } },
                     )
+                    HorizontalDivider(Modifier.padding(vertical = 4.dp))
+                    GuardianEntryRow(settings) { guardianOpen = true }
                 }
                 platform.geoAssets?.let { geo -> GeoFilesBanner(geo, settings) }
 

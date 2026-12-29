@@ -28,6 +28,7 @@ fun AppSettings.toBuildOptions(
     bypassLan = routingMode == RoutingMode.BypassLan || routingMode == RoutingMode.BypassLanAndIran,
     bypassIran = routingMode == RoutingMode.BypassIran || routingMode == RoutingMode.BypassLanAndIran,
     blockAds = blockAds,
+    guardian = GuardianCategory.enabled(this),
     geoAssetsAvailable = geoAssetsAvailable,
     geoCodes = geoCodes,
     customProxyRules = customProxyRules.toRuleList(),
