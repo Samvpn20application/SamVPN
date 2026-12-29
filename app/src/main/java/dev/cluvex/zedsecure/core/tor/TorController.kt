@@ -97,9 +97,12 @@ class TorController(
     private fun extractAsset(name: String, destDir: File) {
         val dest = File(destDir, name)
         if (dest.exists() && dest.length() > 0) return
-        context.assets.open("tor/$name").use { input ->
-            dest.outputStream().use { input.copyTo(it) }
-        }
+        // geoip/geoip6 are no longer shipped (Tor is not offered in SamVPN); a missing asset is skipped.
+        runCatching {
+            context.assets.open("tor/$name").use { input ->
+                dest.outputStream().use { input.copyTo(it) }
+            }
+        }.onFailure { runCatching { dest.delete() } }
     }
 
     private companion object {

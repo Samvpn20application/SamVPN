@@ -96,6 +96,10 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
         jniLibs {
+            // SamVPN ships ARM only: drop x86/x86_64 natives (from the core AAR) from every APK, universal included.
+            excludes += setOf("lib/x86/**", "lib/x86_64/**")
+        }
+        jniLibs {
             useLegacyPackaging = true
             keepDebugSymbols += "**/*.so"
         }
