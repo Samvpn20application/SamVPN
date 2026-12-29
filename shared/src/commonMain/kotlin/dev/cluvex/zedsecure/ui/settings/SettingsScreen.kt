@@ -388,13 +388,6 @@ private fun RootPage(
             reduceMotion = settings.reduceMotion,
         )
 
-        SettingsGroup(modifier = Modifier.tourTargetInPage(TourTargets.SETTINGS_SUPPORT)) {
-            SettingsBannerRow(
-                stringResource(Res.string.support_title),
-                stringResource(Res.string.support_subtitle),
-                art = SettingsArts.Support,
-            ) { onOpen(SettingsPage.Support) }
-        }
 
         SettingsGroup(
             stringResource(Res.string.settings_group_personal),
@@ -467,16 +460,6 @@ private fun RootPage(
             stringResource(Res.string.title_tunnels_settings),
             modifier = Modifier.tourTargetInPage(TourTargets.SETTINGS_TUNNELS),
         ) {
-            SettingsMenuRow(
-                stringResource(Res.string.title_dns_protocols),
-                stringResource(Res.string.summary_dns_protocols),
-                art = SettingsArts.Dns,
-            ) { onOpen(SettingsPage.DnsProtocols) }
-            SettingsMenuRow(
-                stringResource(Res.string.title_tor_settings),
-                stringResource(Res.string.summary_tor_settings),
-                art = SettingsArts.Tor,
-            ) { onOpen(SettingsPage.Tor) }
             SettingsMenuRow(
                 stringResource(Res.string.title_ssh_settings),
                 stringResource(Res.string.summary_ssh_settings),
@@ -630,7 +613,6 @@ private fun GlassRoot(
             GlassEntry(stringResource(Res.string.title_vpn_settings), null, SettingsArts.Vpn, listOf(stringResource(Res.string.summary_vpn_settings), "MTU", "IPv6", "TUN")) { onOpen(SettingsPage.Vpn) },
             GlassEntry(stringResource(Res.string.title_core_settings), null, SettingsArts.Core, listOf(stringResource(Res.string.summary_core_settings))) { onOpen(SettingsPage.Core) },
             GlassEntry(stringResource(Res.string.routing_title), null, SettingsArts.Routing, listOf(stringResource(Res.string.routing_subtitle))) { onOpen(SettingsPage.Routing) },
-            GlassEntry(stringResource(Res.string.title_dns_protocols), null, SettingsArts.Dns, listOf(stringResource(Res.string.summary_dns_protocols), "DNS")) { onOpen(SettingsPage.DnsProtocols) },
             GlassEntry(stringResource(Res.string.per_app_title), perAppValue, SettingsArts.PerApp, emptyList()) { onOpen(SettingsPage.PerApp) },
             GlassEntry(stringResource(Res.string.assets_title), null, SettingsArts.Assets, listOf(stringResource(Res.string.assets_subtitle))) { onOpen(SettingsPage.Assets) },
         ),
@@ -639,7 +621,6 @@ private fun GlassRoot(
             GlassEntry(stringResource(Res.string.title_fragment_settings), null, SettingsArts.Fragment, listOf(stringResource(Res.string.summary_fragment_settings))) { onOpen(SettingsPage.Fragment) },
             GlassEntry(stringResource(Res.string.title_singbox_settings), null, SettingsArts.SingBox, listOf(stringResource(Res.string.summary_singbox_settings))) { onOpen(SettingsPage.SingBox) },
             GlassEntry(stringResource(Res.string.title_observatory_settings), null, SettingsArts.Observatory, listOf(stringResource(Res.string.summary_observatory_settings))) { onOpen(SettingsPage.Observatory) },
-            GlassEntry(stringResource(Res.string.title_tor_settings), null, SettingsArts.Tor, listOf(stringResource(Res.string.summary_tor_settings))) { onOpen(SettingsPage.Tor) },
             GlassEntry(stringResource(Res.string.title_ssh_settings), null, SettingsArts.Ssh, listOf(stringResource(Res.string.summary_ssh_settings))) { onOpen(SettingsPage.Ssh) },
             GlassEntry(stringResource(Res.string.title_advanced), null, SettingsArts.Advanced, listOf(stringResource(Res.string.summary_advanced))) { onOpen(SettingsPage.Advanced) },
         ),
@@ -657,7 +638,6 @@ private fun GlassRoot(
             if (onOpenVault != null) add(GlassEntry(stringResource(Res.string.nav_locked), null, SettingsArts.Vault, emptyList()) { onOpenVault() })
         },
         listOf(
-            GlassEntry(stringResource(Res.string.support_title), null, SettingsArts.Support, listOf(stringResource(Res.string.support_subtitle))) { onOpen(SettingsPage.Support) },
             GlassEntry(
                 stringResource(Res.string.update_check_title),
                 if (checking) stringResource(Res.string.update_checking) else null,
@@ -905,13 +885,6 @@ private fun BentoRoot(
             tourKey = TourTargets.SETTINGS_ROUTING,
         ) { onOpen(SettingsPage.Routing) })
         add(dev.cluvex.zedsecure.ui.bento.BentoHubEntry(
-            key = "tor",
-            title = stringResource(Res.string.title_tor_settings),
-            summary = if (live) torLive else stringResource(Res.string.summary_tor_settings),
-            art = SettingsArts.Tor,
-            keywords = listOf("Snowflake", "obfs4", "meek", "webtunnel"),
-        ) { onOpen(SettingsPage.Tor) })
-        add(dev.cluvex.zedsecure.ui.bento.BentoHubEntry(
             key = "speed-test",
             title = stringResource(Res.string.title_speedtest),
             summary = stringResource(Res.string.summary_speedtest),
@@ -1039,13 +1012,6 @@ private fun BentoRoot(
             art = SettingsArts.Assets,
             keywords = listOf(stringResource(Res.string.title_pref_geo_files_source)),
         ) { onOpen(SettingsPage.Assets) })
-        add(dev.cluvex.zedsecure.ui.bento.BentoHubEntry(
-            key = "support",
-            title = stringResource(Res.string.support_title),
-            summary = stringResource(Res.string.support_subtitle),
-            art = SettingsArts.Support,
-            tourKey = TourTargets.SETTINGS_SUPPORT,
-        ) { onOpen(SettingsPage.Support) })
         if (hasAi) {
             add(dev.cluvex.zedsecure.ui.bento.BentoHubEntry(
                 key = "ai",

@@ -893,7 +893,6 @@ fun NoirServersAddSheet(
         title = stringResource(Res.string.servers_add),
         sheetState = rememberAppSheetState(),
     ) {
-        ServersFreeHint(free)
         ServersAddGroup(
             Res.string.add_group_import,
             free,
