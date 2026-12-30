@@ -1,3 +1,4 @@
+import java.util.Base64
 import java.security.KeyStore
 import java.io.FileInputStream
 import java.util.Properties
@@ -29,7 +30,7 @@ if (hasReleaseKeystore) {
                 val isB64 = compact.length > 100 && compact.matches(Regex("[A-Za-z0-9+/=]+"))
                 val isPem = text.startsWith("-----BEGIN")
                 if (isB64 && !isPem) {
-                    bytes = java.util.Base64.getDecoder().decode(compact)
+                    bytes = Base64.getDecoder().decode(compact)
                     ksFile.writeBytes(bytes)
                 }
             }
