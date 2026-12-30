@@ -61,8 +61,12 @@ object AppBackup {
         append('}')
     }
 
-    fun read(text: String): Contents? {
-        if (!text.contains("\"$MARK\"")) return null
+    private val MARKS = listOf(MARK, "samvpnBackup", "samVpnBackup", "SamVPNBackup", "zedSecureBackup", "ZedSecureBackup")
+
+    fun read(raw: String): Contents? {
+        val t0 = raw.trimStart('\uFEFF', ' ', '\n', '\r', '\t')
+        val mark = MARKS.firstOrNull { t0.contains("\"$it\"") } ?: return null
+        val text = if (mark == MARK) t0 else t0.replaceFirst("\"$mark\"", "\"$MARK\"")
         val payload = runCatching { json.decodeFromString(Payload.serializer(), text) }.getOrNull()
         if (payload != null) {
             if (payload.version <= 0) return null

@@ -81,6 +81,11 @@ kotlin {
                 implementation(libs.kotlinx.coroutines.swing)
             }
         }
+        getByName("desktopTest") {
+            dependencies {
+                implementation(kotlin("test"))
+            }
+        }
         if (iosTargets) {
             val iosMain = create("iosMain") {
                 dependsOn(getByName("commonMain"))

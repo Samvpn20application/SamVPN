@@ -120,7 +120,7 @@ internal actual suspend fun httpJson(
                 val value = values?.firstOrNull() ?: return@mapNotNull null
                 key to value
             }
-            .toMap()
+            .toMap() + ("x-final-url" to connection.url.toString())
         HttpTextResponse(code, text, responseHeaders)
     } catch (e: NullPointerException) {
         throw platformHttpFailure(e)

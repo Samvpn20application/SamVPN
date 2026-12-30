@@ -17,9 +17,11 @@ import dev.cluvex.zedsecure.ui.sam.SamSubs
  * SamVPN home-screen widget: days and traffic left from the subscription, plus a connect / disconnect button.
  * Without a subscription it says so and the button opens the app.
  */
-class SamPlanWidgetProvider : AppWidgetProvider() {
+open class SamPlanWidgetProvider : AppWidgetProvider() {
+    protected open val small: Boolean = false
+
     override fun onUpdate(ctx: Context, mgr: AppWidgetManager, ids: IntArray) {
-        push(ctx, mgr, ids)
+        push(ctx, mgr, ids, small)
     }
 
     override fun onReceive(ctx: Context, intent: Intent) {
@@ -38,15 +40,50 @@ class SamPlanWidgetProvider : AppWidgetProvider() {
         private const val REQ_OPEN = 202
 
         @Volatile private var lastKey: String? = null
+        @Volatile private var lastSmallKey: String? = null
+        @Volatile private var lookupKey: String? = null
+
+        /** Cached exit IP/country; starts one background lookup per tunnel session when missing. */
+        private fun exitInfo(): dev.cluvex.zedsecure.data.net.NetworkInfo? {
+            val info = dev.cluvex.zedsecure.data.net.NetworkInfoRepository.lastExitInfo()
+            val key = dev.cluvex.zedsecure.data.net.NetworkInfoRepository.currentExitKey()
+            if (info == null && lookupKey != key) {
+                lookupKey = key
+                Thread({
+                    runCatching {
+                        kotlinx.coroutines.runBlocking {
+                            kotlinx.coroutines.withTimeoutOrNull(20_000) { dev.cluvex.zedsecure.data.net.NetworkInfoRepository().fetchInfo() }
+                        }
+                    }
+                }, "sam-widget-exit").start()
+            }
+            return info
+        }
+
+        private fun flagOf(code: String?): String {
+            val cc = code?.trim()?.uppercase()?.takeIf { it.length == 2 && it.all { ch -> ch in 'A'..'Z' } } ?: return ""
+            return cc.map { String(Character.toChars(0x1F1E6 + (it - 'A'))) }.joinToString("")
+        }
+
+        private fun rate(bps: Long): String = dev.cluvex.zedsecure.ui.format.formatRate(bps).let { (n, u) -> "$n $u" }
 
         fun refresh(ctx: Context) {
             runCatching {
                 val mgr = AppWidgetManager.getInstance(ctx) ?: return
                 val ids = mgr.getAppWidgetIds(ComponentName(ctx, SamPlanWidgetProvider::class.java))
-                if (ids.isEmpty()) return
+                val smallIds = mgr.getAppWidgetIds(ComponentName(ctx, SamPlanSmallWidgetProvider::class.java))
+                if (ids.isEmpty() && smallIds.isEmpty()) return
                 val key = stateKey(ctx)
-                if (key == lastKey) return
-                push(ctx, mgr, ids)
+                if (ids.isNotEmpty() && key != lastKey) push(ctx, mgr, ids, false)
+                if (smallIds.isNotEmpty()) {
+                    val connected = VpnManager.status.value.state == dev.cluvex.zedsecure.domain.model.ConnectionState.Connected
+                    val exit = if (connected) exitInfo() else null
+                    val sk = key + "|" + (if (connected) "${android.os.SystemClock.elapsedRealtime() / 3_000L}|${exit?.ipv4 ?: exit?.ipv6}" else "")
+                    if (sk != lastSmallKey) {
+                        lastSmallKey = sk
+                        push(ctx, mgr, smallIds, true)
+                    }
+                }
             }
         }
 
@@ -68,17 +105,17 @@ class SamPlanWidgetProvider : AppWidgetProvider() {
             SamSubs.pick(active, all)?.takeIf { with(SamSubs) { it.hasInfo() } }
         }.getOrNull()
 
-        private fun push(ctx: Context, mgr: AppWidgetManager, ids: IntArray) {
+        private fun push(ctx: Context, mgr: AppWidgetManager, ids: IntArray, small: Boolean) {
             runCatching {
-                lastKey = stateKey(ctx)
-                val views = render(ctx)
+                if (!small) lastKey = stateKey(ctx)
+                val views = render(ctx, small)
                 ids.forEach { mgr.updateAppWidget(it, views) }
             }
         }
 
-        private fun render(app: Context): RemoteViews {
+        private fun render(app: Context, small: Boolean): RemoteViews {
             val ctx = runCatching { LocaleManager.wrap(app, SettingsRepository.readLanguageTag(app)) }.getOrDefault(app)
-            val v = RemoteViews(app.packageName, R.layout.widget_sam_plan)
+            val v = RemoteViews(app.packageName, if (small) R.layout.widget_sam_plan_small else R.layout.widget_sam_plan)
             val state = VpnManager.status.value.state
             val on = state.isActive || state.isTransitioning
             v.setTextViewText(R.id.sam_state, ctx.getString(if (state == dev.cluvex.zedsecure.domain.model.ConnectionState.Connected) R.string.sam_widget_connected else R.string.sam_widget_off))
@@ -106,10 +143,26 @@ class SamPlanWidgetProvider : AppWidgetProvider() {
                     else -> ""
                 }
                 v.setTextViewText(R.id.sam_days, days.ifBlank { traffic })
-                v.setTextViewText(R.id.sam_traffic, if (days.isBlank()) "" else traffic)
+                v.setTextViewText(R.id.sam_traffic, if (days.isBlank()) "" else if (small && traffic.isNotBlank()) "· $traffic" else traffic)
                 v.setTextColor(R.id.sam_days, if (plan.critical) 0xFFFF6B6B.toInt() else if (plan.warn) 0xFFFFC14D.toInt() else 0xFFFFFFFF.toInt())
             }
-            v.setTextViewText(R.id.sam_button, ctx.getString(if (on) R.string.sam_widget_disconnect else R.string.sam_widget_connect))
+            if (small) {
+                val s = VpnManager.status.value
+                val connected = state == dev.cluvex.zedsecure.domain.model.ConnectionState.Connected
+                val profile = runCatching { (app.applicationContext as dev.cluvex.zedsecure.ZedSecureApp).container.configRepository.activeProfile() }.getOrNull()
+                val exit = if (connected) exitInfo() else null
+                v.setTextViewText(R.id.sam_state, if (connected) "● متصل" else if (state.isTransitioning) "● در حال اتصال" else "● قطع")
+                v.setTextColor(R.id.sam_state, if (connected) 0xFF22A060.toInt() else if (state.isTransitioning) 0xFFFFC14D.toInt() else 0xFF9AA0A6.toInt())
+                val cc = exit?.countryCode ?: profile?.let { dev.cluvex.zedsecure.domain.config.ProfileCountry.of(it) }
+                val place = exit?.country ?: profile?.name.orEmpty()
+                v.setTextViewText(R.id.sam_loc, (flagOf(cc) + " " + place).trim())
+                val ip = exit?.ipv4 ?: exit?.ipv6
+                v.setTextViewText(
+                    R.id.sam_net,
+                    if (connected) "\u2066" + listOfNotNull(ip, "↓ ${rate(s.downloadBps)}  ↑ ${rate(s.uploadBps)}").joinToString(" · ") + "\u2069" else "برای اتصال دکمه را بزنید",
+                )
+            }
+            v.setTextViewText(R.id.sam_button, if (small) "⏻" else ctx.getString(if (on) R.string.sam_widget_disconnect else R.string.sam_widget_connect))
             v.setInt(R.id.sam_button, "setBackgroundResource", if (on) R.drawable.sam_widget_btn_off else R.drawable.sam_widget_btn_on)
             v.setTextColor(R.id.sam_button, if (on) 0xFFFFFFFF.toInt() else 0xFF15170B.toInt())
             v.setOnClickPendingIntent(R.id.sam_button, if (on) stopAction(app) else connectAction(app))
@@ -137,4 +190,9 @@ class SamPlanWidgetProvider : AppWidgetProvider() {
             }
         }
     }
+}
+
+/** 2×1 variant: days · GB and a round connect button. */
+class SamPlanSmallWidgetProvider : SamPlanWidgetProvider() {
+    override val small: Boolean = true
 }

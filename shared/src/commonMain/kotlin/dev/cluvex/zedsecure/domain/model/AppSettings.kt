@@ -453,6 +453,7 @@ data class AppSettings(
     val useRealDelayForTests: Boolean = true,
 
     val lastUpdateCheckMs: Long = 0L,
+    val autoCheckUpdates: Boolean = true,
 
     val dismissedUpdateVersion: String = "",
     val dismissedUpdateAtMs: Long = 0L,

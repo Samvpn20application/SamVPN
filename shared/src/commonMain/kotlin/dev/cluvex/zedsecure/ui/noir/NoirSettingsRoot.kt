@@ -229,11 +229,11 @@ internal fun NoirSettingsRoot(
                     listOf(stringResource(Res.string.sam_faq_subtitle)),
                 ) { onOpen(SettingsPage.Faq) },
                 NoirSettingsEntry(
-                    "دریافت از گوشی",
+                    "ارسال به تلویزیون",
                     null,
                     SettingsArts.Tv,
-                    listOf("تلویزیون", "TV", "QR"),
-                ) { onOpen(SettingsPage.TvReceive) },
+                    listOf("تلویزیون", "TV", "QR", "دریافت از گوشی"),
+                ) { onOpen(SettingsPage.TvHub) },
             ),
         ),
         NoirSettingsSection(

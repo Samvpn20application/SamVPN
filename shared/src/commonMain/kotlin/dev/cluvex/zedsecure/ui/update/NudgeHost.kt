@@ -2,6 +2,7 @@
 
 package dev.cluvex.zedsecure.ui.update
 
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -67,13 +68,10 @@ fun NudgeHost(
         platform.pendingUpdateInfo()?.let { pendingUpdate = it }
     }
 
-    LaunchedEffect(settings.lastUpdateCheckMs) {
+    LaunchedEffect(settings.lastUpdateCheckMs, settings.autoCheckUpdates) {
         val now = currentTimeMillis()
-        if (settings.lastUpdateCheckMs == 0L) {
-            onUpdateSettings { it.copy(lastUpdateCheckMs = now) }
-            return@LaunchedEffect
-        }
-        if (now - settings.lastUpdateCheckMs < NudgePolicy.UPDATE_CHECK_INTERVAL_MS) return@LaunchedEffect
+        if (!settings.autoCheckUpdates) return@LaunchedEffect
+        if (settings.lastUpdateCheckMs != 0L && now - settings.lastUpdateCheckMs in 0 until NudgePolicy.UPDATE_CHECK_INTERVAL_MS) return@LaunchedEffect
 
         onUpdateSettings { it.copy(lastUpdateCheckMs = now) }
         val socks = if (VpnManager.status.value.state == ConnectionState.Connected) {
@@ -166,6 +164,11 @@ fun UpdateDialog(info: UpdateInfo, onDismiss: () -> Unit) {
         }
     }
 
+    val inAppFocus = androidx.compose.runtime.remember { androidx.compose.ui.focus.FocusRequester() }
+    LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(300)
+        runCatching { inAppFocus.requestFocus() }
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = {
@@ -242,7 +245,7 @@ fun UpdateDialog(info: UpdateInfo, onDismiss: () -> Unit) {
                 !inApp -> Button(onClick = { platform.openUri(pageUrl); onDismiss() }) { Text("دانلود از گیت‌هاب") }
                 s?.status == dev.cluvex.zedsecure.ui.platform.UpdateDownloadStatus.Done -> Button(onClick = { install() }) { Text("نصب") }
                 s?.status == dev.cluvex.zedsecure.ui.platform.UpdateDownloadStatus.Running -> Button(onClick = {}, enabled = false) { Text("در حال دانلود…") }
-                else -> Button(onClick = {
+                else -> Button(modifier = Modifier.focusRequester(inAppFocus), onClick = {
                     problem = null
                     autoInstalled = false
                     if (platform.startUpdateDownload(info)) {

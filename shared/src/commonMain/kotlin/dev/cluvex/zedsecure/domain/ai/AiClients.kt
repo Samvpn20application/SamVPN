@@ -27,10 +27,18 @@ interface AiClient {
     suspend fun chat(model: String, system: String, history: List<AiTurn>, tools: List<AiTool>): AiReply
 
     companion object {
-        fun of(provider: AiProvider, apiKey: String): AiClient = when (provider) {
+        fun of(provider: AiProvider, apiKey: String, baseUrl: String = ""): AiClient = when (provider) {
             AiProvider.GEMINI -> GeminiClient(apiKey)
             AiProvider.CLAUDE -> ClaudeClient(apiKey)
             AiProvider.OPENAI -> OpenAiClient(apiKey)
+            AiProvider.COMPAT -> OpenAiClient(apiKey, compatBase(baseUrl), AiProvider.COMPAT)
+        }
+
+        /** Normalizes a user-typed base URL: trims, adds https://, drops a trailing /chat/completions or /. */
+        fun compatBase(raw: String): String {
+            var u = raw.trim().ifBlank { AiCompatPreset.OPENROUTER.baseUrl }
+            if (!u.startsWith("http://") && !u.startsWith("https://")) u = "https://$u"
+            return u.trimEnd('/').removeSuffix("/chat/completions").removeSuffix("/models").trimEnd('/')
         }
     }
 }
@@ -277,17 +285,19 @@ private class ClaudeClient(private val apiKey: String) : AiClient {
     }
 }
 
-private class OpenAiClient(private val apiKey: String) : AiClient {
-    override val provider = AiProvider.OPENAI
-
-    private val base = "https://api.openai.com/v1"
+internal class OpenAiClient(
+    private val apiKey: String,
+    private val base: String = "https://api.openai.com/v1",
+    override val provider: AiProvider = AiProvider.OPENAI,
+    private val http: suspend (String, String, Map<String, String>, String?) -> HttpTextResponse = { m, u, h, b -> aiHttp(m, u, h, b) },
+) : AiClient {
     private fun headers() = mapOf(
         "Authorization" to "Bearer $apiKey",
         "Content-Type" to "application/json",
     )
 
     override suspend fun models(): Result<List<AiModel>> = runCatching {
-        val response = aiHttp("GET", "$base/models", headers(), null)
+        val response = http("GET", "$base/models", headers(), null)
         if (response.code !in 200..299) throw IllegalStateException(failureOf(response).message)
         aiJson.parseToJsonElement(response.body).jsonObject["data"]?.jsonArray.orEmpty()
             .mapNotNull { it as? JsonObject }
@@ -326,7 +336,7 @@ private class OpenAiClient(private val apiKey: String) : AiClient {
                 put("tool_choice", "auto")
             }
         }
-        val response = aiHttp("POST", "$base/chat/completions", headers(), body.toString())
+        val response = http("POST", "$base/chat/completions", headers(), body.toString())
         if (response.code !in 200..299) return failureOf(response)
 
         val parsed = runCatching { aiJson.parseToJsonElement(response.body).jsonObject }.getOrNull()

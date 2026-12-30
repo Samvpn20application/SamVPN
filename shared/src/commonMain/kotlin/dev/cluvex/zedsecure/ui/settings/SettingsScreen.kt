@@ -88,7 +88,7 @@ import dev.cluvex.zedsecure.ui.platform.appVerticalScroll
 enum class SettingsPage {
     Root, Ui, Vpn, Core, Routing, PerApp, Mux, Fragment, Observatory, Advanced, Mode, Assets, SingBox,
     DnsProtocols, Tor, TorBridges, Ssh, Support, SpeedTest, Map, Privacy, Monitor, Ai, AiChat, NavBar, DnsScanner, About,
-    NoirStyle, Security, Usage, Faq, TvSend, TvReceive,
+    NoirStyle, Security, Usage, Faq, TvSend, TvReceive, TvHub,
 }
 
 @Composable
@@ -281,6 +281,10 @@ fun SettingsScreen(
                 tvFrom = SettingsPage.Security
                 page = it
             }
+            SettingsPage.TvHub -> TvHubPage(contentPadding, modifier) {
+                tvFrom = SettingsPage.TvHub
+                page = it
+            }
             SettingsPage.TvSend -> TvSendPage(contentPadding, modifier)
             SettingsPage.TvReceive -> TvReceivePage(contentPadding, modifier)
             SettingsPage.Usage -> UsagePage(contentPadding, modifier)
@@ -374,6 +378,7 @@ private fun pageDepth(page: SettingsPage): Int = when (page) {
     SettingsPage.Root -> 0
     SettingsPage.TorBridges, SettingsPage.NavBar, SettingsPage.NoirStyle -> 2
     SettingsPage.Faq, SettingsPage.TvSend, SettingsPage.TvReceive -> 2
+    SettingsPage.TvHub -> 1
     else -> 1
 }
 
@@ -491,10 +496,10 @@ private fun RootPage(
                 art = SettingsArts.Faq,
             ) { onOpen(SettingsPage.Faq) }
             SettingsMenuRow(
-                "دریافت از گوشی",
-                "انتقال اشتراک و سرورها از گوشی به این دستگاه",
+                "ارسال به تلویزیون",
+                "ارسال از گوشی یا دریافت روی تلویزیون",
                 art = SettingsArts.Tv,
-            ) { onOpen(SettingsPage.TvReceive) }
+            ) { onOpen(SettingsPage.TvHub) }
         }
 
         SettingsGroup(
@@ -657,7 +662,7 @@ private fun GlassRoot(
             GlassEntry(stringResource(Res.string.sam_sec_title), null, SettingsArts.Security, listOf(stringResource(Res.string.sam_sec_subtitle), stringResource(Res.string.guardian_title), stringResource(Res.string.svc_test_title), stringResource(Res.string.sam_report_title))) { onOpen(SettingsPage.Security) },
             GlassEntry(stringResource(Res.string.sam_usage_title), null, SettingsArts.Usage, listOf(stringResource(Res.string.sam_usage_subtitle))) { onOpen(SettingsPage.Usage) },
             GlassEntry(stringResource(Res.string.sam_faq_title), null, SettingsArts.Faq, listOf(stringResource(Res.string.sam_faq_subtitle))) { onOpen(SettingsPage.Faq) },
-            GlassEntry("دریافت از گوشی", null, SettingsArts.Tv, listOf("تلویزیون", "TV", "QR")) { onOpen(SettingsPage.TvReceive) },
+            GlassEntry("ارسال به تلویزیون", null, SettingsArts.Tv, listOf("تلویزیون", "TV", "QR", "دریافت از گوشی")) { onOpen(SettingsPage.TvHub) },
             GlassEntry(stringResource(Res.string.per_app_title), perAppValue, SettingsArts.PerApp, emptyList()) { onOpen(SettingsPage.PerApp) },
             GlassEntry(stringResource(Res.string.assets_title), null, SettingsArts.Assets, listOf(stringResource(Res.string.assets_subtitle))) { onOpen(SettingsPage.Assets) },
         ),
@@ -950,11 +955,11 @@ private fun BentoRoot(
         ) { onOpen(SettingsPage.Faq) })
         add(dev.cluvex.zedsecure.ui.bento.BentoHubEntry(
             key = "tv-receive",
-            title = "دریافت از گوشی",
-            summary = "انتقال اشتراک از گوشی به تلویزیون",
+            title = "ارسال به تلویزیون",
+            summary = "ارسال از گوشی یا دریافت روی تلویزیون",
             art = SettingsArts.Tv,
-            keywords = listOf("TV", "QR", "تلویزیون"),
-        ) { onOpen(SettingsPage.TvReceive) })
+            keywords = listOf("TV", "QR", "تلویزیون", "دریافت از گوشی"),
+        ) { onOpen(SettingsPage.TvHub) })
         add(dev.cluvex.zedsecure.ui.bento.BentoHubEntry(
             key = "speed-test",
             title = stringResource(Res.string.title_speedtest),
@@ -2930,8 +2935,15 @@ private fun SettingsBackupGroup(s: AppSettings, onUpdate: ((AppSettings) -> AppS
                         }
                         if (backup == null) {
                             val settingsOnly = dev.cluvex.zedsecure.domain.model.SettingsBackup.read(text)
-                            if (settingsOnly == null) {
-                                platform.toast(invalid)
+                            val locked = if (settingsOnly == null) runCatching { repository.peekLocked(pick.bytes) }.getOrNull() else null
+                            if (locked != null) {
+                                dev.cluvex.zedsecure.core.VaultImportBus.request(pick.bytes, locked)
+                            } else if (settingsOnly == null) {
+                                val n = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                                    runCatching { repository.importPasted(text).getOrNull()?.count ?: 0 }.getOrDefault(0)
+                                }
+                                if (n > 0) platform.toast(org.jetbrains.compose.resources.getString(Res.string.backup_restored, n, 0))
+                                else platform.toast(invalid)
                             } else {
                                 onUpdate { settingsOnly }
                                 platform.toast(imported)

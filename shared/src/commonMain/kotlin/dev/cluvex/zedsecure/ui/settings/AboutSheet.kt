@@ -72,9 +72,9 @@ internal fun AboutPage(contentPadding: PaddingValues, modifier: Modifier, onFaq:
             ) { platform.openUri("https://t.me/sam9396bot") }
             SettingsMenuRow(
                 title = "پشتیبانی",
-                subtitle = "@AMIRSAM1819",
+                subtitle = "@amirsam1819",
                 art = SettingsArts.Telegram,
-            ) { platform.openUri("https://t.me/AMIRSAM1819") }
+            ) { platform.openUri("https://t.me/amirsam1819") }
         }
         SettingsGroup {
             SettingsMenuRow(

@@ -53,20 +53,37 @@ import org.jetbrains.compose.resources.stringResource
 /**
  * «تست دسترسی سرویس‌ها»: GETs each service through the running tunnel's local SOCKS port.
  * Heuristics (conservative): 403/451 or a known region-block marker in the body = blocked;
- * 2xx/3xx/401 = opens; anything else or no answer in 8 s = error.
+ * Verdict per service table below; unclear answers = «نامشخص», no answer in 8 s = error.
  */
-private data class Svc(val name: String, val url: String)
+/**
+ * One row per service: [url] is an endpoint that reveals a region block, [block] extra markers searched in
+ * body + final URL + Location, [ok] markers that prove a real (non-blocked) answer — when set, an answer
+ * without one is «نامشخص». [strict] = a plain 403 from this service means sanctioned.
+ */
+private data class Svc(
+    val name: String,
+    val url: String,
+    val block: List<String> = emptyList(),
+    val ok: List<String> = emptyList(),
+    val strict: Boolean = false,
+)
 
 private val AI_SERVICES = listOf(
-    Svc("ChatGPT", "https://api.openai.com/compliance/cookie_requirements"),
-    Svc("OpenAI API", "https://api.openai.com/v1/models"),
-    Svc("Gemini", "https://gemini.google.com/app"),
-    Svc("Claude", "https://claude.ai/login"),
-    Svc("Copilot", "https://copilot.microsoft.com/"),
-    Svc("Grok", "https://grok.com/"),
-    Svc("Perplexity", "https://www.perplexity.ai/"),
-    Svc("Docker Hub", "https://hub.docker.com/v2/"),
-    Svc("Spotify", "https://open.spotify.com/"),
+    Svc("ChatGPT", "https://api.openai.com/compliance/cookie_requirements",
+        listOf("unsupported_country"), ok = listOf("cookie"), strict = true),
+    Svc("OpenAI API", "https://api.openai.com/v1/models",
+        listOf("unsupported_country_region_territory", "unsupported_country"),
+        ok = listOf("api key", "invalid_request_error", "invalid_api_key"), strict = true),
+    Svc("Gemini", "https://generativelanguage.googleapis.com/v1beta/models",
+        listOf("user location is not supported", "not available in your country", "isn't supported in your country",
+            "not supported in your country", "your client does not have permission"),
+        ok = listOf("unregistered callers", "api key not valid", "api_key_invalid", "consumer_suspended", "permission_denied"), strict = true),
+    Svc("Claude", "https://claude.ai/login", listOf("app-unavailable-in-region", "unavailable-in-region"), strict = true),
+    Svc("Copilot", "https://copilot.microsoft.com/", listOf("isn't available in your", "not available in your", "copilot is not available"), strict = true),
+    Svc("Grok", "https://grok.com/", listOf("not available in your", "unavailable in your", "restricted"), strict = true),
+    Svc("Perplexity", "https://www.perplexity.ai/", listOf("not available in your", "unavailable in your"), strict = true),
+    Svc("Docker Hub", "https://registry-1.docker.io/v2/", listOf("sanctioned", "restricted", "denied: "), ok = listOf("unauthorized"), strict = true),
+    Svc("Spotify", "https://www.spotify.com/", listOf("not available in your country", "select-your-country", "not-available"), strict = true),
 )
 
 private val SOCIAL_SERVICES = listOf(
@@ -78,15 +95,19 @@ private val SOCIAL_SERVICES = listOf(
     Svc("TikTok", "https://www.tiktok.com/"),
 )
 
-private enum class Access { Ok, Blocked, Error }
+private enum class Access { Ok, Blocked, Filtered, Unknown, Error }
 
 private data class Probe(val access: Access, val ms: Long, val code: Int?)
 
 private val BLOCK_MARKERS = listOf(
     "unsupported_country", "unsupported_region", "app-unavailable-in-region", "not available in your country",
     "not available in your region", "isn't available in your country", "not supported in your country",
-    "unavailable in your region", "sanction", "embargo", "restricted country", "region_not_supported",
+    "unavailable in your region", "sanctioned country", "embargo", "restricted country", "region_not_supported",
+    "isn't currently supported in your country", "user location is not supported",
 )
+
+private val FILTER_MARKERS = listOf("peyvandha", "10.10.34.34", "10.10.34.35", "10.10.34.36")
+private val CHALLENGE_MARKERS = listOf("just a moment...", "cf-chl", "challenge-platform", "attention required")
 
 private const val BROWSER_UA =
     "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"
@@ -97,15 +118,34 @@ private suspend fun request(method: String, url: String, socks: Int?) = withTime
     }.getOrNull()
 }
 
+/** Pure verdict from one answer, so it can be unit tested. */
+internal fun serviceVerdict(name: String, code: Int, body: String, finalUrl: String): String {
+    val svc = (AI_SERVICES + SOCIAL_SERVICES).firstOrNull { it.name == name } ?: Svc(name, "")
+    return verdict(svc, code, body, finalUrl).name
+}
+
+private fun verdict(svc: Svc, code: Int, rawBody: String, finalUrl: String): Access {
+    val hay = (rawBody.take(300_000) + "\n" + finalUrl).lowercase()
+    if (FILTER_MARKERS.any { it in hay }) return Access.Filtered
+    if (code == 451 || (BLOCK_MARKERS + svc.block).any { it in hay }) return Access.Blocked
+    if (svc.ok.isNotEmpty() && svc.ok.any { it in hay } && code in 200..499) return Access.Ok
+    if (CHALLENGE_MARKERS.any { it in hay }) return Access.Unknown
+    if (code == 403 && svc.strict) return Access.Blocked
+    if (svc.ok.isNotEmpty()) return Access.Unknown
+    return when (code) {
+        in 200..399, 401 -> Access.Ok
+        else -> Access.Unknown
+    }
+}
+
 /**
- * First a GET (redirects followed) to read the answer: only a clear region/sanction message (or 451) means
- * blocked, any other HTTP answer means it opens; no answer = error. Latency is a second, light HEAD on the
- * now-warm connection, so it reflects round-trip time rather than a page download.
+ * GET (redirects followed) and judge body + final URL with [verdict]; no answer = error. Latency is a second,
+ * light HEAD on the now-warm connection.
  */
 private suspend fun probe(svc: Svc, socks: Int?): Probe {
     val r = request("GET", svc.url, socks) ?: return Probe(Access.Error, 0, null)
-    val body = r.body.take(200_000).lowercase()
-    val access = if (r.code == 451 || BLOCK_MARKERS.any { it in body }) Access.Blocked else Access.Ok
+    val finalUrl = listOfNotNull(r.headers["x-final-url"], r.headers["location"]).joinToString(" ")
+    val access = verdict(svc, r.code, r.body, finalUrl)
     val start = currentTimeMillis()
     val head = request("HEAD", svc.url, socks)
     val ms = if (head != null) currentTimeMillis() - start else 0
@@ -208,6 +248,8 @@ private fun Group(title: String, list: List<Svc>, results: Map<String, Probe>, r
                     null -> (if (running) "…" else "—") to p.text2
                     Access.Ok -> "باز می‌شود" to Color(0xFF34A853)
                     Access.Blocked -> "تحریم‌شده" to Color(0xFFE8A317)
+                    Access.Filtered -> "فیلتر" to Color(0xFFE5484D)
+                    Access.Unknown -> "نامشخص" to Color(0xFF9AA0A6)
                     Access.Error -> "خطا" to Color(0xFFE5484D)
                 }
                 Text(label, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = color,

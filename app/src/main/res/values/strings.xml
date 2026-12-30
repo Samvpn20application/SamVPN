@@ -698,6 +698,7 @@
     <string name="aether_timeout">Aether found no working WARP gateway in time. Try another scan mode, IP version or endpoint.</string>
     <string name="aether_failed_reason">Aether: %1$s</string>
     <string name="sam_widget_label">SamVPN subscription</string>
+    <string name="sam_widget_label_small">SamVPN subscription (small)</string>
     <string name="sam_widget_description">Days and traffic left, with a connect button</string>
     <string name="sam_widget_connect">Connect</string>
     <string name="sam_widget_disconnect">Disconnect</string>

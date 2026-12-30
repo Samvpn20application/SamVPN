@@ -686,6 +686,7 @@
     <string name="aether_timeout">Aether در زمان مقرر گیت‌وی سالمی برای WARP پیدا نکرد. حالت اسکن، نسخهٔ IP یا اندپوینت دیگری را امتحان کنید.</string>
     <string name="aether_failed_reason">Aether: %1$s</string>
     <string name="sam_widget_label">اشتراک سام وی‌پی‌ان</string>
+    <string name="sam_widget_label_small">اشتراک سام وی‌پی‌ان (کوچک)</string>
     <string name="sam_widget_description">روزها و حجم باقی‌مانده، همراه با دکمهٔ اتصال</string>
     <string name="sam_widget_connect">اتصال</string>
     <string name="sam_widget_disconnect">قطع اتصال</string>

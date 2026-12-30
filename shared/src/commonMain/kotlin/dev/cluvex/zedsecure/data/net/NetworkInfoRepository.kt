@@ -198,6 +198,10 @@ class NetworkInfoRepository(
         fun currentExitKey(): String =
             exitKey(VpnManager.status.value.sessionId, dev.cluvex.zedsecure.core.AutoSelect.exitGeneration())
 
+        /** Last exit lookup for the current tunnel session (any age), or null. */
+        fun lastExitInfo(): NetworkInfo? =
+            lastInfo?.takeIf { it.underVpn && lastExit == currentExitKey() }
+
         fun exitCountry(): String? =
             lastInfo?.takeIf { it.underVpn && lastExit == currentExitKey() }?.countryCode
 

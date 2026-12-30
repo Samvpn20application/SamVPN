@@ -149,8 +149,9 @@ class VpnNotifications(private val ctx: Context) {
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setContentIntent(openApp())
+            .setOnlyAlertOnce(true)
 
-            .setRequestPromotedOngoing(livePromotion && !bentoCard)
+            .setRequestPromotedOngoing(livePromotion && !bentoCard && phase != Phase.Connected)
 
         return when (phase) {
             is Phase.Connecting -> b.applyConnecting(phase.stage, protocolLabel, colors, disconnect).build()
@@ -160,10 +161,7 @@ class VpnNotifications(private val ctx: Context) {
                     showSpeed, disconnect,
                 ).build()
             } else {
-                b.applyConnected(
-                    protocolLabel, downBps, upBps, totalDown, totalUp, connectedAt, showSpeed, chip,
-                    title, disconnect,
-                ).build()
+                b.applySamCard(protocolLabel, downBps, upBps, totalDown, totalUp, connectedAt, title.toString(), showSpeed, disconnect).build()
             }
             is Phase.Failed -> b.applyFailed(phase, colors, disconnect).build()
         }
@@ -294,6 +292,60 @@ class VpnNotifications(private val ctx: Context) {
             .addAction(R.drawable.ic_close, ctx.getString(R.string.action_disconnect), disconnect)
     }
 
+    /** SamVPN dark rich card: header, server + «متصل شد», speed tiles, session totals, disconnect + Guardian. */
+    private fun NotificationCompat.Builder.applySamCard(
+        protocolLabel: String,
+        downBps: Long,
+        upBps: Long,
+        totalDown: Long,
+        totalUp: Long,
+        connectedAt: Long,
+        title: String,
+        showSpeed: Boolean,
+        disconnect: PendingIntent,
+    ): NotificationCompat.Builder {
+        val (dl, dlU) = formatRate(downBps).let { (n, u) -> n.latin() to u }
+        val (ul, ulU) = formatRate(upBps).let { (n, u) -> n.latin() to u }
+        val since = if (connectedAt > 0) (System.currentTimeMillis() - connectedAt).coerceAtLeast(0) else 0L
+        val base = android.os.SystemClock.elapsedRealtime() - since
+        val engine = protocolLabel.ifBlank { "Xray" }
+        val gone = android.view.View.GONE
+        val small = android.widget.RemoteViews(ctx.packageName, R.layout.notif_sam_small).apply {
+            setTextViewText(R.id.sam_server, title)
+            setTextViewText(R.id.sam_speeds, if (showSpeed) "↓ $dl $dlU  ↑ $ul $ulU" else "متصل شد")
+        }
+        val big = android.widget.RemoteViews(ctx.packageName, R.layout.notif_sam_big).apply {
+            setTextViewText(R.id.sam_head, ctx.getString(R.string.app_name) + " · " + BidiText.ltr(engine))
+            setChronometer(R.id.sam_timer, base, null, connectedAt > 0)
+            if (connectedAt <= 0) setViewVisibility(R.id.sam_timer, gone)
+            setTextViewText(R.id.sam_server, title)
+            setTextViewText(R.id.sam_down, BidiText.ltr("$dl $dlU"))
+            setTextViewText(R.id.sam_up, BidiText.ltr("$ul $ulU"))
+            if (!showSpeed) setViewVisibility(R.id.sam_tiles, gone)
+            setTextViewText(
+                R.id.sam_session,
+                "این نشست: " + BidiText.ltr(formatBytes(totalDown).latin()) + " دریافت · " +
+                    BidiText.ltr(formatBytes(totalUp).latin()) + " ارسال",
+            )
+            setOnClickPendingIntent(R.id.sam_stop, disconnect)
+            setOnClickPendingIntent(R.id.sam_guard, openSecurity())
+        }
+        return setStyle(NotificationCompat.DecoratedCustomViewStyle())
+            .setCustomContentView(small)
+            .setCustomBigContentView(big)
+            .setContentText(if (showSpeed) "↓ $dl $dlU  ↑ $ul $ulU" else ctx.getString(R.string.state_connected))
+            .setShowWhen(false)
+    }
+
+    private fun openSecurity(): PendingIntent =
+        PendingIntent.getActivity(
+            ctx, REQ_GUARD,
+            (ctx.packageManager.getLaunchIntentForPackage(ctx.packageName) ?: Intent())
+                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+                .putExtra("samvpn_open_settings", "Security"),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+
     private fun chipText(
         chip: NotifChip,
         showSpeed: Boolean,
@@ -385,6 +437,7 @@ class VpnNotifications(private val ctx: Context) {
         private const val REQ_OPEN = 0
         private const val REQ_STOP = 1
         private const val REQ_RETRY = 2
+        private const val REQ_GUARD = 3
 
         private const val STAGE_COUNT = 4
         private const val SEGMENT_LEN = 25

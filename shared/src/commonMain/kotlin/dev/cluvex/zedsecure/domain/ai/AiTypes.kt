@@ -16,6 +16,17 @@ enum class AiProvider(
     GEMINI("Google Gemini", "https://aistudio.google.com/apikey"),
     CLAUDE("Anthropic Claude", "https://console.anthropic.com/settings/keys"),
     OPENAI("OpenAI ChatGPT", "https://platform.openai.com/api-keys"),
+    COMPAT("OpenAI-compatible", "https://openrouter.ai/keys"),
+}
+
+/** Presets for the generic OpenAI-compatible provider: base URL (…/v1), default model, key page. */
+enum class AiCompatPreset(val label: String, val baseUrl: String, val model: String, val keyUrl: String) {
+    OPENROUTER("OpenRouter", "https://openrouter.ai/api/v1", "openai/gpt-4o-mini", "https://openrouter.ai/keys"),
+    DEEPSEEK("DeepSeek", "https://api.deepseek.com/v1", "deepseek-chat", "https://platform.deepseek.com/api_keys"),
+    GROQ("Groq", "https://api.groq.com/openai/v1", "llama-3.3-70b-versatile", "https://console.groq.com/keys"),
+    MISTRAL("Mistral", "https://api.mistral.ai/v1", "mistral-small-latest", "https://console.mistral.ai/api-keys"),
+    TOGETHER("Together", "https://api.together.xyz/v1", "meta-llama/Llama-3.3-70B-Instruct-Turbo", "https://api.together.ai/settings/api-keys"),
+    XAI("xAI", "https://api.x.ai/v1", "grok-3-mini", "https://console.x.ai"),
 }
 
 @Serializable
@@ -38,6 +49,9 @@ data class AiSettings(
     val allowChanges: Boolean = true,
 
     val keepHistory: Boolean = false,
+
+    /** Base URL (…/v1) for [AiProvider.COMPAT]. */
+    val baseUrl: String = AiCompatPreset.OPENROUTER.baseUrl,
 ) {
     fun key(provider: AiProvider = this.provider): String =
         sealedKeys[provider.name]?.takeIf { it.isNotBlank() }?.let { openSecret(it) }.orEmpty()

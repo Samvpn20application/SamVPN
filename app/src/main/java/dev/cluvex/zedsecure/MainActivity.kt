@@ -231,6 +231,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        dev.cluvex.zedsecure.ui.settings.SettingsNavBus.openByName(intent.getStringExtra(EXTRA_OPEN_SETTINGS))
         if (!handleDeepLink(intent)) handleIncomingZsx(intent)
         handleConnectRequest(intent)
     }
@@ -298,6 +299,7 @@ class MainActivity : ComponentActivity() {
         maybeRequestNotificationPermission()
 
         if (savedInstanceState == null) {
+            dev.cluvex.zedsecure.ui.settings.SettingsNavBus.openByName(intent?.getStringExtra(EXTRA_OPEN_SETTINGS))
             if (!handleDeepLink(intent)) handleIncomingZsx(intent)
             handleConnectRequest(intent)
         }
@@ -517,6 +519,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private companion object {
+        const val EXTRA_OPEN_SETTINGS = "samvpn_open_settings"
         const val MAX_PICKED_BYTES = 64 * 1024 * 1024
         const val MAX_LOCKED_BYTES = 8 * 1024 * 1024
     }

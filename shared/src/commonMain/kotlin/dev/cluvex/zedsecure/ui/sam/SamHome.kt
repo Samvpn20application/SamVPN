@@ -75,7 +75,7 @@ object SamMemPrefs {
 
 object SamLinks {
     const val RENEW = "https://t.me/sam9396bot"
-    const val SUPPORT = "https://t.me/sam9396bot"
+    const val SUPPORT = "https://t.me/amirsam1819"
     const val CHANNEL = "https://t.me/SAMVPN20"
 
     const val ANNOUNCE_REPO = "Samvpn20application/SamVPN"

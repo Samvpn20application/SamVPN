@@ -86,9 +86,9 @@ fun AiChatScreen(
     var question by remember { mutableStateOf<AiQuestion?>(null) }
     val listState = rememberLazyListState()
 
-    val agent = remember(settings.provider, settings.model(), settings.allowChanges, languageName) {
+    val agent = remember(settings.provider, settings.model(), settings.allowChanges, languageName, settings.baseUrl) {
         AiAgent(
-            client = AiClient.of(settings.provider, settings.key()),
+            client = AiClient.of(settings.provider, settings.key(), settings.baseUrl),
             bridge = bridge,
             model = settings.model(),
             systemPrompt = AiSystemPrompt.build(

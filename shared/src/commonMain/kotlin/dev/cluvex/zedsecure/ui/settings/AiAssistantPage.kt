@@ -1,5 +1,7 @@
 package dev.cluvex.zedsecure.ui.settings
 
+import androidx.compose.foundation.horizontalScroll
+import dev.cluvex.zedsecure.domain.ai.AiCompatPreset
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -108,7 +110,7 @@ fun AiAssistantPage(
         if (savedKey.isBlank() || keyFocused || busy || modelsKey == savedKey) return@LaunchedEffect
         busy = true
         try {
-            AiClient.of(settings.provider, savedKey).models()
+            AiClient.of(settings.provider, savedKey, settings.baseUrl).models()
                 .onSuccess { models = it; modelsKey = savedKey; failed = false; status = null }
                 .onFailure { status = it.message; failed = true }
         } finally {
@@ -129,14 +131,70 @@ fun AiAssistantPage(
         Spacer(Modifier.height(16.dp))
         Text(stringResource(Res.string.ai_provider), style = MaterialTheme.typography.titleSmall)
         Spacer(Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             AiProvider.entries.forEach { p ->
                 FilterChip(
                     selected = settings.provider == p,
-                    onClick = { onUpdate(settings.copy(provider = p)) },
+                    onClick = {
+                        var next = settings.copy(provider = p)
+                        if (p == AiProvider.COMPAT && next.model(p).isBlank()) {
+                            val preset = AiCompatPreset.entries.firstOrNull { it.baseUrl == next.baseUrl } ?: AiCompatPreset.OPENROUTER
+                            next = next.copy(baseUrl = preset.baseUrl).withModel(p, preset.model)
+                        }
+                        onUpdate(next)
+                    },
                     label = { Text(p.label) },
                 )
             }
+        }
+        if (settings.provider == AiProvider.COMPAT) {
+            Spacer(Modifier.height(12.dp))
+            Row(
+                Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                AiCompatPreset.entries.forEach { preset ->
+                    FilterChip(
+                        selected = settings.baseUrl.trimEnd('/') == preset.baseUrl,
+                        onClick = { onUpdate(settings.copy(baseUrl = preset.baseUrl).withModel(AiProvider.COMPAT, preset.model)) },
+                        label = { Text(preset.label) },
+                    )
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            var baseDraft by remember(settings.baseUrl) { mutableStateOf(settings.baseUrl) }
+            OutlinedTextField(
+                value = baseDraft,
+                onValueChange = { baseDraft = it.trim() },
+                label = { Text("Base URL") },
+                placeholder = { Text("https://…/v1") },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
+                modifier = Modifier.fillMaxWidth().onFocusChanged { f ->
+                    if (!f.isFocused && baseDraft != settings.baseUrl && baseDraft.isNotBlank()) {
+                        onUpdate(settings.copy(baseUrl = AiClient.compatBase(baseDraft)))
+                    }
+                },
+            )
+            Spacer(Modifier.height(8.dp))
+            var modelDraft by remember(settings.model()) { mutableStateOf(settings.model()) }
+            OutlinedTextField(
+                value = modelDraft,
+                onValueChange = { modelDraft = it.trim() },
+                label = { Text("Model") },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
+                modifier = Modifier.fillMaxWidth().onFocusChanged { f ->
+                    if (!f.isFocused && modelDraft != settings.model()) {
+                        onUpdate(settings.withModel(AiProvider.COMPAT, modelDraft))
+                    }
+                },
+            )
         }
 
         Spacer(Modifier.height(16.dp))
@@ -163,7 +221,15 @@ fun AiAssistantPage(
                     keyFocused = focus.isFocused
                 },
         )
-        TextButton(onClick = { onOpenKeyPage(settings.provider.keyUrl) }) {
+        TextButton(onClick = {
+            onOpenKeyPage(
+                if (settings.provider == AiProvider.COMPAT) {
+                    AiCompatPreset.entries.firstOrNull { it.baseUrl == settings.baseUrl.trimEnd('/') }?.keyUrl ?: settings.provider.keyUrl
+                } else {
+                    settings.provider.keyUrl
+                },
+            )
+        }) {
             Text(stringResource(Res.string.ai_get_key, settings.provider.label))
         }
 
@@ -178,7 +244,7 @@ fun AiAssistantPage(
                     val saved = settings.withKey(settings.provider, keyDraft)
                     onUpdate(saved)
                     scope.launch {
-                        AiClient.of(settings.provider, keyDraft).models()
+                        AiClient.of(settings.provider, keyDraft, settings.baseUrl).models()
                             .onSuccess { list ->
                                 models = list
                                 modelsKey = keyDraft
@@ -186,7 +252,7 @@ fun AiAssistantPage(
                                 status = connectedLabel.fmt(list.size)
                                 var next = saved
 
-                                if (list.none { it.id == next.model() }) {
+                                if (settings.provider != AiProvider.COMPAT && list.none { it.id == next.model() }) {
                                     next = next.withModel(settings.provider, "")
                                 }
                                 onUpdate(next)

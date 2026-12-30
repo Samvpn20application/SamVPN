@@ -94,9 +94,17 @@ internal fun SecurityToolsPage(
             ) { serviceTestOpen = true }
             ReportProblemRow()
         }
-        SettingsGroup("انتقال به تلویزیون") {
+        SettingsGroup("به‌روزرسانی") {
+            SettingsSwitchRow(
+                title = "بررسی خودکار به‌روزرسانی",
+                summary = "هنگام باز شدن برنامه (حداکثر هر ۱۲ ساعت) نسخهٔ جدید بررسی می‌شود",
+                checked = settings.autoCheckUpdates,
+                onCheckedChange = { on -> onUpdate { it.copy(autoCheckUpdates = on) } },
+            )
+        }
+        SettingsGroup("ارسال به تلویزیون") {
             SettingsMenuRow(
-                title = "انتقال به تلویزیون",
+                title = "ارسال به تلویزیون",
                 subtitle = "ارسال اشتراک و سرورها به تلویزیون با اسکن QR",
                 art = SettingsArts.Tv,
             ) { onOpen(SettingsPage.TvSend) }
@@ -423,9 +431,35 @@ internal fun FaqPage(contentPadding: PaddingValues, modifier: Modifier) {
         SettingsGroup {
             SettingsMenuRow(
                 title = "پشتیبانی",
-                subtitle = "@sam9396bot",
+                subtitle = "@amirsam1819",
                 art = SettingsArts.Telegram,
             ) { platform.openUri(SamLinks.SUPPORT) }
+        }
+    }
+}
+
+
+/** «ارسال به تلویزیون» hub: phone side (send) and TV side (receive). */
+@Composable
+internal fun TvHubPage(contentPadding: androidx.compose.foundation.layout.PaddingValues, modifier: androidx.compose.ui.Modifier, onOpen: (SettingsPage) -> Unit) {
+    SettingsPageScaffold(
+        title = "ارسال به تلویزیون",
+        subtitle = "انتقال اشتراک و سرورها بین گوشی و تلویزیون",
+        art = SettingsArts.Tv,
+        contentPadding = contentPadding,
+        modifier = modifier,
+    ) {
+        SettingsGroup("ارسال به تلویزیون") {
+            SettingsMenuRow(
+                title = "ارسال به تلویزیون",
+                subtitle = "روی گوشی: QR تلویزیون را اسکن کنید و اشتراک را بفرستید",
+                art = SettingsArts.Tv,
+            ) { onOpen(SettingsPage.TvSend) }
+            SettingsMenuRow(
+                title = "دریافت از گوشی",
+                subtitle = "روی تلویزیون: نمایش QR برای دریافت از گوشی",
+                art = SettingsArts.Tv,
+            ) { onOpen(SettingsPage.TvReceive) }
         }
     }
 }

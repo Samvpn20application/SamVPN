@@ -2219,7 +2219,7 @@
     <string name="sam_sec_subtitle">گاردین، تست دسترسی سرویس‌ها و گزارش مشکل</string>
     <string name="sam_guardian_sub">دسته‌های مسدود: %1$s از %2$s</string>
     <string name="sam_report_title">گزارش مشکل</string>
-    <string name="sam_report_sub">مشخصات برنامه، گوشی و سرور (بدون کلید) کپی و ربات پشتیبانی باز می‌شود</string>
+    <string name="sam_report_sub">مشخصات برنامه، گوشی و سرور (بدون کلید) کپی و پیوی پشتیبانی (@amirsam1819) باز می‌شود</string>
     <string name="sam_report_copied">گزارش کپی شد. آن را در چت پشتیبانی بفرستید.</string>
     <string name="sam_usage_title">آمار مصرف</string>
     <string name="sam_usage_subtitle">مصرف روزانهٔ آپلود و دانلود در این گوشی</string>

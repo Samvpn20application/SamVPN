@@ -93,6 +93,14 @@ fun MainScaffold(
     var pendingSettingsPage by rememberSaveable {
         mutableStateOf(dev.cluvex.zedsecure.ui.settings.SettingsPage.Root)
     }
+    val navRequest by dev.cluvex.zedsecure.ui.settings.SettingsNavBus.pending.collectAsStateWithLifecycle()
+    androidx.compose.runtime.LaunchedEffect(navRequest) {
+        val target = navRequest ?: return@LaunchedEffect
+        dev.cluvex.zedsecure.ui.settings.SettingsNavBus.pending.value = null
+        deepLinkOrigin = current
+        pendingSettingsPage = target
+        current = TopDestination.Settings
+    }
     val bento = settings.appDesign == dev.cluvex.zedsecure.domain.model.AppDesign.Bento
     val glass = settings.appDesign == dev.cluvex.zedsecure.domain.model.AppDesign.Glass
     val noir = settings.appDesign == dev.cluvex.zedsecure.domain.model.AppDesign.Noir

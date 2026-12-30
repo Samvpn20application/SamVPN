@@ -27,8 +27,8 @@ object SettingsBackup {
     )
 
     fun read(text: String): AppSettings? = runCatching {
-        val root = json.parseToJsonElement(text).jsonObject
-        val body = root["settings"]?.takeIf { root.containsKey(MARK) } ?: return null
+        val root = json.parseToJsonElement(text.trimStart('\uFEFF', ' ', '\n', '\r', '\t')).jsonObject
+        val body = root["settings"]?.takeIf { _ -> listOf(MARK, "samvpnSettings", "zedSecureSettings", "zedsecureBackup", "samvpnBackup").any { root.containsKey(it) } } ?: return null
         json.decodeFromJsonElement(AppSettings.serializer(), body)
     }.getOrNull()
 }
