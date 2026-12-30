@@ -1,3 +1,4 @@
+import java.security.KeyStore
 import java.io.FileInputStream
 import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
@@ -40,7 +41,7 @@ android {
                 storeFile = rootProject.file(keystoreProperties["storeFile"] as String)
                 storePassword = keystoreProperties["storePassword"] as String
                 keyAlias = (keystoreProperties["keyAlias"] as String).ifBlank {
-                    val ks = java.security.KeyStore.getInstance("JKS")
+                    val ks = KeyStore.getInstance("JKS")
                     rootProject.file(keystoreProperties["storeFile"] as String).inputStream().use {
                         ks.load(it, (keystoreProperties["storePassword"] as String).toCharArray())
                     }
@@ -192,7 +193,7 @@ dependencies {
 
 tasks.register("listKeyAliases") {
     doLast {
-        val ks = java.security.KeyStore.getInstance("JKS")
+        val ks = KeyStore.getInstance("JKS")
         rootProject.file(keystoreProperties["storeFile"] as String).inputStream().use {
             ks.load(it, (keystoreProperties["storePassword"] as String).toCharArray())
         }
