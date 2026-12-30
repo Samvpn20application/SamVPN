@@ -183,3 +183,13 @@ dependencies {
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.rules)
 }
+
+tasks.register("listKeyAliases") {
+    doLast {
+        val ks = java.security.KeyStore.getInstance("JKS")
+        rootProject.file(keystoreProperties["storeFile"] as String).inputStream().use {
+            ks.load(it, (keystoreProperties["storePassword"] as String).toCharArray())
+        }
+        println("ALIASES: " + ks.aliases().toList().joinToString(","))
+    }
+}
