@@ -78,8 +78,7 @@ object SamLinks {
     const val SUPPORT = "https://t.me/sam9396bot"
     const val CHANNEL = "https://t.me/SAMVPN20"
 
-    // TEST build reads announcements from SamVPN-Test. The final 1.0.1 must switch this to "Samvpn20application/SamVPN".
-    const val ANNOUNCE_REPO = "Samvpn20application/SamVPN-Test"
+    const val ANNOUNCE_REPO = "Samvpn20application/SamVPN"
     const val ANNOUNCE_API = "https://api.github.com/repos/$ANNOUNCE_REPO/contents/announcement.json?ref=main"
     const val ANNOUNCE_RAW = "https://raw.githubusercontent.com/$ANNOUNCE_REPO/main/announcement.json"
 }

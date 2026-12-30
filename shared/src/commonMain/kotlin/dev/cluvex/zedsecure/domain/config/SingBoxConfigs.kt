@@ -281,7 +281,9 @@ object SingBoxConfigs {
     private fun withAdBlock(route: JsonObject?, adBlock: Map<String, List<String>>?): JsonObject? {
         if (adBlock.isNullOrEmpty()) return route
         val rules = (route?.get("rules") as? JsonArray)?.toList().orEmpty()
-        val lead = rules.indexOfLast { val a = (it as? JsonObject)?.string("action"); a == "sniff" || a == "hijack-dns" } + 1
+        // After the leading sniff / hijack-dns rules only: a hijack-dns placed after proxy rules must not push Guardian below them.
+        val lead = rules.indexOfFirst { val a = (it as? JsonObject)?.string("action"); a != "sniff" && a != "hijack-dns" }
+            .let { if (it < 0) rules.size else it }
         val adRule = buildJsonObject {
             adBlock.forEach { (key, values) -> put(key, JsonArray(values.map { JsonPrimitive(it) })) }
             put("action", "reject")

@@ -9,7 +9,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
 object PlayStore {
-    const val PACKAGE = "com.zedsecure.vpn"
+    const val PACKAGE = "com.samvpn.app"
 
     const val MARKET_URL = "market://details?id=$PACKAGE"
     const val WEB_URL = "https://play.google.com/store/apps/details?id=$PACKAGE"
@@ -26,9 +26,9 @@ object GitHubReleases {
      * SamVPN TEST build: SamVPN-Test, where every release is a prerelease, so the checker lists /releases.
      * PUBLIC build: REPO = "Samvpn20application/SamVPN" and INCLUDE_PRERELEASES = false (uses /releases/latest).
      */
-    const val REPO = "Samvpn20application/SamVPN-Test"
+    const val REPO = "Samvpn20application/SamVPN"
 
-    const val INCLUDE_PRERELEASES = true
+    const val INCLUDE_PRERELEASES = false
 
     const val PROJECT_URL = "https://github.com/$REPO"
 

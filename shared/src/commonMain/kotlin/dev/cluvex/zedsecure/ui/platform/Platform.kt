@@ -46,6 +46,33 @@ interface Platform {
         if (value == null) dev.cluvex.zedsecure.ui.sam.SamMemPrefs.map.remove(key) else dev.cluvex.zedsecure.ui.sam.SamMemPrefs.map[key] = value
     }
 
+    /** SamVPN «انتقال به تلویزیون» (LAN hand-off); null where the platform has no sockets. */
+    val tvTransfer: TvTransferBackend? get() = null
+
+    /** Android TV / leanback device. */
+    val isTv: Boolean get() = false
+
+    // SamVPN in-app updater (Android DownloadManager + package installer).
+    val supportsInAppUpdate: Boolean get() = false
+
+    fun startUpdateDownload(info: dev.cluvex.zedsecure.data.update.UpdateInfo): Boolean = false
+
+    fun updateDownloadState(): UpdateDownloadState? = null
+
+    /** Opens the package installer for the finished download. Null on success, otherwise why it could not. */
+    fun installDownloadedUpdate(): UpdateInstallProblem? = UpdateInstallProblem.Missing
+
+    fun cancelUpdateDownload() {}
+
+    /** The update whose download is still running or finished but not installed (survives app restarts). */
+    fun pendingUpdateInfo(): dev.cluvex.zedsecure.data.update.UpdateInfo? = null
+
+    /** SamVPN problem report: phone model and OS version, e.g. "Samsung SM-A525F · Android 14 (API 34)". */
+    val deviceSummary: String get() = ""
+
+    /** Local time-zone offset now, so usage days follow the user's calendar day. */
+    val utcOffsetMillis: Long get() = 0L
+
     fun shareFiles(files: List<Pair<String, ByteArray>>) {}
 
     fun saveFile(name: String, mime: String, bytes: ByteArray) {}
@@ -166,4 +193,26 @@ data class InstalledApp(
 
 val LocalPlatform = staticCompositionLocalOf<Platform> {
     error("LocalPlatform not provided — wrap the UI in a Platform provider")
+}
+
+enum class UpdateDownloadStatus { Running, Done, Failed }
+
+data class UpdateDownloadState(val status: UpdateDownloadStatus, val downloaded: Long, val total: Long, val versionKey: String)
+
+enum class UpdateInstallProblem { Missing, Permission, Signature }
+
+/** One phone-to-TV hand-off session on the receiving device. */
+class TvReceiveSession(val url: String, val host: String, val port: Int, val code: String, val deadlineMs: Long, val stop: () -> Unit)
+
+enum class TvSendResult { Ok, WrongCode, Unreachable, Timeout, Rejected, TooLarge, Expired, BadTarget }
+
+interface TvTransferBackend {
+    /** LAN IPv4 address to show in the QR, or null when not on Wi-Fi / Ethernet. */
+    fun lanAddress(): String?
+
+    /** Starts listening; [onPayload] runs on a worker thread and returns true when something was imported. */
+    fun startReceiver(onPayload: (String) -> Boolean, onFinish: (Boolean) -> Unit): TvReceiveSession?
+
+    /** [target] is the scanned QR text or "ip:port"; [code] the typed code when entered by hand. */
+    suspend fun send(target: String, code: String?, payload: String): TvSendResult
 }

@@ -859,7 +859,7 @@ class ConfigRepository(private val store: KeyValueStore) {
 
     private fun importZedLink(text: String): Int {
         val payload = ZedLink.parse(text)
-            ?: throw IllegalArgumentException("invalid zedsecure:// link")
+            ?: throw IllegalArgumentException("invalid link")
         val name = payload.name
         return when (val src = payload.source) {
             is ProfileSource.Psiphon -> throw IllegalArgumentException("not supported in SamVPN")
@@ -884,7 +884,7 @@ class ConfigRepository(private val store: KeyValueStore) {
                 lastImportDuplicates = 0
                 1
             }
-            else -> throw IllegalArgumentException("unsupported zedsecure:// payload")
+            else -> throw IllegalArgumentException("unsupported link payload")
         }
     }
 

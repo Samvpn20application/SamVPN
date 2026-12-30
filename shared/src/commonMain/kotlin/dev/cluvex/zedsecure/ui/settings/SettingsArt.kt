@@ -79,6 +79,15 @@ object SettingsArts {
     val GitHub = SettingsArt("github", Res.drawable.ic_fill_deployed_code, MaterialShapes.Cookie4Sided, 0)
     val License = SettingsArt("license", Res.drawable.ic_description, MaterialShapes.Square, 3)
     val AppSource = SettingsArt("app-source", Res.drawable.ic_fill_public, MaterialShapes.Gem, 5)
+    // SamVPN sections
+    val Security = SettingsArt("security", Res.drawable.ic_guard_shield, MaterialShapes.Pentagon, 1)
+    val Guardian = SettingsArt("guardian", Res.drawable.ic_guard_shield, MaterialShapes.Pentagon, 1)
+    val ServiceTest = SettingsArt("service-test", Res.drawable.ic_fill_radar, MaterialShapes.Cookie7Sided, 4)
+    val Report = SettingsArt("report", Res.drawable.ic_guard_bug_report, MaterialShapes.Square, 3)
+    val Usage = SettingsArt("usage", Res.drawable.ic_sam_bar_chart, MaterialShapes.Cookie4Sided, 2)
+    val Faq = SettingsArt("faq", Res.drawable.ic_sam_help, MaterialShapes.Circle, 5)
+    val Share = SettingsArt("share", Res.drawable.ic_sam_share, MaterialShapes.Pill, 0)
+    val Tv = SettingsArt("tv", Res.drawable.ic_sam_tv, MaterialShapes.Cookie6Sided, 3)
 }
 
 @Immutable

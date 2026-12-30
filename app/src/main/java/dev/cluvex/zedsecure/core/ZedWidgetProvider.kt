@@ -74,6 +74,7 @@ open class ZedWidgetProvider : AppWidgetProvider() {
         @Volatile private var widgetsPresent: Boolean? = null
 
         fun refresh(ctx: Context, force: Boolean = false) {
+            SamPlanWidgetProvider.refresh(ctx)
             val now = SystemClock.elapsedRealtime()
             if (!force && now - lastPush < MIN_INTERVAL_MS) return
             if (!force && widgetsPresent == false) return

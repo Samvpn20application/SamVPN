@@ -63,6 +63,10 @@ fun NudgeHost(
     var pendingUpdate by remember { mutableStateOf<UpdateInfo?>(null) }
     var showRate by remember { mutableStateOf(false) }
 
+    LaunchedEffect(Unit) {
+        platform.pendingUpdateInfo()?.let { pendingUpdate = it }
+    }
+
     LaunchedEffect(settings.lastUpdateCheckMs) {
         val now = currentTimeMillis()
         if (settings.lastUpdateCheckMs == 0L) {
@@ -129,12 +133,41 @@ fun NudgeHost(
 @Composable
 fun UpdateDialog(info: UpdateInfo, onDismiss: () -> Unit) {
     val platform = LocalPlatform.current
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
-    val installable = remember(info) { platform.canInstallUpdate(info) }
-    var progress by remember { mutableStateOf<Float?>(null) }
-    var failed by remember { mutableStateOf(false) }
+    val inApp = platform.supportsInAppUpdate
+    var dl by remember { mutableStateOf(platform.updateDownloadState()?.takeIf { it.versionKey == "${info.versionName} (${info.versionCode})" }) }
+    var pollKey by remember { mutableStateOf(if (dl != null) 1 else 0) }
+    var problem by remember { mutableStateOf<String?>(null) }
+    var autoInstalled by remember { mutableStateOf(false) }
+    val pageUrl = if (info.tag.isNotBlank()) "${dev.cluvex.zedsecure.data.update.GitHubReleases.PROJECT_URL}/releases/tag/${info.tag}"
+    else dev.cluvex.zedsecure.data.update.GitHubReleases.LATEST_URL
+
+    fun install() {
+        problem = when (platform.installDownloadedUpdate()) {
+            null -> null
+            dev.cluvex.zedsecure.ui.platform.UpdateInstallProblem.Permission ->
+                "برای نصب، در صفحه‌ای که باز شد «اجازه نصب از این منبع» را برای سام وی‌پی‌ان روشن کنید، برگردید و «نصب» را بزنید."
+            dev.cluvex.zedsecure.ui.platform.UpdateInstallProblem.Signature ->
+                "فایل دانلودشده امضای سام وی‌پی‌ان را ندارد و حذف شد. از گیت‌هاب دانلود کنید."
+            dev.cluvex.zedsecure.ui.platform.UpdateInstallProblem.Missing ->
+                "فایل به‌روزرسانی پیدا نشد. دوباره دانلود کنید."
+        }
+    }
+
+    LaunchedEffect(pollKey) {
+        while (pollKey > 0) {
+            val s = platform.updateDownloadState()
+            dl = s
+            if (s?.status == dev.cluvex.zedsecure.ui.platform.UpdateDownloadStatus.Done && !autoInstalled) {
+                autoInstalled = true
+                install()
+            }
+            if (s == null || s.status != dev.cluvex.zedsecure.ui.platform.UpdateDownloadStatus.Running) break
+            kotlinx.coroutines.delay(500)
+        }
+    }
+
     AlertDialog(
-        onDismissRequest = { if (progress == null) onDismiss() },
+        onDismissRequest = onDismiss,
         icon = {
             Surface(
                 shape = RoundedCornerShape(14.dp),
@@ -170,59 +203,69 @@ fun UpdateDialog(info: UpdateInfo, onDismiss: () -> Unit) {
                         color = MaterialTheme.colorScheme.primary,
                     )
                     Spacer(Modifier.padding(top = 4.dp))
-                    Box(Modifier.heightIn(max = 240.dp).appVerticalScroll(rememberScrollState())) {
+                    Box(Modifier.heightIn(max = 220.dp).appVerticalScroll(rememberScrollState())) {
                         Text(info.releaseNotes, style = MaterialTheme.typography.bodyMedium)
                     }
                 }
-                progress?.let { done ->
+                dl?.let { s ->
                     Spacer(Modifier.padding(top = 14.dp))
-                    androidx.compose.material3.LinearProgressIndicator(progress = { done }, modifier = Modifier.fillMaxWidth())
-                    Spacer(Modifier.padding(top = 6.dp))
-                    Text(
-                        if (done >= 1f) {
-                            stringResource(Res.string.update_verifying)
-                        } else {
-                            stringResource(Res.string.update_downloading, "${(done * 100).toInt()}%")
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                    )
+                    val frac = if (s.total > 0) (s.downloaded.toFloat() / s.total).coerceIn(0f, 1f) else 0f
+                    when (s.status) {
+                        dev.cluvex.zedsecure.ui.platform.UpdateDownloadStatus.Running -> {
+                            if (s.total > 0) {
+                                androidx.compose.material3.LinearProgressIndicator(progress = { frac }, modifier = Modifier.fillMaxWidth())
+                            } else {
+                                androidx.compose.material3.LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                            }
+                            Spacer(Modifier.padding(top = 6.dp))
+                            Text(
+                                "در حال دانلود ${(frac * 100).toInt()}٪ — ${mb(s.downloaded)} از ${if (s.total > 0) mb(s.total) else "؟"} مگابایت",
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                            Text("می‌توانید برنامه را ببندید؛ دانلود در پس‌زمینه ادامه دارد.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        dev.cluvex.zedsecure.ui.platform.UpdateDownloadStatus.Done ->
+                            Text("دانلود کامل شد (${mb(s.downloaded)} مگابایت). «نصب» را بزنید.", style = MaterialTheme.typography.bodySmall)
+                        dev.cluvex.zedsecure.ui.platform.UpdateDownloadStatus.Failed ->
+                            Text("دانلود ناموفق بود. اینترنت را بررسی و دوباره امتحان کنید یا از گیت‌هاب دانلود کنید.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                    }
                 }
-                if (failed) {
-                    Spacer(Modifier.padding(top = 12.dp))
-                    Text(
-                        stringResource(Res.string.update_failed),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error,
-                    )
+                problem?.let {
+                    Spacer(Modifier.padding(top = 10.dp))
+                    Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                 }
             }
         },
         confirmButton = {
-            Button(
-                enabled = progress == null,
-                onClick = {
-                    if (installable && !failed) {
-                        progress = 0f
-                        scope.launch {
-                            platform.installUpdate(info) { done -> progress = done }.onFailure {
-                                progress = null
-                                failed = true
-                            }
-                        }
+            val s = dl
+            when {
+                !inApp -> Button(onClick = { platform.openUri(pageUrl); onDismiss() }) { Text("دانلود از گیت‌هاب") }
+                s?.status == dev.cluvex.zedsecure.ui.platform.UpdateDownloadStatus.Done -> Button(onClick = { install() }) { Text("نصب") }
+                s?.status == dev.cluvex.zedsecure.ui.platform.UpdateDownloadStatus.Running -> Button(onClick = {}, enabled = false) { Text("در حال دانلود…") }
+                else -> Button(onClick = {
+                    problem = null
+                    autoInstalled = false
+                    if (platform.startUpdateDownload(info)) {
+                        dl = platform.updateDownloadState()
+                        pollKey++
                     } else {
-                        val url = info.downloadUrl
-                        if (url != null) platform.openUri(url) else platform.openStorePage()
-                        onDismiss()
+                        problem = "فایل مناسب این دستگاه در صفحهٔ انتشار پیدا نشد. از گیت‌هاب دانلود کنید."
                     }
-                },
-            ) {
-                Text(stringResource(if (failed) Res.string.update_open_page else Res.string.update_action_update))
+                }) { Text("به‌روزرسانی داخل برنامه") }
             }
         },
         dismissButton = {
-            TextButton(enabled = progress == null, onClick = onDismiss) { Text(stringResource(Res.string.update_action_later)) }
+            Row {
+                if (inApp) TextButton(onClick = { platform.openUri(pageUrl) }) { Text("دانلود از گیت‌هاب") }
+                TextButton(onClick = onDismiss) { Text(stringResource(Res.string.update_action_later)) }
+            }
         },
     )
+}
+
+private fun mb(bytes: Long): String {
+    val tenths = (bytes * 10 / 1_048_576L)
+    return "${tenths / 10}.${tenths % 10}"
 }
 
 @Composable

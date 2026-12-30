@@ -164,19 +164,25 @@ enum class GuardianCategory(
             "domain:telegram.me", "domain:snapchat.com", "domain:threads.net", "domain:linkedin.com",
             "domain:reddit.com", "domain:bsky.app", "domain:rubika.ir", "domain:eitaa.com", "domain:bale.ai",
             "domain:telegram.dog", "domain:telesco.pe", "domain:tdesktop.com", "domain:graph.facebook.com",
+            "domain:telegra.ph", "domain:cdn-telegram.org", "domain:telegram-cdn.org", "domain:telegram.space",
+            "domain:tg.dev", "domain:t.co", "domain:whatsapp.biz", "domain:instagram.fna.fbcdn.net",
             "domain:whatsapp.com", "domain:whatsapp.net", "domain:wa.me", "domain:messenger.com",
             "domain:fb.com", "domain:fbsbx.com", "domain:ig.me", "domain:instagr.am",
         )
 
-        /** Telegram's published DC ranges (core.telegram.org/resources/cidr.txt); MTProto connects by IP. */
-        private val TELEGRAM_IPS = listOf(
+        /**
+         * Telegram's published ranges, all of https://core.telegram.org/resources/cidr.txt (checked 2026-12-30),
+         * plus the older 95.161.64.0/20. MTProto connects by raw IP, so these matter more than the domains.
+         */
+        val TELEGRAM_IPS = listOf(
             "91.108.4.0/22", "91.108.8.0/22", "91.108.12.0/22", "91.108.16.0/22", "91.108.20.0/22",
-            "91.108.56.0/22", "95.161.64.0/20", "149.154.160.0/20", "185.76.151.0/24",
+            "91.108.56.0/22", "91.105.192.0/23", "95.161.64.0/20", "149.154.160.0/20", "185.76.151.0/24",
             "2001:67c:4e8::/48", "2001:b28:f23c::/48", "2001:b28:f23d::/48", "2001:b28:f23f::/48",
+            "2a0a:f280::/32",
         )
 
         /** Meta (AS32934) ranges: Instagram, WhatsApp and Facebook apps also connect by IP. */
-        private val META_IPS = listOf(
+        val META_IPS = listOf(
             "31.13.24.0/21", "31.13.64.0/18", "57.144.0.0/14", "66.220.144.0/20", "69.63.176.0/20",
             "69.171.224.0/19", "102.132.96.0/20", "129.134.0.0/16", "157.240.0.0/16", "163.70.128.0/17",
             "173.252.64.0/18", "179.60.192.0/22", "185.60.216.0/22", "204.15.20.0/22", "2a03:2880::/32",

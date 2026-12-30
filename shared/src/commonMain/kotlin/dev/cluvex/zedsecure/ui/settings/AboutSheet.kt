@@ -50,7 +50,7 @@ private const val LIB_SOURCE_URL = "https://github.com/2dust/AndroidLibXrayLite"
 private const val LICENSE_URL = "https://github.com/Samvpn20application/SamVPN/blob/main/LICENSE"
 
 @Composable
-internal fun AboutPage(contentPadding: PaddingValues, modifier: Modifier) {
+internal fun AboutPage(contentPadding: PaddingValues, modifier: Modifier, onFaq: () -> Unit = {}) {
     val platform = LocalPlatform.current
     SettingsPageScaffold(
         title = stringResource(Res.string.settings_about),
@@ -76,6 +76,15 @@ internal fun AboutPage(contentPadding: PaddingValues, modifier: Modifier) {
                 art = SettingsArts.Telegram,
             ) { platform.openUri("https://t.me/AMIRSAM1819") }
         }
+        SettingsGroup {
+            SettingsMenuRow(
+                title = stringResource(Res.string.sam_faq_title),
+                subtitle = stringResource(Res.string.sam_faq_subtitle),
+                art = SettingsArts.Faq,
+            ) { onFaq() }
+            ReportProblemRow()
+            ShareAppRow()
+        }
         SettingsGroup(stringResource(Res.string.about_source_title)) {
             SettingsMenuRow(
                 title = stringResource(Res.string.about_source_app),
@@ -99,6 +108,7 @@ internal fun AboutPage(contentPadding: PaddingValues, modifier: Modifier) {
             ) { platform.openUri(LICENSE_URL) }
         }
         AboutFootnote(stringResource(Res.string.about_source_body))
+        AboutFootnote("Based on the open-source ZedSecure project (CluvexStudio), licensed under AGPL-3.0. SamVPN's modified source is published under the same licence.")
     }
 }
 

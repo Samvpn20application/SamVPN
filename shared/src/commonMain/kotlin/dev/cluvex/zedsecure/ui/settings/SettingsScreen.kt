@@ -88,7 +88,7 @@ import dev.cluvex.zedsecure.ui.platform.appVerticalScroll
 enum class SettingsPage {
     Root, Ui, Vpn, Core, Routing, PerApp, Mux, Fragment, Observatory, Advanced, Mode, Assets, SingBox,
     DnsProtocols, Tor, TorBridges, Ssh, Support, SpeedTest, Map, Privacy, Monitor, Ai, AiChat, NavBar, DnsScanner, About,
-    NoirStyle,
+    NoirStyle, Security, Usage, Faq, TvSend, TvReceive,
 }
 
 @Composable
@@ -126,6 +126,10 @@ fun SettingsScreen(
 
     var noirFrom by rememberSaveable { mutableStateOf(SettingsPage.Root) }
 
+    var faqFrom by rememberSaveable { mutableStateOf(SettingsPage.Root) }
+
+    var tvFrom by rememberSaveable { mutableStateOf(SettingsPage.Root) }
+
     var deepLinked by rememberSaveable { mutableStateOf(false) }
 
     androidx.compose.runtime.LaunchedEffect(initialPage) {
@@ -147,6 +151,8 @@ fun SettingsScreen(
             page == SettingsPage.TorBridges -> page = SettingsPage.Tor
             page == SettingsPage.NavBar -> page = SettingsPage.Ui
             page == SettingsPage.NoirStyle -> page = noirFrom
+            page == SettingsPage.Faq -> page = faqFrom
+            page == SettingsPage.TvSend || page == SettingsPage.TvReceive -> page = tvFrom
             else -> {
                 deepLinked = false
                 page = SettingsPage.Root
@@ -267,7 +273,18 @@ fun SettingsScreen(
             SettingsPage.PerApp -> PerAppProxyScreen(settings, contentPadding, onUpdate, modifier)
             SettingsPage.Assets -> AssetsScreen(settings, contentPadding, modifier, onUpdate)
             SettingsPage.DnsProtocols -> DnsProtocolsPage(settings, contentPadding, modifier, onUpdate) { page = SettingsPage.DnsScanner }
-            SettingsPage.About -> AboutPage(contentPadding, modifier)
+            SettingsPage.About -> AboutPage(contentPadding, modifier) {
+                faqFrom = SettingsPage.About
+                page = SettingsPage.Faq
+            }
+            SettingsPage.Security -> SecurityToolsPage(settings, contentPadding, modifier, onUpdate) {
+                tvFrom = SettingsPage.Security
+                page = it
+            }
+            SettingsPage.TvSend -> TvSendPage(contentPadding, modifier)
+            SettingsPage.TvReceive -> TvReceivePage(contentPadding, modifier)
+            SettingsPage.Usage -> UsagePage(contentPadding, modifier)
+            SettingsPage.Faq -> FaqPage(contentPadding, modifier)
             SettingsPage.DnsScanner -> DnsScannerPage(
                 contentPadding,
                 modifier,
@@ -356,6 +373,7 @@ private fun Modifier.statusBarScrim(color: androidx.compose.ui.graphics.Color, h
 private fun pageDepth(page: SettingsPage): Int = when (page) {
     SettingsPage.Root -> 0
     SettingsPage.TorBridges, SettingsPage.NavBar, SettingsPage.NoirStyle -> 2
+    SettingsPage.Faq, SettingsPage.TvSend, SettingsPage.TvReceive -> 2
     else -> 1
 }
 
@@ -454,6 +472,29 @@ private fun RootPage(
                 stringResource(Res.string.assets_subtitle),
                 art = SettingsArts.Assets,
             ) { onOpen(SettingsPage.Assets) }
+        }
+
+        SettingsGroup(stringResource(Res.string.sam_sec_title)) {
+            SettingsMenuRow(
+                stringResource(Res.string.sam_sec_title),
+                stringResource(Res.string.sam_sec_subtitle),
+                art = SettingsArts.Security,
+            ) { onOpen(SettingsPage.Security) }
+            SettingsMenuRow(
+                stringResource(Res.string.sam_usage_title),
+                stringResource(Res.string.sam_usage_subtitle),
+                art = SettingsArts.Usage,
+            ) { onOpen(SettingsPage.Usage) }
+            SettingsMenuRow(
+                stringResource(Res.string.sam_faq_title),
+                stringResource(Res.string.sam_faq_subtitle),
+                art = SettingsArts.Faq,
+            ) { onOpen(SettingsPage.Faq) }
+            SettingsMenuRow(
+                "دریافت از گوشی",
+                "انتقال اشتراک و سرورها از گوشی به این دستگاه",
+                art = SettingsArts.Tv,
+            ) { onOpen(SettingsPage.TvReceive) }
         }
 
         SettingsGroup(
@@ -613,6 +654,10 @@ private fun GlassRoot(
             GlassEntry(stringResource(Res.string.title_vpn_settings), null, SettingsArts.Vpn, listOf(stringResource(Res.string.summary_vpn_settings), "MTU", "IPv6", "TUN")) { onOpen(SettingsPage.Vpn) },
             GlassEntry(stringResource(Res.string.title_core_settings), null, SettingsArts.Core, listOf(stringResource(Res.string.summary_core_settings))) { onOpen(SettingsPage.Core) },
             GlassEntry(stringResource(Res.string.routing_title), null, SettingsArts.Routing, listOf(stringResource(Res.string.routing_subtitle))) { onOpen(SettingsPage.Routing) },
+            GlassEntry(stringResource(Res.string.sam_sec_title), null, SettingsArts.Security, listOf(stringResource(Res.string.sam_sec_subtitle), stringResource(Res.string.guardian_title), stringResource(Res.string.svc_test_title), stringResource(Res.string.sam_report_title))) { onOpen(SettingsPage.Security) },
+            GlassEntry(stringResource(Res.string.sam_usage_title), null, SettingsArts.Usage, listOf(stringResource(Res.string.sam_usage_subtitle))) { onOpen(SettingsPage.Usage) },
+            GlassEntry(stringResource(Res.string.sam_faq_title), null, SettingsArts.Faq, listOf(stringResource(Res.string.sam_faq_subtitle))) { onOpen(SettingsPage.Faq) },
+            GlassEntry("دریافت از گوشی", null, SettingsArts.Tv, listOf("تلویزیون", "TV", "QR")) { onOpen(SettingsPage.TvReceive) },
             GlassEntry(stringResource(Res.string.per_app_title), perAppValue, SettingsArts.PerApp, emptyList()) { onOpen(SettingsPage.PerApp) },
             GlassEntry(stringResource(Res.string.assets_title), null, SettingsArts.Assets, listOf(stringResource(Res.string.assets_subtitle))) { onOpen(SettingsPage.Assets) },
         ),
@@ -884,6 +929,32 @@ private fun BentoRoot(
             keywords = listOf("geoip", "geosite"),
             tourKey = TourTargets.SETTINGS_ROUTING,
         ) { onOpen(SettingsPage.Routing) })
+        add(dev.cluvex.zedsecure.ui.bento.BentoHubEntry(
+            key = "security",
+            title = stringResource(Res.string.sam_sec_title),
+            summary = stringResource(Res.string.sam_sec_subtitle),
+            art = SettingsArts.Security,
+            keywords = listOf(stringResource(Res.string.guardian_title), stringResource(Res.string.svc_test_title), stringResource(Res.string.sam_report_title)),
+        ) { onOpen(SettingsPage.Security) })
+        add(dev.cluvex.zedsecure.ui.bento.BentoHubEntry(
+            key = "usage",
+            title = stringResource(Res.string.sam_usage_title),
+            summary = stringResource(Res.string.sam_usage_subtitle),
+            art = SettingsArts.Usage,
+        ) { onOpen(SettingsPage.Usage) })
+        add(dev.cluvex.zedsecure.ui.bento.BentoHubEntry(
+            key = "faq",
+            title = stringResource(Res.string.sam_faq_title),
+            summary = stringResource(Res.string.sam_faq_subtitle),
+            art = SettingsArts.Faq,
+        ) { onOpen(SettingsPage.Faq) })
+        add(dev.cluvex.zedsecure.ui.bento.BentoHubEntry(
+            key = "tv-receive",
+            title = "دریافت از گوشی",
+            summary = "انتقال اشتراک از گوشی به تلویزیون",
+            art = SettingsArts.Tv,
+            keywords = listOf("TV", "QR", "تلویزیون"),
+        ) { onOpen(SettingsPage.TvReceive) })
         add(dev.cluvex.zedsecure.ui.bento.BentoHubEntry(
             key = "speed-test",
             title = stringResource(Res.string.title_speedtest),
@@ -2818,7 +2889,7 @@ private fun AdvancedPage(
     }
 }
 
-private val LocalBackupRepository =
+internal val LocalBackupRepository =
     androidx.compose.runtime.staticCompositionLocalOf<dev.cluvex.zedsecure.data.config.ConfigRepository?> { null }
 
 @Composable

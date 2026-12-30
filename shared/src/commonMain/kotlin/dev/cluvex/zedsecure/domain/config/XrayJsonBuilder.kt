@@ -689,31 +689,7 @@ object XrayJsonBuilder {
                         }
                     }
 
-                    val guardOn = options.guardian + (if (options.blockAds) setOf(GuardianCategory.Ads) else emptySet())
-                    GuardianCategory.inlineDomains(guardOn).takeIf { it.isNotEmpty() }?.let { blocked ->
-                        addJsonObject {
-                            put("type", "field")
-                            put("outboundTag", "block")
-                            putJsonArray("domain") { blocked.forEach { add(it) } }
-                        }
-                    }
-                    GuardianCategory.geositeCodes(guardOn) { options.geoAssetsAvailable && options.geoCodes?.hasSite(it) == true }.forEach { code ->
-                        addJsonObject {
-                            put("type", "field")
-                            put("outboundTag", "block")
-                            putJsonArray("domain") { add("geosite:$code") }
-                        }
-                    }
-                    val guardIps = GuardianCategory.inlineIps(guardOn) +
-                        GuardianCategory.geoipCodes(guardOn) { options.geoAssetsAvailable && options.geoCodes?.hasIp(it) == true }
-                            .map { "geoip:$it" }
-                    if (guardIps.isNotEmpty()) {
-                        addJsonObject {
-                            put("type", "field")
-                            put("outboundTag", "block")
-                            putJsonArray("ip") { guardIps.forEach { add(it) } }
-                        }
-                    }
+                    guardianRules(options).forEach { add(it) }
 
                     if (options.rulesets.isNotEmpty()) {
                         rules.forEach { r ->
@@ -1188,7 +1164,8 @@ object XrayJsonBuilder {
 
         options: BuildOptions = BuildOptions(),
     ): String {
-        val root = ImportedListeners.xray(leanJson.parseToJsonElement(Jsonc.strip(rawJson)) as JsonObject)
+        val parsedRoot = ImportedListeners.xray(leanJson.parseToJsonElement(Jsonc.strip(rawJson)) as JsonObject)
+        val root = if (forSpeedtest) parsedRoot else withGuardian(parsedRoot, options)
 
         val patched = buildJsonObject {
             root.forEach { (k, v) ->
@@ -1526,6 +1503,60 @@ object XrayJsonBuilder {
         putJsonObject("streamSettings") {
             putJsonObject("sockopt") { put("domainStrategy", "UseIP") }
         }
+    }
+
+    /**
+     * Guardian block rules, in the order they must sit at the top of routing: inline domains, geosite codes the
+     * installed file really has, then CIDRs (+ geoip codes the file has). A code the geo file lacks is dropped,
+     * never the whole rule, so the inline lists always apply.
+     */
+    fun guardianRules(options: BuildOptions, outboundTag: String = "block"): List<JsonObject> {
+        val guardOn = options.guardian + (if (options.blockAds) setOf(GuardianCategory.Ads) else emptySet())
+        if (guardOn.isEmpty()) return emptyList()
+        val out = mutableListOf<JsonObject>()
+        GuardianCategory.inlineDomains(guardOn).takeIf { it.isNotEmpty() }?.let { blocked ->
+            out += buildJsonObject {
+                put("type", "field")
+                put("outboundTag", outboundTag)
+                putJsonArray("domain") { blocked.forEach { add(it) } }
+            }
+        }
+        GuardianCategory.geositeCodes(guardOn) { options.geoAssetsAvailable && options.geoCodes?.hasSite(it) == true }.forEach { code ->
+            out += buildJsonObject {
+                put("type", "field")
+                put("outboundTag", outboundTag)
+                putJsonArray("domain") { add("geosite:$code") }
+            }
+        }
+        val guardIps = GuardianCategory.inlineIps(guardOn) +
+            GuardianCategory.geoipCodes(guardOn) { options.geoAssetsAvailable && options.geoCodes?.hasIp(it) == true }
+                .map { "geoip:$it" }
+        if (guardIps.isNotEmpty()) {
+            out += buildJsonObject {
+                put("type", "field")
+                put("outboundTag", outboundTag)
+                putJsonArray("ip") { guardIps.forEach { add(it) } }
+            }
+        }
+        return out
+    }
+
+    const val TAG_GUARDIAN_BLOCK = "guardian-block"
+
+    /** Custom (full JSON) configs: Guardian rules go first, to a blackhole of their own. */
+    private fun withGuardian(root: JsonObject, options: BuildOptions): JsonObject {
+        val rules = guardianRules(options, TAG_GUARDIAN_BLOCK)
+        if (rules.isEmpty()) return root
+        val routing = root["routing"] as? JsonObject ?: JsonObject(emptyMap())
+        val existing = (routing["rules"] as? JsonArray).orEmpty()
+        val newRouting = JsonObject(routing + ("rules" to JsonArray(rules + existing)))
+        val outbounds = (root["outbounds"] as? JsonArray).orEmpty()
+        val hasTag = outbounds.any { ((it as? JsonObject)?.get("tag") as? JsonPrimitive)?.content == TAG_GUARDIAN_BLOCK }
+        val newOutbounds = if (hasTag) outbounds else outbounds + buildJsonObject {
+            put("tag", TAG_GUARDIAN_BLOCK)
+            put("protocol", "blackhole")
+        }
+        return JsonObject(root + ("routing" to newRouting) + ("outbounds" to JsonArray(newOutbounds)))
     }
 
     private fun blockOutbound() = buildJsonObject {

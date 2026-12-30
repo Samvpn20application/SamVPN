@@ -196,6 +196,53 @@ class AndroidPlatform(
             .onFailure { ZsxSharing.shareText(context, "samvpn-export.txt", text) }
     }
 
+    override val tvTransfer: dev.cluvex.zedsecure.ui.platform.TvTransferBackend by lazy {
+        dev.cluvex.zedsecure.platform.JvmTvTransferBackend { socket -> bindToLan(socket) }
+    }
+
+    /** Sends the TV hand-off over Wi-Fi / Ethernet even when this app's traffic would otherwise use the VPN. */
+    private fun bindToLan(socket: java.net.Socket) {
+        if (android.os.Build.VERSION.SDK_INT < 23) return
+        val cm = context.getSystemService(android.net.ConnectivityManager::class.java) ?: return
+        val lan = cm.allNetworks.firstOrNull { n ->
+            val caps = cm.getNetworkCapabilities(n) ?: return@firstOrNull false
+            !caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_VPN) &&
+                (caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) ||
+                    caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_ETHERNET))
+        } ?: return
+        runCatching { lan.bindSocket(socket) }
+    }
+
+    override val isTv: Boolean
+        get() = runCatching {
+            val ui = context.getSystemService(android.app.UiModeManager::class.java)
+            ui?.currentModeType == android.content.res.Configuration.UI_MODE_TYPE_TELEVISION ||
+                context.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
+        }.getOrDefault(false)
+
+    private val updater by lazy { dev.cluvex.zedsecure.core.SamUpdater(context) }
+
+    override val supportsInAppUpdate: Boolean get() = true
+
+    override fun startUpdateDownload(info: dev.cluvex.zedsecure.data.update.UpdateInfo): Boolean = updater.start(info, isTv)
+
+    override fun updateDownloadState(): dev.cluvex.zedsecure.ui.platform.UpdateDownloadState? = updater.state()
+
+    override fun installDownloadedUpdate(): dev.cluvex.zedsecure.ui.platform.UpdateInstallProblem? = updater.install(signingCertSha256())
+
+    override fun cancelUpdateDownload() = updater.cancel()
+
+    override fun pendingUpdateInfo(): dev.cluvex.zedsecure.data.update.UpdateInfo? = updater.pending()
+
+    override val deviceSummary: String
+        get() = runCatching {
+            val maker = android.os.Build.MANUFACTURER.orEmpty().replaceFirstChar { it.uppercase() }
+            "$maker ${android.os.Build.MODEL.orEmpty()} · Android ${android.os.Build.VERSION.RELEASE} (API ${android.os.Build.VERSION.SDK_INT})"
+        }.getOrDefault("")
+
+    override val utcOffsetMillis: Long
+        get() = java.util.TimeZone.getDefault().getOffset(System.currentTimeMillis()).toLong()
+
     private val samPrefs by lazy { context.getSharedPreferences("samvpn_extra", Context.MODE_PRIVATE) }
 
     override fun samPref(key: String): String? = samPrefs.getString(key, null)
@@ -413,7 +460,7 @@ class AndroidPlatform(
     override val deviceAbis: List<String> get() = android.os.Build.SUPPORTED_ABIS.toList()
 
     @Suppress("DEPRECATION")
-    private fun signingCertSha256(): String? = runCatching {
+    internal fun signingCertSha256(): String? = runCatching {
         val pm = context.packageManager
         val cert = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
             val info = pm.getPackageInfo(context.packageName, PackageManager.GET_SIGNING_CERTIFICATES).signingInfo

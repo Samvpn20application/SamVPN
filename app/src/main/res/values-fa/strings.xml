@@ -685,4 +685,16 @@
     <string name="aether_no_ech_key">Aether متوقف شد: ECH روشن است ولی کلید ECH قابل استفاده‌ای پیدا نشد. بدون آن نام سرور بدون رمزنگاری فرستاده می‌شد.</string>
     <string name="aether_timeout">Aether در زمان مقرر گیت‌وی سالمی برای WARP پیدا نکرد. حالت اسکن، نسخهٔ IP یا اندپوینت دیگری را امتحان کنید.</string>
     <string name="aether_failed_reason">Aether: %1$s</string>
+    <string name="sam_widget_label">اشتراک سام وی‌پی‌ان</string>
+    <string name="sam_widget_description">روزها و حجم باقی‌مانده، همراه با دکمهٔ اتصال</string>
+    <string name="sam_widget_connect">اتصال</string>
+    <string name="sam_widget_disconnect">قطع اتصال</string>
+    <string name="sam_widget_connected">متصل</string>
+    <string name="sam_widget_off">قطع</string>
+    <string name="sam_widget_days">%1$s روز مانده</string>
+    <string name="sam_widget_expired">منقضی شده</string>
+    <string name="sam_widget_gb">%1$s حجم مانده</string>
+    <string name="sam_widget_unlimited">حجم نامحدود</string>
+    <string name="sam_widget_nosub">اشتراکی ثبت نشده</string>
+    <string name="sam_widget_nosub_hint">لینک اشتراک را در برنامه اضافه کنید</string>
 </resources>

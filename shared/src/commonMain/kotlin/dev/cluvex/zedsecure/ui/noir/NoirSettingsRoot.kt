@@ -63,7 +63,7 @@ private class NoirSettingsEntry(
 
 private class NoirSettingsSection(
     val title: String,
-    val tour: String,
+    val tour: String? = null,
     val entries: List<NoirSettingsEntry>,
 )
 
@@ -200,6 +200,40 @@ internal fun NoirSettingsRoot(
                     SettingsArts.Assets,
                     listOf(stringResource(Res.string.assets_subtitle)),
                 ) { onOpen(SettingsPage.Assets) },
+            ),
+        ),
+        NoirSettingsSection(
+            title = stringResource(Res.string.sam_sec_title),
+            entries = listOf(
+                NoirSettingsEntry(
+                    stringResource(Res.string.sam_sec_title),
+                    null,
+                    SettingsArts.Security,
+                    listOf(
+                        stringResource(Res.string.sam_sec_subtitle),
+                        stringResource(Res.string.guardian_title),
+                        stringResource(Res.string.svc_test_title),
+                        stringResource(Res.string.sam_report_title),
+                    ),
+                ) { onOpen(SettingsPage.Security) },
+                NoirSettingsEntry(
+                    stringResource(Res.string.sam_usage_title),
+                    null,
+                    SettingsArts.Usage,
+                    listOf(stringResource(Res.string.sam_usage_subtitle)),
+                ) { onOpen(SettingsPage.Usage) },
+                NoirSettingsEntry(
+                    stringResource(Res.string.sam_faq_title),
+                    null,
+                    SettingsArts.Faq,
+                    listOf(stringResource(Res.string.sam_faq_subtitle)),
+                ) { onOpen(SettingsPage.Faq) },
+                NoirSettingsEntry(
+                    "دریافت از گوشی",
+                    null,
+                    SettingsArts.Tv,
+                    listOf("تلویزیون", "TV", "QR"),
+                ) { onOpen(SettingsPage.TvReceive) },
             ),
         ),
         NoirSettingsSection(
@@ -374,7 +408,7 @@ internal fun NoirSettingsRoot(
                 ) { onCustomize() }
             }
             sections.forEachIndexed { i, section ->
-                val rise = Modifier.tourTargetInPage(section.tour).noirSettingsRise(i + 3)
+                val rise = (section.tour?.let { Modifier.tourTargetInPage(it) } ?: Modifier).noirSettingsRise(i + 3)
                 NoirSettingsGroup(section.title, modifier = rise, lineStart = 68.dp) {
                     section.entries.forEach { NoirSettingsEntryRow(it) }
                 }

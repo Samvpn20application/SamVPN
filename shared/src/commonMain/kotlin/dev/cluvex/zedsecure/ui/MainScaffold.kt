@@ -239,6 +239,8 @@ fun MainScaffold(
         return
     }
 
+    dev.cluvex.zedsecure.ui.sam.SamIntroHost(enabled = tourStep < 0 && !spaceUnlocked)
+
     val serverTargets = androidx.compose.runtime.remember(profiles) {
         profiles.filter { it.standardLink != null }.map { it.id to it.name }
     }

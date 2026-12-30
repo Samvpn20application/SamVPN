@@ -2,7 +2,13 @@
 
 package dev.cluvex.zedsecure.ui.settings
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -52,14 +58,14 @@ import org.jetbrains.compose.resources.stringResource
 private data class Svc(val name: String, val url: String)
 
 private val AI_SERVICES = listOf(
-    Svc("ChatGPT", "https://chatgpt.com/"),
+    Svc("ChatGPT", "https://api.openai.com/compliance/cookie_requirements"),
     Svc("OpenAI API", "https://api.openai.com/v1/models"),
     Svc("Gemini", "https://gemini.google.com/app"),
     Svc("Claude", "https://claude.ai/login"),
     Svc("Copilot", "https://copilot.microsoft.com/"),
     Svc("Grok", "https://grok.com/"),
     Svc("Perplexity", "https://www.perplexity.ai/"),
-    Svc("Docker Hub", "https://hub.docker.com/"),
+    Svc("Docker Hub", "https://hub.docker.com/v2/"),
     Svc("Spotify", "https://open.spotify.com/"),
 )
 
@@ -79,54 +85,42 @@ private data class Probe(val access: Access, val ms: Long, val code: Int?)
 private val BLOCK_MARKERS = listOf(
     "unsupported_country", "unsupported_region", "app-unavailable-in-region", "not available in your country",
     "not available in your region", "isn't available in your country", "not supported in your country",
-    "unavailable in your region",
+    "unavailable in your region", "sanction", "embargo", "restricted country", "region_not_supported",
 )
 
-private suspend fun probe(svc: Svc, socks: Int): Probe {
-    val start = currentTimeMillis()
-    val r = withTimeoutOrNull(9_000) {
-        runCatching {
-            httpJson(
-                method = "GET",
-                url = svc.url,
-                headers = mapOf("User-Agent" to "Mozilla/5.0 (Linux; Android 14) SamVPN/${AppInfo.versionName}"),
-                body = null,
-                connectTimeoutMs = 8_000,
-                readTimeoutMs = 8_000,
-                socksPort = socks,
-            )
-        }.getOrNull()
-    }
-    val ms = currentTimeMillis() - start
-    if (r == null) return Probe(Access.Error, ms, null)
+private const val BROWSER_UA =
+    "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"
+
+private suspend fun request(method: String, url: String, socks: Int?) = withTimeoutOrNull(10_000) {
+    runCatching {
+        httpJson(method, url, mapOf("User-Agent" to BROWSER_UA, "Accept-Language" to "en-US,en;q=0.8"), null, 8_000, 8_000, socks)
+    }.getOrNull()
+}
+
+/**
+ * First a GET (redirects followed) to read the answer: only a clear region/sanction message (or 451) means
+ * blocked, any other HTTP answer means it opens; no answer = error. Latency is a second, light HEAD on the
+ * now-warm connection, so it reflects round-trip time rather than a page download.
+ */
+private suspend fun probe(svc: Svc, socks: Int?): Probe {
+    val r = request("GET", svc.url, socks) ?: return Probe(Access.Error, 0, null)
     val body = r.body.take(200_000).lowercase()
-    val access = when {
-        r.code == 403 || r.code == 451 -> Access.Blocked
-        BLOCK_MARKERS.any { it in body } -> Access.Blocked
-        r.code in 200..399 || r.code == 401 -> Access.Ok
-        else -> Access.Error
-    }
+    val access = if (r.code == 451 || BLOCK_MARKERS.any { it in body }) Access.Blocked else Access.Ok
+    val start = currentTimeMillis()
+    val head = request("HEAD", svc.url, socks)
+    val ms = if (head != null) currentTimeMillis() - start else 0
     return Probe(access, ms, r.code)
 }
 
-/** Row inside Settings › Routing that opens the service access test. */
+/** Row inside Settings that opens the service access test. */
 @Composable
 internal fun ServiceAccessEntryRow(onClick: () -> Unit) {
-    Column(
-        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).padding(vertical = 10.dp),
-    ) {
-        Text(
-            stringResource(Res.string.svc_test_title),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-        Text(
-            stringResource(Res.string.svc_test_desc),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
+    SettingsMenuRow(
+        title = stringResource(Res.string.svc_test_title),
+        subtitle = stringResource(Res.string.svc_test_desc),
+        art = SettingsArts.ServiceTest,
+        onClick = onClick,
+    )
 }
 
 @Composable
@@ -134,72 +128,91 @@ internal fun ServiceAccessSheet(onDismiss: () -> Unit) {
     val scope = rememberCoroutineScope()
     val results = remember { mutableStateMapOf<String, Probe>() }
     var running by remember { mutableStateOf(false) }
-    var notConnected by remember { mutableStateOf(false) }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberAppSheetState()) {
+    var viaVpn by remember { mutableStateOf<Boolean?>(null) }
+    val p = samPaletteForTools()
+    val all = AI_SERVICES + SOCIAL_SERVICES
+
+    fun start() {
+        val connected = VpnManager.status.value.state == ConnectionState.Connected && VpnManager.activeSocksPort != null
+        val socks = if (connected) VpnManager.activeSocksPort else null
+        viaVpn = connected
+        running = true
+        results.clear()
+        scope.launch {
+            val gate = Semaphore(5)
+            all.map { svc -> async { gate.withPermit { results[svc.name] = probe(svc, socks) } } }.awaitAll()
+            running = false
+        }
+    }
+
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberAppSheetState(), containerColor = p.sheet) {
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp).navigationBarsPadding().padding(bottom = 16.dp),
+                .padding(horizontal = 18.dp).navigationBarsPadding().padding(bottom = 16.dp),
         ) {
-            Text(
-                stringResource(Res.string.svc_test_title),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Spacer(Modifier.height(10.dp))
-            Button(
-                enabled = !running,
-                onClick = {
-                    val socks = VpnManager.activeSocksPort
-                    if (VpnManager.status.value.state != ConnectionState.Connected || socks == null) {
-                        notConnected = true
-                        return@Button
-                    }
-                    notConnected = false
-                    running = true
-                    results.clear()
-                    scope.launch {
-                        val gate = Semaphore(5)
-                        (AI_SERVICES + SOCIAL_SERVICES).map { svc ->
-                            async { gate.withPermit { results[svc.name] = probe(svc, socks) } }
-                        }.awaitAll()
-                        running = false
-                    }
-                },
-                modifier = Modifier.fillMaxWidth(),
+            Text(stringResource(Res.string.svc_test_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = p.text)
+            Spacer(Modifier.height(4.dp))
+            Text(stringResource(Res.string.svc_test_desc), style = MaterialTheme.typography.bodySmall, color = p.text2)
+            Spacer(Modifier.height(12.dp))
+            // summary header
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(p.raised).padding(14.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(stringResource(if (running) Res.string.svc_test_running else Res.string.svc_test_start))
-            }
-            if (notConnected) {
-                Spacer(Modifier.height(8.dp))
-                Text(stringResource(Res.string.svc_test_connect_first), color = MaterialTheme.colorScheme.error)
+                Column(Modifier.weight(1f)) {
+                    val okN = results.values.count { it.access == Access.Ok }
+                    val blockedN = results.values.count { it.access == Access.Blocked }
+                    val errN = results.values.count { it.access == Access.Error }
+                    Text(
+                        when {
+                            running -> stringResource(Res.string.svc_test_running) + " ${results.size}/${all.size}"
+                            results.isEmpty() -> "برای شروع «شروع تست» را بزنید"
+                            else -> "$okN باز · $blockedN تحریم · $errN خطا"
+                        },
+                        color = p.text, fontWeight = FontWeight.SemiBold,
+                    )
+                    viaVpn?.let {
+                        Text(if (it) "از طریق سرور" else "بدون VPN", style = MaterialTheme.typography.labelMedium, color = p.text2)
+                    }
+                }
+                Button(enabled = !running, onClick = { start() }) {
+                    Text(if (results.isEmpty()) stringResource(Res.string.svc_test_start) else "تست دوباره")
+                }
             }
             Spacer(Modifier.height(12.dp))
-            Section(stringResource(Res.string.svc_test_ai), AI_SERVICES, results)
+            Group("هوش مصنوعی و ابزارها", AI_SERVICES, results, running, p)
             Spacer(Modifier.height(12.dp))
-            Section(stringResource(Res.string.svc_test_social), SOCIAL_SERVICES, results)
+            Group("شبکه‌های اجتماعی", SOCIAL_SERVICES, results, running, p)
         }
     }
 }
 
 @Composable
-private fun Section(title: String, list: List<Svc>, results: Map<String, Probe>) {
-    val ok = stringResource(Res.string.svc_test_ok)
-    val blocked = stringResource(Res.string.svc_test_blocked)
-    val error = stringResource(Res.string.svc_test_error)
-    Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
-    Spacer(Modifier.height(4.dp))
-    list.forEach { svc ->
-        val p = results[svc.name]
-        Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(svc.name, Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface)
-            val label = when (p?.access) {
-                null -> "—"
-                Access.Ok -> "✅ $ok · ${p.ms} ms"
-                Access.Blocked -> "⛔ $blocked"
-                Access.Error -> "❌ $error" + (p.code?.let { " ($it)" } ?: "")
+private fun Group(title: String, list: List<Svc>, results: Map<String, Probe>, running: Boolean, p: dev.cluvex.zedsecure.ui.sam.SamPalette) {
+    Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = p.text2, modifier = Modifier.padding(start = 6.dp, bottom = 6.dp))
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(p.raised).padding(vertical = 4.dp)) {
+        list.forEach { svc ->
+            val r = results[svc.name]
+            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(34.dp).clip(RoundedCornerShape(11.dp)).background(p.accent.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
+                    Text(svc.name.take(1), color = p.accent, fontWeight = FontWeight.Bold)
+                }
+                Spacer(Modifier.width(10.dp))
+                Text(svc.name, color = p.text, modifier = Modifier.weight(1f), maxLines = 1)
+                if (r != null && r.access == Access.Ok && r.ms > 0) {
+                    Text("${r.ms} ms", style = MaterialTheme.typography.labelMedium, color = p.text2,
+                        modifier = Modifier.clip(RoundedCornerShape(50)).background(p.sheet).padding(horizontal = 8.dp, vertical = 3.dp))
+                    Spacer(Modifier.width(6.dp))
+                }
+                val (label, color) = when (r?.access) {
+                    null -> (if (running) "…" else "—") to p.text2
+                    Access.Ok -> "باز می‌شود" to Color(0xFF34A853)
+                    Access.Blocked -> "تحریم‌شده" to Color(0xFFE8A317)
+                    Access.Error -> "خطا" to Color(0xFFE5484D)
+                }
+                Text(label, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = color,
+                    modifier = Modifier.clip(RoundedCornerShape(50)).background(color.copy(alpha = 0.14f)).padding(horizontal = 10.dp, vertical = 4.dp))
             }
-            Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

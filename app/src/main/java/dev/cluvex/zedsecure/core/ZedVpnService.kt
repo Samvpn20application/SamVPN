@@ -1255,6 +1255,10 @@ class ZedVpnService : VpnService() {
         }
     }
 
+    /**
+     * Guardian changes rebuild the whole tunnel (engine + TUN), not just the Xray config: apps such as Telegram keep
+     * long-lived connections, and only a new TUN drops them so they reconnect into the new block rules.
+     */
     private fun reloadForGuardian() {
         if (!connected || userStop || killSwitchActive || reconnecting) return
         val plan = StartPlanner(this).planActive(allowProxyOnly = proxyOnly) as? StartPlanner.Plan.Start
@@ -1262,30 +1266,8 @@ class ZedVpnService : VpnService() {
             LogBus.append("W/Guardian: blocking changed; reconnect to apply it")
             return
         }
-        val hotSwap = kind == VpnManager.KIND_XRAY && !autoSelectSession && plan.kind == VpnManager.KIND_XRAY &&
-            plan.proxyOnly == proxyOnly && plan.remark == remark &&
-            plan.socksPort == (VpnManager.activeSocksPort ?: plan.socksPort)
-        if (!hotSwap) {
-            LogBus.append("I/Guardian: blocking changed; restarting the tunnel to apply it")
-            AndroidVpn.start(this, plan.configJson, plan.remark, plan.socksPort, plan.kind, plan.engine, plan.proxyOnly)
-            return
-        }
-        swappingCore = true
-        val started = try {
-            val config = ported(plan.configJson, plan.socksPort)
-            XrayController.start(config) || run {
-                Thread.sleep(SWAP_RETRY_MS)
-                XrayController.start(config)
-            }
-        } finally {
-            swappingCore = false
-        }
-        if (started) {
-            LogBus.append("I/Guardian: blocking changed; the new rules are in use")
-        } else {
-            VpnManager.onError(coreStartError())
-            stopEverything()
-        }
+        LogBus.append("I/Guardian: blocking changed; restarting the tunnel to apply it")
+        AndroidVpn.start(this, plan.configJson, plan.remark, plan.socksPort, plan.kind, plan.engine, plan.proxyOnly)
     }
 
     private fun reloadForGeoFiles() {
@@ -1420,6 +1402,7 @@ class ZedVpnService : VpnService() {
                 }
                 totalDown += down
                 totalUp += up
+                SamUsageStore.record(this@ZedVpnService, down, up)
 
                 val downBps = down * 1000L / spanMs
                 val upBps = up * 1000L / spanMs
@@ -1747,6 +1730,7 @@ class ZedVpnService : VpnService() {
         connected = false
         VpnManager.onDisconnected(keepError = !userStop)
         statsJob?.cancel()
+        SamUsageStore.flush(this)
         synchronized(notifyLock) { foregroundShown = false }
         stopForeground(Service.STOP_FOREGROUND_REMOVE)
         runCatching { getSystemService(NotificationManager::class.java)?.cancel(VpnNotifications.NOTIFICATION_ID) }
@@ -2316,7 +2300,7 @@ class ZedVpnService : VpnService() {
         } else emptyList()
 
     companion object {
-        private const val TAG = "ZedVpnService"
+        private const val TAG = "SamVpnService"
 
         private val ENGINE_INNERS = setOf(
             VpnManager.KIND_DNS_TUNNEL, VpnManager.KIND_SSH, VpnManager.KIND_TOR, VpnManager.KIND_PSIPHON,

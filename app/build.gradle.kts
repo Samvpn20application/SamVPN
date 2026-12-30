@@ -86,7 +86,7 @@ android {
         abi {
             isEnable = !buildingBundle
             reset()
-            include("arm64-v8a", "armeabi-v7a")
+            include("arm64-v8a", "armeabi-v7a", "x86_64")
             isUniversalApk = true
         }
     }
@@ -96,8 +96,9 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
         jniLibs {
-            // SamVPN ships ARM only: drop x86/x86_64 natives (from the core AAR) from every APK, universal included.
-            excludes += setOf("lib/x86/**", "lib/x86_64/**")
+            // SamVPN ships arm64, armv7 and x86_64 splits; 32-bit x86 is dropped. The published universal APK
+            // has x86_64 stripped after the build (scripts/strip), so it stays arm64 + armv7.
+            excludes += setOf("lib/x86/**")
         }
         jniLibs {
             useLegacyPackaging = true
