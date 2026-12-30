@@ -17,6 +17,27 @@ val keystoreProperties = Properties().apply {
 }
 val hasReleaseKeystore = keystorePropertiesFile.exists()
 
+// Normalize keystore: fix double-base64 / CRLF-corrupted secrets
+if (hasReleaseKeystore) {
+    try {
+        val ksFile = rootProject.file(keystoreProperties["storeFile"] as String)
+        if (ksFile.exists()) {
+            var bytes = ksFile.readBytes()
+            repeat(3) {
+                val text = String(bytes, Charsets.UTF_8).trim()
+                val compact = text.replace(Regex("\\s"), "")
+                val isB64 = compact.length > 100 && compact.matches(Regex("[A-Za-z0-9+/=]+"))
+                val isPem = text.startsWith("-----BEGIN")
+                if (isB64 && !isPem) {
+                    bytes = java.util.Base64.getDecoder().decode(compact)
+                    ksFile.writeBytes(bytes)
+                }
+            }
+            println("KEYSTORE size=" + ksFile.length() + " magic=" + ksFile.readBytes().take(4).joinToString("") { "%02x".format(it) })
+        }
+    } catch (e: Exception) { println("KEYSTORE normalize failed: " + e.message) }
+}
+
 android {
     namespace = "dev.cluvex.zedsecure"
 
