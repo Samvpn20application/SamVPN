@@ -62,6 +62,7 @@ fun ZedSecureTheme(
     font: dev.cluvex.zedsecure.domain.model.UiFont = dev.cluvex.zedsecure.domain.model.UiFont.Auto,
 
     uiScale: Float = 1f,
+    tvFocus: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     dev.cluvex.zedsecure.ui.format.isolateForRightToLeft(languageTag == "fa")
@@ -114,6 +115,7 @@ fun ZedSecureTheme(
     ) {
         CompositionLocalProvider(
             LocalDensity provides scaled,
+            androidx.compose.foundation.LocalIndication provides if (tvFocus) TvFocusIndication else androidx.compose.foundation.LocalIndication.current,
             LocalAppDesign provides design,
             LocalBentoStyle provides bentoStyle,
             LocalGlassLook provides glassLook,

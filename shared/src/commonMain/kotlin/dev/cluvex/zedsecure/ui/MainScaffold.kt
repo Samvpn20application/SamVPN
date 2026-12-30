@@ -79,6 +79,9 @@ fun MainScaffold(
     appVersion: String = "",
 ) {
     val platform = dev.cluvex.zedsecure.ui.platform.LocalPlatform.current
+    val tv = platform.isTv
+    // TV: classic layout + always-visible full nav bar; auto-hiding docks are unreachable by D-pad.
+    val effSettings = if (tv) settings.copy(appDesign = dev.cluvex.zedsecure.domain.model.AppDesign.Old, navBarStyle = dev.cluvex.zedsecure.domain.model.NavBarStyle.FullBar) else settings
     var current by rememberSaveable { mutableStateOf(TopDestination.Home) }
 
     var setupDone by rememberSaveable {
@@ -101,9 +104,9 @@ fun MainScaffold(
         pendingSettingsPage = target
         current = TopDestination.Settings
     }
-    val bento = settings.appDesign == dev.cluvex.zedsecure.domain.model.AppDesign.Bento
-    val glass = settings.appDesign == dev.cluvex.zedsecure.domain.model.AppDesign.Glass
-    val noir = settings.appDesign == dev.cluvex.zedsecure.domain.model.AppDesign.Noir
+    val bento = effSettings.appDesign == dev.cluvex.zedsecure.domain.model.AppDesign.Bento
+    val glass = effSettings.appDesign == dev.cluvex.zedsecure.domain.model.AppDesign.Glass
+    val noir = effSettings.appDesign == dev.cluvex.zedsecure.domain.model.AppDesign.Noir
     val tabs = androidx.compose.runtime.remember(settings.navTabs, platform.supportsPerAppProxy) {
         val available = dev.cluvex.zedsecure.domain.model.NavTab.entries
             .filter { it != dev.cluvex.zedsecure.domain.model.NavTab.Apps || platform.supportsPerAppProxy }
@@ -111,7 +114,7 @@ fun MainScaffold(
         dev.cluvex.zedsecure.domain.model.NavTabs.parse(settings.navTabs, available).map { TopDestination.of(it) }
     }
     fun orderOf(destination: TopDestination): Int = tabs.indexOf(destination).takeIf { it >= 0 } ?: (tabs.size + destination.ordinal)
-    val barStyle = if (bento) settings.bento.navStyle else settings.navBarStyle
+    val barStyle = if (bento) settings.bento.navStyle else effSettings.navBarStyle
     val dock = bento && barStyle == dev.cluvex.zedsecure.domain.model.NavBarStyle.Dock
     var dockShown by rememberSaveable { mutableStateOf(true) }
     var glassMini by rememberSaveable { mutableStateOf(false) }
@@ -265,7 +268,11 @@ fun MainScaffold(
     } else {
         null
     }
-    Box(Modifier.fillMaxSize()) {
+    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
+    androidx.compose.runtime.LaunchedEffect(tv) {
+        if (tv) { kotlinx.coroutines.delay(350); focusManager.moveFocus(androidx.compose.ui.focus.FocusDirection.Down) }
+    }
+    Box(Modifier.fillMaxSize().then(if (tv) Modifier.padding(horizontal = 20.dp) else Modifier)) {
     if (glassChrome != null) {
         dev.cluvex.zedsecure.ui.glass.GlassWallpaperLayer(glassChrome.wall)
     }
@@ -379,7 +386,7 @@ fun MainScaffold(
 
                     personalization = settings.toPersonalization(),
                     connectStyle = settings.connectButtonStyle,
-                    design = settings.appDesign,
+                    design = effSettings.appDesign,
                     originCode = settings.verifiedOriginCode,
                     showLocation = settings.detectServerLocation,
                     contentPadding = innerPadding,
@@ -518,7 +525,7 @@ fun MainScaffold(
                     dev.cluvex.zedsecure.ui.settings.PerAppProxyScreen(settings, innerPadding, onUpdateSettings, Modifier)
                 }
                 TopDestination.Settings -> SettingsScreen(
-                    settings = settings,
+                    settings = effSettings,
                     configRepository = configRepository,
                     contentPadding = innerPadding,
                     onUpdate = onUpdateSettings,
@@ -573,7 +580,7 @@ fun MainScaffold(
         val vpnStatus by dev.cluvex.zedsecure.core.VpnManager.status.collectAsStateWithLifecycle()
         val detailsOpen by homeVm.expanded.collectAsStateWithLifecycle()
         HomeFabCluster(
-            visible = current == TopDestination.Home && !bento && !glass && !noir &&
+            visible = !tv && current == TopDestination.Home && !bento && !glass && !noir &&
                 !(detailsOpen && settings.appDesign == dev.cluvex.zedsecure.domain.model.AppDesign.Pixel),
             showSpeedTest = vpnStatus.state == dev.cluvex.zedsecure.domain.model.ConnectionState.Connected &&
                 activeProfile?.isDnsBasedTunnel != true,
