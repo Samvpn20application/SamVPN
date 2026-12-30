@@ -39,7 +39,7 @@ android {
             create("release") {
                 storeFile = rootProject.file(keystoreProperties["storeFile"] as String)
                 storePassword = keystoreProperties["storePassword"] as String
-                keyAlias = keystoreProperties["keyAlias"] as String
+                keyAlias = (keystoreProperties["keyAlias"] as String).ifBlank { "samvpn" }
                 keyPassword = keystoreProperties["keyPassword"] as String
                 storeType = "JKS"
                 enableV1Signing = true
