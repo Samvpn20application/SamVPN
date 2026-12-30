@@ -39,7 +39,13 @@ android {
             create("release") {
                 storeFile = rootProject.file(keystoreProperties["storeFile"] as String)
                 storePassword = keystoreProperties["storePassword"] as String
-                keyAlias = (keystoreProperties["keyAlias"] as String).ifBlank { "samvpn" }
+                keyAlias = (keystoreProperties["keyAlias"] as String).ifBlank {
+                    val ks = java.security.KeyStore.getInstance("JKS")
+                    rootProject.file(keystoreProperties["storeFile"] as String).inputStream().use {
+                        ks.load(it, (keystoreProperties["storePassword"] as String).toCharArray())
+                    }
+                    ks.aliases().toList().first()
+                }
                 keyPassword = keystoreProperties["keyPassword"] as String
                 storeType = "JKS"
                 enableV1Signing = true
