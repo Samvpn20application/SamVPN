@@ -41,6 +41,7 @@ android {
                 storePassword = keystoreProperties["storePassword"] as String
                 keyAlias = keystoreProperties["keyAlias"] as String
                 keyPassword = keystoreProperties["keyPassword"] as String
+                storeType = "JKS"
                 enableV1Signing = true
                 enableV2Signing = true
                 enableV3Signing = false
