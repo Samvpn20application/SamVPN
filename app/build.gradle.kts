@@ -41,14 +41,14 @@ android {
                 storeFile = rootProject.file(keystoreProperties["storeFile"] as String)
                 storePassword = keystoreProperties["storePassword"] as String
                 keyAlias = (keystoreProperties["keyAlias"] as String).ifBlank {
-                    val ks = KeyStore.getInstance("JKS")
+                    val ks = KeyStore.getInstance("PKCS12")
                     rootProject.file(keystoreProperties["storeFile"] as String).inputStream().use {
                         ks.load(it, (keystoreProperties["storePassword"] as String).toCharArray())
                     }
                     ks.aliases().toList().first()
                 }
                 keyPassword = keystoreProperties["keyPassword"] as String
-                storeType = "JKS"
+                storeType = "PKCS12"
                 enableV1Signing = true
                 enableV2Signing = true
                 enableV3Signing = false
@@ -193,7 +193,7 @@ dependencies {
 
 tasks.register("listKeyAliases") {
     doLast {
-        val ks = KeyStore.getInstance("JKS")
+        val ks = KeyStore.getInstance("PKCS12")
         rootProject.file(keystoreProperties["storeFile"] as String).inputStream().use {
             ks.load(it, (keystoreProperties["storePassword"] as String).toCharArray())
         }
