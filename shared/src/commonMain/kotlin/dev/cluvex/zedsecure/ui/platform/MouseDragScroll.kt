@@ -20,4 +20,4 @@ fun Modifier.draggableHorizontalScroll(state: ScrollState): Modifier =
     mouseDragScroll(state).horizontalScroll(state)
 
 fun Modifier.appVerticalScroll(state: ScrollState, barPadding: PaddingValues = PaddingValues(0.dp)): Modifier =
-    desktopScrollbar(state, barPadding).mouseDragScrollVertical(state).verticalScroll(state)
+    dev.cluvex.zedsecure.ui.tv.tvTrackScroll(this, state).desktopScrollbar(state, barPadding).mouseDragScrollVertical(state).verticalScroll(state)

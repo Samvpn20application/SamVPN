@@ -1,5 +1,7 @@
 package dev.cluvex.zedsecure.ui.components
 
+import androidx.compose.foundation.layout.widthIn
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,7 +32,9 @@ import dev.cluvex.zedsecure.ui.platform.appVerticalScroll
 @Composable
 fun QrCode(text: String, modifier: Modifier = Modifier) {
     val matrix = remember(text) { encodeQr(text) }
-    Surface(color = Color.White, modifier = modifier) {
+    val tvMax = dev.cluvex.zedsecure.ui.tv.tvQrMaxSize()
+    val m = if (tvMax != null) modifier.then(Modifier.widthIn(max = tvMax)) else modifier
+    Surface(color = Color.White, modifier = m) {
         if (matrix == null) return@Surface
         Canvas(Modifier.fillMaxWidth().aspectRatio(1f).padding(12.dp)) {
             val module = size.minDimension / matrix.size

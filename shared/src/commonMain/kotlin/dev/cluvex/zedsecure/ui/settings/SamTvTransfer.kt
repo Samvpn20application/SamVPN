@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -152,13 +153,36 @@ internal fun TvReceivePage(contentPadding: PaddingValues, modifier: Modifier) {
                     Text("زمان دریافت تمام شد یا کد چند بار اشتباه وارد شد.", color = p.bad, textAlign = TextAlign.Center)
                 }
                 else -> {
-                    Text("در گوشی: تنظیمات › امنیت و ابزارها › انتقال به تلویزیون، سپس این QR را اسکن کنید.", color = p.text, textAlign = TextAlign.Center)
-                    QrCode(s.url, Modifier.widthIn(max = 300.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)))
-                    Text("یا دستی وارد کنید:", color = p.text2)
-                    Text(ltrIsolate("${s.host}:${s.port}"), color = p.text, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                    Text("کد: " + ltrIsolate(s.code), color = p.accent, fontSize = 28.sp, fontWeight = FontWeight.Bold)
                     val left = ((s.deadlineMs - now) / 1000).coerceAtLeast(0)
-                    Text("زمان باقی‌مانده: ${left / 60}:${(left % 60).toString().padStart(2, '0')}", color = p.text2)
+                    val hint = "در گوشی: تنظیمات › امنیت و ابزارها › ارسال به تلویزیون، سپس این QR را اسکن کنید."
+                    val tvQr = dev.cluvex.zedsecure.ui.tv.tvQrMaxSize(0.46f)
+                    if (tvQr != null) {
+                        // TV: QR beside the details so the whole card fits above the pinned bottom bar.
+                        androidx.compose.foundation.layout.Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterHorizontally),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            QrCode(s.url, Modifier.width(tvQr).clip(RoundedCornerShape(16.dp)))
+                            Column(
+                                Modifier.weight(1f, fill = false),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Text(hint, color = p.text)
+                                Text("یا دستی وارد کنید:", color = p.text2)
+                                Text(ltrIsolate("${s.host}:${s.port}"), color = p.text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                                Text("کد: " + ltrIsolate(s.code), color = p.accent, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                                Text("زمان باقی‌مانده: ${left / 60}:${(left % 60).toString().padStart(2, '0')}", color = p.text2)
+                            }
+                        }
+                    } else {
+                        Text(hint, color = p.text, textAlign = TextAlign.Center)
+                        QrCode(s.url, Modifier.widthIn(max = 300.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)))
+                        Text("یا دستی وارد کنید:", color = p.text2)
+                        Text(ltrIsolate("${s.host}:${s.port}"), color = p.text, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                        Text("کد: " + ltrIsolate(s.code), color = p.accent, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+                        Text("زمان باقی‌مانده: ${left / 60}:${(left % 60).toString().padStart(2, '0')}", color = p.text2)
+                    }
                 }
             }
             if (state != 0 || (session?.let { now > it.deadlineMs } == true)) {
@@ -221,7 +245,7 @@ internal fun TvSendPage(contentPadding: PaddingValues, modifier: Modifier) {
     }
 
     SettingsPageScaffold(
-        title = "انتقال به تلویزیون",
+        title = dev.cluvex.zedsecure.ui.settings.tvHubLabel(),
         subtitle = "اشتراک و سرورها را با اسکن QR به تلویزیون بفرستید",
         art = SettingsArts.Tv,
         contentPadding = contentPadding,

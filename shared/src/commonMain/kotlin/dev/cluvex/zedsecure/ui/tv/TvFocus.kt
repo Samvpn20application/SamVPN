@@ -23,6 +23,10 @@ import androidx.compose.material.ripple.RippleAlpha
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.launch
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.composed
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -89,6 +93,15 @@ class TvState {
 
     /** True while the home connect control has focus. */
     var connectHasFocus by mutableStateOf(false)
+
+    /** Scroll states of the scrollable screens on show (newest last), so D-pad can scroll text-only pages. */
+    val scrolls = mutableListOf<androidx.compose.foundation.ScrollState>()
+
+    /** Set while the root DOWN handler runs: the content group then refuses to hand focus to the bar. */
+    var guardDown = false
+    var exitCancelled = false
+
+    fun activeScroll(): androidx.compose.foundation.ScrollState? = scrolls.lastOrNull()
 
     fun focusNav(): Boolean = runCatching { navRequester.requestFocus() }.isSuccess
 
@@ -191,6 +204,7 @@ fun Modifier.tvFocusRing(root: Boolean): Modifier {
     val tv = LocalTv.current ?: return this
     val accent = LocalTvAccent.current
     val focusManager = LocalFocusManager.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     val holder = remember { TvRingHolder() }
     var target by remember { mutableStateOf<Rect?>(null) }
     var burst by remember { mutableIntStateOf(0) }
@@ -247,14 +261,36 @@ fun Modifier.tvFocusRing(root: Boolean): Modifier {
                     when {
                         e.type != KeyEventType.KeyDown -> false
                         e.key == Key.DirectionDown && !tv.navHasFocus -> {
-                            if (!focusManager.moveFocus(FocusDirection.Down)) tv.focusNav()
+                            // Move to the next item inside the screen first; only when nothing focusable is
+                            // left below, scroll the page (text, QR codes) and finally go to the bar.
+                            tv.exitCancelled = false
+                            tv.guardDown = true
+                            val moved = try { focusManager.moveFocus(FocusDirection.Down) } finally { tv.guardDown = false }
+                            if (!moved || tv.exitCancelled) {
+                                val sc = tv.activeScroll()
+                                if (sc != null && sc.canScrollForward) {
+                                    val step = (sc.viewportSize * 0.4f).coerceAtLeast(120f)
+                                    scope.launch { sc.animateScrollBy(step) }
+                                } else {
+                                    tv.focusNav()
+                                }
+                            }
+                            true
+                        }
+                        e.key == Key.DirectionUp && !tv.navHasFocus -> {
+                            if (!focusManager.moveFocus(FocusDirection.Up)) {
+                                val sc = tv.activeScroll()
+                                if (sc != null && sc.canScrollBackward) {
+                                    val step = (sc.viewportSize * 0.4f).coerceAtLeast(120f)
+                                    scope.launch { sc.animateScrollBy(-step) }
+                                }
+                            }
                             true
                         }
                         e.key == Key.DirectionUp && tv.navHasFocus -> {
                             if (!focusManager.moveFocus(FocusDirection.Up)) tv.focusContent()
                             true
                         }
-                        e.key == Key.DirectionUp -> focusManager.moveFocus(FocusDirection.Up)
                         else -> false
                     }
                 }
@@ -357,7 +393,18 @@ fun Modifier.tvNavItem(selected: Boolean): Modifier {
 @Composable
 fun Modifier.tvContentGroup(): Modifier {
     val tv = LocalTv.current ?: return this
-    return this.focusRequester(tv.contentRequester).focusRestorer().focusGroup()
+    return this
+        .focusRequester(tv.contentRequester)
+        .focusRestorer()
+        .focusProperties {
+            onExit = {
+                if (tv.guardDown && requestedFocusDirection == FocusDirection.Down) {
+                    tv.exitCancelled = true
+                    cancelFocusChange()
+                }
+            }
+        }
+        .focusGroup()
 }
 
 /** The bottom bar's container: tracks whether focus is inside it (TV only). */
@@ -398,4 +445,32 @@ fun Modifier.tvConnectTarget(onToggle: (() -> Unit)? = null, focusable: Boolean 
 fun Modifier.tvClickable(onClick: () -> Unit): Modifier {
     LocalTv.current ?: return this
     return this.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick)
+}
+
+
+/** Registers a screen's [androidx.compose.foundation.ScrollState] with [TvState] while it is shown (TV only). */
+fun tvTrackScroll(modifier: Modifier, state: androidx.compose.foundation.ScrollState): Modifier =
+    modifier.then(
+        androidx.compose.ui.Modifier.composed {
+            val tv = LocalTv.current
+            if (tv != null) {
+                androidx.compose.runtime.DisposableEffect(tv, state) {
+                    tv.scrolls.add(state)
+                    onDispose { tv.scrolls.remove(state) }
+                }
+            }
+            androidx.compose.ui.Modifier
+        },
+    )
+
+
+/** Largest QR code side that fits a TV screen together with its labels and the bottom bar; null on phones. */
+@Composable
+fun tvQrMaxSize(fraction: Float = 0.42f): androidx.compose.ui.unit.Dp? {
+    LocalTv.current ?: return null
+    val info = androidx.compose.ui.platform.LocalWindowInfo.current
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val h = with(density) { info.containerSize.height.toDp() }
+    val side = if (h.value > 0f) h * fraction else 240.dp
+    return side.coerceIn(160.dp, 300.dp)
 }

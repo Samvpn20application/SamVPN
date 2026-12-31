@@ -496,7 +496,7 @@ private fun RootPage(
                 art = SettingsArts.Faq,
             ) { onOpen(SettingsPage.Faq) }
             SettingsMenuRow(
-                "ارسال به تلویزیون",
+                dev.cluvex.zedsecure.ui.settings.tvHubLabel(),
                 "ارسال از گوشی یا دریافت روی تلویزیون",
                 art = SettingsArts.Tv,
             ) { onOpen(SettingsPage.TvHub) }
@@ -662,7 +662,7 @@ private fun GlassRoot(
             GlassEntry(stringResource(Res.string.sam_sec_title), null, SettingsArts.Security, listOf(stringResource(Res.string.sam_sec_subtitle), stringResource(Res.string.guardian_title), stringResource(Res.string.svc_test_title), stringResource(Res.string.sam_report_title))) { onOpen(SettingsPage.Security) },
             GlassEntry(stringResource(Res.string.sam_usage_title), null, SettingsArts.Usage, listOf(stringResource(Res.string.sam_usage_subtitle))) { onOpen(SettingsPage.Usage) },
             GlassEntry(stringResource(Res.string.sam_faq_title), null, SettingsArts.Faq, listOf(stringResource(Res.string.sam_faq_subtitle))) { onOpen(SettingsPage.Faq) },
-            GlassEntry("ارسال به تلویزیون", null, SettingsArts.Tv, listOf("تلویزیون", "TV", "QR", "دریافت از گوشی")) { onOpen(SettingsPage.TvHub) },
+            GlassEntry(dev.cluvex.zedsecure.ui.settings.tvHubLabel(), null, SettingsArts.Tv, listOf("تلویزیون", "TV", "QR", "دریافت از گوشی")) { onOpen(SettingsPage.TvHub) },
             GlassEntry(stringResource(Res.string.per_app_title), perAppValue, SettingsArts.PerApp, emptyList()) { onOpen(SettingsPage.PerApp) },
             GlassEntry(stringResource(Res.string.assets_title), null, SettingsArts.Assets, listOf(stringResource(Res.string.assets_subtitle))) { onOpen(SettingsPage.Assets) },
         ),
@@ -955,7 +955,7 @@ private fun BentoRoot(
         ) { onOpen(SettingsPage.Faq) })
         add(dev.cluvex.zedsecure.ui.bento.BentoHubEntry(
             key = "tv-receive",
-            title = "ارسال به تلویزیون",
+            title = dev.cluvex.zedsecure.ui.settings.tvHubLabel(),
             summary = "ارسال از گوشی یا دریافت روی تلویزیون",
             art = SettingsArts.Tv,
             keywords = listOf("TV", "QR", "تلویزیون", "دریافت از گوشی"),

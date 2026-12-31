@@ -229,7 +229,7 @@ internal fun NoirSettingsRoot(
                     listOf(stringResource(Res.string.sam_faq_subtitle)),
                 ) { onOpen(SettingsPage.Faq) },
                 NoirSettingsEntry(
-                    "ارسال به تلویزیون",
+                    dev.cluvex.zedsecure.ui.settings.tvHubLabel(),
                     null,
                     SettingsArts.Tv,
                     listOf("تلویزیون", "TV", "QR", "دریافت از گوشی"),

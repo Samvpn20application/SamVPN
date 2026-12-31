@@ -102,9 +102,9 @@ internal fun SecurityToolsPage(
                 onCheckedChange = { on -> onUpdate { it.copy(autoCheckUpdates = on) } },
             )
         }
-        SettingsGroup("ارسال به تلویزیون") {
+        SettingsGroup(dev.cluvex.zedsecure.ui.settings.tvHubLabel()) {
             SettingsMenuRow(
-                title = "ارسال به تلویزیون",
+                title = dev.cluvex.zedsecure.ui.settings.tvHubLabel(),
                 subtitle = "ارسال اشتراک و سرورها به تلویزیون با اسکن QR",
                 art = SettingsArts.Tv,
             ) { onOpen(SettingsPage.TvSend) }
@@ -443,15 +443,15 @@ internal fun FaqPage(contentPadding: PaddingValues, modifier: Modifier) {
 @Composable
 internal fun TvHubPage(contentPadding: androidx.compose.foundation.layout.PaddingValues, modifier: androidx.compose.ui.Modifier, onOpen: (SettingsPage) -> Unit) {
     SettingsPageScaffold(
-        title = "ارسال به تلویزیون",
+        title = dev.cluvex.zedsecure.ui.settings.tvHubLabel(),
         subtitle = "انتقال اشتراک و سرورها بین گوشی و تلویزیون",
         art = SettingsArts.Tv,
         contentPadding = contentPadding,
         modifier = modifier,
     ) {
-        SettingsGroup("ارسال به تلویزیون") {
+        SettingsGroup(dev.cluvex.zedsecure.ui.settings.tvHubLabel()) {
             SettingsMenuRow(
-                title = "ارسال به تلویزیون",
+                title = dev.cluvex.zedsecure.ui.settings.tvHubLabel(),
                 subtitle = "روی گوشی: QR تلویزیون را اسکن کنید و اشتراک را بفرستید",
                 art = SettingsArts.Tv,
             ) { onOpen(SettingsPage.TvSend) }
@@ -463,3 +463,9 @@ internal fun TvHubPage(contentPadding: androidx.compose.foundation.layout.Paddin
         }
     }
 }
+
+
+/** Hub / row label: on a TV the transfer goes the other way round, so it reads «ارسال به گوشی». */
+@androidx.compose.runtime.Composable
+internal fun tvHubLabel(): String =
+    if (dev.cluvex.zedsecure.ui.platform.LocalPlatform.current.isTv) "ارسال به گوشی" else "ارسال به تلویزیون"
