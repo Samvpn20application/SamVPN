@@ -92,4 +92,50 @@ class UpdateCheckerTvAssetTest {
             UpdateChecker.pickApkAsset(info.assets, info.versionName, tv = false, abis = listOf("arm64-v8a"), fallback = info.downloadUrl),
         )
     }
+
+    /** The v1.0.1 release as the updater reads it after this fix (every asset name as published). */
+    private val releaseAfterFix = """
+        {"tag_name":"v1.0.1","draft":false,"prerelease":false,
+         "html_url":"https://github.com/Samvpn20application/SamVPN/releases/tag/v1.0.1",
+         "body":"## سام وی‌پی‌ان ۱.۰.۱\n\n### What's new\n- TV fixes\n\n<sub>AGPL</sub>\n\n<!-- versionCode: $NEW_CODE -->\n",
+         "assets":[
+           {"name":"SamVPN-1.0.1-arm64-v8a.apk","browser_download_url":"$base/SamVPN-1.0.1-arm64-v8a.apk"},
+           {"name":"SamVPN-1.0.1-armeabi-v7a.apk","browser_download_url":"$base/SamVPN-1.0.1-armeabi-v7a.apk"},
+           {"name":"SamVPN-1.0.1-TV.apk","browser_download_url":"$base/SamVPN-1.0.1-TV.apk"},
+           {"name":"SamVPN-1.0.1-universal.apk","browser_download_url":"$base/SamVPN-1.0.1-universal.apk"},
+           {"name":"SamVPN-1.0.1-x86_64.apk","browser_download_url":"$base/SamVPN-1.0.1-x86_64.apk"},
+           {"name":"SamVPN-Windows-x64.msi","browser_download_url":"$base/SamVPN-Windows-x64.msi"},
+           {"name":"SamVPN-Linux-x64.deb","browser_download_url":"$base/SamVPN-Linux-x64.deb"}
+         ]}
+    """.trimIndent()
+
+    @Test
+    fun oldInstallsSeeTheFixAndPickTheirAsset() {
+        val info = UpdateChecker.parseGitHubRelease(releaseAfterFix, listOf("arm64-v8a", "armeabi-v7a"))!!
+        assertEquals(NEW_CODE, info.versionCode)
+        // Every existing install has versionName 1.0.1, so only the versionCode can announce the fix.
+        for (installed in listOf(7, 8, 9, 10)) {
+            assertEquals("install at versionCode $installed must see the update", true, UpdateChecker.isNewer(info, "1.0.1", installed))
+        }
+        assertEquals("the fixed build itself must not see an update", false, UpdateChecker.isNewer(info, "1.0.1", NEW_CODE))
+        // TV (old code 10) -> the TV APK; phones -> their ABI split, then universal; never the desktop files.
+        assertEquals("$base/SamVPN-1.0.1-TV.apk", UpdateChecker.pickApkAsset(info.assets, "1.0.1", tv = true, abis = listOf("armeabi-v7a", "armeabi")))
+        assertEquals("$base/SamVPN-1.0.1-TV.apk", UpdateChecker.pickApkAsset(info.assets, "1.0.1", tv = true, abis = listOf("x86_64")))
+        assertEquals("$base/SamVPN-1.0.1-arm64-v8a.apk", UpdateChecker.pickApkAsset(info.assets, "1.0.1", tv = false, abis = listOf("arm64-v8a", "armeabi-v7a")))
+        assertEquals("$base/SamVPN-1.0.1-armeabi-v7a.apk", UpdateChecker.pickApkAsset(info.assets, "1.0.1", tv = false, abis = listOf("armeabi-v7a", "armeabi")))
+        assertEquals("$base/SamVPN-1.0.1-x86_64.apk", UpdateChecker.pickApkAsset(info.assets, "1.0.1", tv = false, abis = listOf("x86_64")))
+        assertEquals("$base/SamVPN-1.0.1-universal.apk", UpdateChecker.pickApkAsset(info.assets, "1.0.1", tv = false, abis = listOf("mips")))
+    }
+
+    @Test
+    fun buildVersionCodeMatchesTheReleaseMarker() {
+        // The app being built must carry the code the release body announces, or installs loop on "update".
+        assertEquals(NEW_CODE, dev.cluvex.zedsecure.BuildConfig.VERSION_CODE)
+        assertEquals("1.0.1", dev.cluvex.zedsecure.BuildConfig.VERSION_NAME)
+    }
+
+    companion object {
+        /** versionCode of this fix; the v1.0.1 release body carries `<!-- versionCode: 11 -->`. */
+        const val NEW_CODE = 11
+    }
 }

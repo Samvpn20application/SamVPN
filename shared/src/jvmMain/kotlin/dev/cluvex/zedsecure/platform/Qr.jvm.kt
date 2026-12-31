@@ -11,7 +11,8 @@ internal actual fun encodeQr(text: String): QrMatrix? = runCatching {
     val hints = mapOf(
         EncodeHintType.CHARACTER_SET to "UTF-8",
 
-        EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.L,
+        // M survives TV glare / moiré when a phone scans the screen; long links keep L so they still fit.
+        EncodeHintType.ERROR_CORRECTION to if (text.encodeToByteArray().size <= QR_M_MAX_BYTES) ErrorCorrectionLevel.M else ErrorCorrectionLevel.L,
         EncodeHintType.MARGIN to 1,
     )
     val matrix = QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, 0, 0, hints)

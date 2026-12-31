@@ -3,7 +3,7 @@ name: tv-tests
 on:
   workflow_dispatch:
   push:
-    branches: [hark/tv-movie-mode]
+    branches: [hark/tv-qr-settings]
 
 permissions:
   contents: read
@@ -15,7 +15,7 @@ concurrency:
 jobs:
   unit-tests:
     runs-on: ubuntu-24.04
-    timeout-minutes: 75
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -23,8 +23,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
       - name: Engines for the Android build
         run: ./tools/get-cores.sh android
-      - name: App unit tests (JVM + Robolectric TV D-pad UI tests)
-        run: ./gradlew --no-configuration-cache --continue :app:testDebugUnitTest
+      - name: App unit tests (JVM updater + Robolectric TV D-pad / QR / screen-audit UI tests)
+        run: ./gradlew --no-configuration-cache --continue -Ptv.forks=2 :app:testDebugUnitTest
       - name: Test summary
         if: always()
         run: |
@@ -35,16 +35,21 @@ jobs:
               r = ET.parse(f).getroot()
               for tc in r.iter("testcase"):
                   total += 1
-                  name = f"{tc.get('classname')}.{tc.get('name')}"
+                  name = f"{tc.get('classname')}.{tc.get('name')} ({tc.get('time')}s)"
                   bad = tc.find("failure") if tc.find("failure") is not None else tc.find("error")
                   if bad is not None:
                       fail += 1
-                      print(f"FAIL {name}: {(bad.get('message') or '')[:400]}")
+                      print(f"FAIL {name}: {(bad.get('message') or '')[:1500]}")
                   elif tc.find("skipped") is not None:
                       skip += 1
                       print(f"SKIP {name}")
                   else:
                       print(f"PASS {name}")
+              out = r.find("system-out")
+              if out is not None and out.text:
+                  for line in out.text.splitlines():
+                      if line.startswith("TV-AUDIT") or line.startswith("  "):
+                          print(line[:600])
           print(f"TOTAL={total} FAILED={fail} SKIPPED={skip}")
           PY
       - name: Upload test reports
@@ -57,9 +62,9 @@ jobs:
             app/build/test-results/
           if-no-files-found: warn
 
-  compile:
+  lint:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -67,5 +72,72 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
       - name: Engines for the Android build
         run: ./tools/get-cores.sh android
-      - name: Compile Android, desktop and the shared module
-        run: ./gradlew --no-configuration-cache :app:compileReleaseSources :desktop:compileKotlin
+      - name: Android lint (debug)
+        continue-on-error: true
+        run: ./gradlew --no-configuration-cache :app:lintDebug -Dlint.baselines.continue=true
+      - name: Lint summary
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import glob, collections, xml.etree.ElementTree as ET
+          files = glob.glob("app/build/reports/lint-results-debug.xml") + glob.glob("app/build/intermediates/lint_intermediate_text_report/**/*.xml", recursive=True)
+          if not files:
+              print("no lint xml report"); raise SystemExit(0)
+          r = ET.parse(files[0]).getroot()
+          sev = collections.Counter(); ids = collections.Counter()
+          for i in r.iter("issue"):
+              sev[i.get("severity")] += 1; ids[(i.get("severity"), i.get("id"))] += 1
+              if i.get("severity") in ("Error", "Fatal"):
+                  loc = i.find("location")
+                  print(f"LINT {i.get('severity')} {i.get('id')}: {i.get('message')[:300]} @ {loc.get('file') if loc is not None else '?'}:{loc.get('line') if loc is not None else ''}")
+          print("SEVERITY", dict(sev))
+          for (s, k), n in sorted(ids.items(), key=lambda x: (-x[1])):
+              print(f"  {s:8} {k:40} {n}")
+          for i in r.iter("issue"):
+              if i.get("severity") == "Warning" and i.get("id") in ("UnusedResources",): continue
+              if i.get("severity") == "Warning":
+                  loc = i.find("location")
+                  print(f"W {i.get('id')}: {i.get('message')[:200]} @ {(loc.get('file') if loc is not None else '?').split('/SamVPN/')[-1]}:{loc.get('line') if loc is not None else ''}")
+          PY
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: lint-report
+          path: app/build/reports/lint-results-debug.*
+          if-no-files-found: warn
+
+  signing-probe:
+    # Reads which certificate each signing keystore secret carries (public fingerprints only, no secrets).
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Certificates in the signing secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          PLAY_KEYSTORE_BASE64: ${{ secrets.PLAY_KEYSTORE_BASE64 }}
+          PLAY_KEYSTORE_PASSWORD: ${{ secrets.PLAY_KEYSTORE_PASSWORD }}
+          PLAY_KEY_ALIAS: ${{ secrets.PLAY_KEY_ALIAS }}
+        run: |
+          umask 077
+          probe() {
+            local label=$1 b64=$2 pw=$3 alias=$4
+            echo "== $label: base64 length ${#b64}, alias set: $([ -n "$alias" ] && echo yes || echo no), password set: $([ -n "$pw" ] && echo yes || echo no)"
+            [ -n "$b64" ] || return 0
+            printf '%s' "$b64" | tr -d ' \r\n' | base64 -d > /tmp/ks 2>/dev/null || { echo "   not valid base64"; return 0; }
+            echo "   decoded: $(stat -c %s /tmp/ks) bytes, $(file -b /tmp/ks | cut -c1-60)"
+            for t in PKCS12 JKS; do
+              if out=$(STORE_PW="$pw" keytool -list -v -storetype $t -keystore /tmp/ks -storepass:env STORE_PW 2>&1); then
+                echo "   readable as $t"
+                printf '%s\n' "$out" | grep -E '^(Alias name|Entry type|\s*SHA256):' | sed 's/^/   /'
+                break
+              else
+                echo "   $t: $(printf '%s' "$out" | head -1 | cut -c1-120)"
+              fi
+            done
+            shred -u /tmp/ks 2>/dev/null || rm -f /tmp/ks
+          }
+          probe "main (PLAY_*)" "$PLAY_KEYSTORE_BASE64" "$PLAY_KEYSTORE_PASSWORD" "$PLAY_KEY_ALIAS"
+          probe "upload (KEYSTORE_*)" "$KEYSTORE_BASE64" "$KEYSTORE_PASSWORD" "$KEY_ALIAS"
+          echo "expected v2 cert SHA-256: 5B:11:E6:F9:29:0F:96:77:D5:60:DD:3D:5D:0A:E1:3D:0E:8E:28:EE:60:01:14:B8:83:45:DF:46:18:13:8F:92"

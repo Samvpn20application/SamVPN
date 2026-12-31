@@ -24,7 +24,7 @@ internal actual fun encodeQr(text: String): QrMatrix? = runCatching {
     if (text.isBlank()) return null
     val filter = CIFilter.filterWithName("CIQRCodeGenerator") ?: return null
     filter.setValue(text.encodeToByteArray().toNSData(), forKey = "inputMessage")
-    filter.setValue("L", forKey = "inputCorrectionLevel")
+    filter.setValue(if (text.encodeToByteArray().size <= QR_M_MAX_BYTES) "M" else "L", forKey = "inputCorrectionLevel")
     val image = filter.outputImage ?: return null
     val extent = image.extent
     val width = extent.useContents { size.width.toInt() }

@@ -37,8 +37,27 @@ class MemStore : KeyValueStore {
     override fun remove(key: String) { map.remove(key) }
 }
 
-/** A TV platform with no OS side effects; the first-run intro is marked as seen. */
-class FakeTvPlatform : Platform {
+/** A fixed LAN receiver session for the TV «دریافت از گوشی» page (no sockets). */
+class FakeTransfer : dev.cluvex.zedsecure.ui.platform.TvTransferBackend {
+    var started = 0
+    override fun lanAddress(): String = HOST
+    override fun startReceiver(onPayload: (String) -> Boolean, onFinish: (Boolean) -> Unit): dev.cluvex.zedsecure.ui.platform.TvReceiveSession {
+        started++
+        return dev.cluvex.zedsecure.ui.platform.TvReceiveSession(URL, HOST, PORT, CODE, System.currentTimeMillis() + 10 * 60_000L) {}
+    }
+    override suspend fun send(target: String, code: String?, payload: String) = dev.cluvex.zedsecure.ui.platform.TvSendResult.Unreachable
+
+    companion object {
+        const val HOST = "192.168.1.23"
+        const val PORT = 41234
+        const val CODE = "K7P2QX"
+        const val URL = "samvpn-tv://$HOST:$PORT/$CODE"
+    }
+}
+
+/** A TV (or, with [tv] = false, phone) platform with no OS side effects; the first-run intro is marked as seen. */
+class FakeTvPlatform(private val tv: Boolean = true, private val transfer: FakeTransfer = FakeTransfer()) : Platform {
+    override val tvTransfer: dev.cluvex.zedsecure.ui.platform.TvTransferBackend get() = transfer
     override fun copyToClipboard(text: String) {}
     override fun readClipboard(): String? = null
     override fun shareText(text: String) {}
@@ -46,17 +65,20 @@ class FakeTvPlatform : Platform {
     override fun toast(message: String) {}
     override fun samPref(key: String): String? = if (key == "sam_intro_v1") "1" else prefs[key]
     override fun setSamPref(key: String, value: String?) { if (value == null) prefs.remove(key) else prefs[key] = value }
-    override val isTv: Boolean get() = true
+    override val isTv: Boolean get() = tv
     private val prefs = HashMap<String, String>()
 }
 
 typealias TvRule = AndroidComposeTestRule<*, ComponentActivity>
 
 /** Drives the real MainScaffold on a (Robolectric) TV with D-pad key events, like the remote does. */
-class TvHarness(private val rule: TvRule, private val design: AppDesign) {
+class TvHarness(private val rule: TvRule, private val design: AppDesign, private val isTv: Boolean = true) {
+    val transfer = FakeTransfer()
     val repo = ConfigRepository(MemStore())
     var toggles = 0
     val tv: TvState get() = TvFocusDebug.state ?: error("TvRoot did not install a TvState: the scaffold is not in TV mode")
+
+    init { TvFocusDebug.state = null }
 
     private val settleMs = System.getProperty("tv.settle")?.toLongOrNull() ?: 450L
 
@@ -85,7 +107,7 @@ class TvHarness(private val rule: TvRule, private val design: AppDesign) {
                 reduceMotion = true,
                 animateColors = false,
             ) {
-                CompositionLocalProvider(LocalPlatform provides FakeTvPlatform()) {
+                CompositionLocalProvider(LocalPlatform provides FakeTvPlatform(isTv, transfer)) {
                     MainScaffold(
                         settings = settings,
                         configRepository = repo,
@@ -145,3 +167,18 @@ class TvHarness(private val rule: TvRule, private val design: AppDesign) {
 
     fun state(): String = "screen=${tv.screen} nav=${tv.navHasFocus} connect=${tv.connectHasFocus} focused=${focusedLabel()}"
 }
+
+/** Geometry helpers shared by the QR / settings / clipping tests (merged semantics tree, root px). */
+fun TvRule.navTop(): Float {
+    val navItems = onAllNodes(
+        androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag(dev.cluvex.zedsecure.ui.tv.TV_NAV_TAG)) and
+            androidx.compose.ui.test.hasClickAction(),
+    ).fetchSemanticsNodes(atLeastOneRootRequired = false)
+    return navItems.map { it.boundsInRoot.top }.filter { it > 0f }.minOrNull() ?: windowHeightPx()
+}
+
+fun TvRule.windowHeightPx(): Float = activity.window.decorView.height.toFloat()
+
+fun TvRule.windowWidthPx(): Float = activity.window.decorView.width.toFloat()
+
+fun TvRule.density(): Float = activity.resources.displayMetrics.density

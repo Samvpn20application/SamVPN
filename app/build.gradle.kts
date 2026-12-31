@@ -96,7 +96,10 @@ android {
             // Robolectric TV UI tests (app/src/test) read the merged app assets (Compose resources).
             isIncludeAndroidResources = true
             all { test ->
-                test.maxHeapSize = "2g"
+                test.maxHeapSize = "3g"
+                // The Robolectric TV UI tests are heavy; two JVMs halve the wall time on CI runners.
+                test.maxParallelForks = (providers.gradleProperty("tv.forks").orNull?.toIntOrNull() ?: 1)
+                test.testLogging { events("failed"); exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL; showStandardStreams = false }
                 providers.gradleProperty("tv.settle").orNull?.let { test.systemProperty("tv.settle", it) }
                 // Optional proxy for Robolectric's one-time android-all download (sandbox builds only).
                 providers.gradleProperty("samvpn.testProxyHost").orNull?.let { host ->
@@ -190,6 +193,7 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
+    testImplementation(libs.zxing.core)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(platform(libs.androidx.compose.bom))
     testImplementation(libs.androidx.compose.ui.test.junit4)
