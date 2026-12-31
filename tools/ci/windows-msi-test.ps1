@@ -87,10 +87,28 @@ if ($OldMsi -and (Test-Path $OldMsi)) {
 }
 Check 'ProductVersion is 1.0.1' ($new.ProductVersion -eq '1.0.1') $new.ProductVersion
 
-# ---- 2. Install (over the released MSI when we have it) ------------------------------------
+# ---- 2. Install -----------------------------------------------------------------------------
+function Note([string]$name, [string]$detail) { $script:results.notes[$name] = $detail; Write-Host "NOTE  $name  $detail"; Save-Results }
+$results.notes = [ordered]@{}
+$results.newIsSameProduct = ($results.old -and $results.old.ProductCode -eq $new.ProductCode)
 if ($OldMsi -and (Test-Path $OldMsi)) {
-    $code = Run-Msiexec @('/i', "`"$((Resolve-Path $OldMsi).Path)`"", '/qn', '/norestart', '/l*v', "`"$Out\install-release.log`"") 'install released msi'
-    $results.releaseInstallExit = $code
+    # What a user with the released 1.0.1 gets: install it, then open the new MSI over it.
+    $oldPath = (Resolve-Path $OldMsi).Path
+    $code = Run-Msiexec @('/i', "`"$oldPath`"", '/qn', '/norestart', '/l*v', "`"$Out\install-release.log`"") 'install released msi'
+    Note 'release msi installs' "exit $code"
+    $code = Run-Msiexec @('/i', "`"$Msi`"", '/qn', '/norestart', '/l*v', "`"$Out\install-over-release.log`"") 'new msi over the release (plain install)'
+    Note 'new msi over the release, plain install' "exit $code (1638 = same ProductCode already installed; same version keeps the same ProductCode)"
+    if ($code -eq 1638) {
+        $code = Run-Msiexec @('/i', "`"$Msi`"", 'REINSTALL=ALL', 'REINSTALLMODE=vamus', '/qn', '/norestart', '/l*v', "`"$Out\reinstall-over-release.log`"") 'new msi over the release (REINSTALL=ALL REINSTALLMODE=vamus)'
+        Note 'new msi over the release, REINSTALL=ALL REINSTALLMODE=vamus' "exit $code"
+        $jars = Get-ChildItem "$env:ProgramFiles\SamVPN\app" -Filter *.jar -ErrorAction SilentlyContinue
+        $hasFix = [bool]($jars | Select-String -Pattern 'DesktopExit' -SimpleMatch -List)
+        Note 'after REINSTALL the new app files are installed' "$hasFix"
+    }
+    # Then test the new MSI on a clean machine state.
+    foreach ($entry in (Installed-SamVpn)) {
+        Run-Msiexec @('/x', $entry.PSChildName, '/qn', '/norestart', '/l*v', "`"$Out\uninstall-before-$($entry.PSChildName).log`"") "uninstall $($entry.PSChildName)" | Out-Null
+    }
 }
 $code = Run-Msiexec @('/i', "`"$Msi`"", '/qn', '/norestart', '/l*v', "`"$Out\install.log`"") 'install new msi'
 Check 'install: msiexec succeeded' ($code -eq 0 -or $code -eq 3010) "exit $code"
@@ -100,7 +118,7 @@ Save-Results
 $ours = @($installed | Where-Object { $_.PSChildName -eq $new.ProductCode })
 Check 'install: new product registered' ($ours.Count -eq 1) "product code $($new.ProductCode)"
 Check 'install: installed version is 1.0.1' ($ours.Count -eq 1 -and $ours[0].DisplayVersion -like '1.0.1*') "$($ours | ForEach-Object DisplayVersion)"
-Check 'upgrade: only one SamVPN installed' ($installed.Count -eq 1) "$($installed.Count) entries: $(($installed | ForEach-Object { "$($_.DisplayName) $($_.DisplayVersion) $($_.PSChildName)" }) -join '; ')"
+Check 'install: only one SamVPN installed' ($installed.Count -eq 1) "$($installed.Count) entries: $(($installed | ForEach-Object { "$($_.DisplayName) $($_.DisplayVersion) $($_.PSChildName)" }) -join '; ')"
 
 $exe = $null
 foreach ($root in @($ours | ForEach-Object InstallLocation) + @("$env:ProgramFiles\SamVPN", "$env:LOCALAPPDATA\SamVPN", "$env:LOCALAPPDATA\Programs\SamVPN")) {
