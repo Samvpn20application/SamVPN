@@ -10,3 +10,6 @@ data class QrMatrix(val size: Int, val dark: BooleanArray) {
 }
 
 internal expect fun encodeQr(text: String): QrMatrix?
+
+/** Texts up to this many UTF-8 bytes are encoded with error correction M, longer ones with L. */
+internal const val QR_M_MAX_BYTES = 1000

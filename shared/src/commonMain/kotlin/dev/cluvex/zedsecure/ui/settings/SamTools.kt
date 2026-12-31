@@ -102,9 +102,9 @@ internal fun SecurityToolsPage(
                 onCheckedChange = { on -> onUpdate { it.copy(autoCheckUpdates = on) } },
             )
         }
-        SettingsGroup("ارسال به تلویزیون") {
+        SettingsGroup(tvTransferTitle()) {
             SettingsMenuRow(
-                title = "ارسال به تلویزیون",
+                title = tvTransferTitle(),
                 subtitle = "ارسال اشتراک و سرورها به تلویزیون با اسکن QR",
                 art = SettingsArts.Tv,
             ) { onOpen(SettingsPage.TvSend) }
@@ -443,15 +443,15 @@ internal fun FaqPage(contentPadding: PaddingValues, modifier: Modifier) {
 @Composable
 internal fun TvHubPage(contentPadding: androidx.compose.foundation.layout.PaddingValues, modifier: androidx.compose.ui.Modifier, onOpen: (SettingsPage) -> Unit) {
     SettingsPageScaffold(
-        title = "ارسال به تلویزیون",
+        title = tvTransferTitle(),
         subtitle = "انتقال اشتراک و سرورها بین گوشی و تلویزیون",
         art = SettingsArts.Tv,
         contentPadding = contentPadding,
         modifier = modifier,
     ) {
-        SettingsGroup("ارسال به تلویزیون") {
+        SettingsGroup(tvTransferTitle()) {
             SettingsMenuRow(
-                title = "ارسال به تلویزیون",
+                title = tvTransferTitle(),
                 subtitle = "روی گوشی: QR تلویزیون را اسکن کنید و اشتراک را بفرستید",
                 art = SettingsArts.Tv,
             ) { onOpen(SettingsPage.TvSend) }
@@ -463,3 +463,15 @@ internal fun TvHubPage(contentPadding: androidx.compose.foundation.layout.Paddin
         }
     }
 }
+
+
+/**
+ * Label of the TV hand-off entry. A phone sends to the TV («ارسال به تلویزیون»); on the TV itself the same
+ * entry must read «ارسال به گوشی» (user report: the TV showed "Send to TV").
+ */
+@androidx.compose.runtime.Composable
+internal fun tvTransferTitle(): String =
+    if (dev.cluvex.zedsecure.ui.platform.LocalPlatform.current.isTv) TV_TRANSFER_TITLE_TV else TV_TRANSFER_TITLE_PHONE
+
+internal const val TV_TRANSFER_TITLE_PHONE = "ارسال به تلویزیون"
+internal const val TV_TRANSFER_TITLE_TV = "ارسال به گوشی"

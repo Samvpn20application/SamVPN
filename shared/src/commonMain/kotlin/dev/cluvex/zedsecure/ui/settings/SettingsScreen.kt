@@ -162,6 +162,16 @@ fun SettingsScreen(
 
     BackHandler(enabled = page != SettingsPage.Root) { goUp() }
 
+    // TV: opening a page (OK on a row, BACK to the parent, a deep link) removes the focused row, which left
+    // the remote with no focus and no ring until a key was pressed. Give the new page its first item.
+    val tvState = dev.cluvex.zedsecure.ui.tv.LocalTv.current
+    if (tvState != null) {
+        androidx.compose.runtime.LaunchedEffect(page) {
+            kotlinx.coroutines.delay(450)
+            if (!tvState.navHasFocus && !tvState.contentHasFocus) tvState.focusContent()
+        }
+    }
+
     val stateHolder = rememberSaveableStateHolder()
 
     val goBack: (() -> Unit)? = if (page == SettingsPage.Root) null else goUp
@@ -496,7 +506,7 @@ private fun RootPage(
                 art = SettingsArts.Faq,
             ) { onOpen(SettingsPage.Faq) }
             SettingsMenuRow(
-                "ارسال به تلویزیون",
+                tvTransferTitle(),
                 "ارسال از گوشی یا دریافت روی تلویزیون",
                 art = SettingsArts.Tv,
             ) { onOpen(SettingsPage.TvHub) }
@@ -662,7 +672,7 @@ private fun GlassRoot(
             GlassEntry(stringResource(Res.string.sam_sec_title), null, SettingsArts.Security, listOf(stringResource(Res.string.sam_sec_subtitle), stringResource(Res.string.guardian_title), stringResource(Res.string.svc_test_title), stringResource(Res.string.sam_report_title))) { onOpen(SettingsPage.Security) },
             GlassEntry(stringResource(Res.string.sam_usage_title), null, SettingsArts.Usage, listOf(stringResource(Res.string.sam_usage_subtitle))) { onOpen(SettingsPage.Usage) },
             GlassEntry(stringResource(Res.string.sam_faq_title), null, SettingsArts.Faq, listOf(stringResource(Res.string.sam_faq_subtitle))) { onOpen(SettingsPage.Faq) },
-            GlassEntry("ارسال به تلویزیون", null, SettingsArts.Tv, listOf("تلویزیون", "TV", "QR", "دریافت از گوشی")) { onOpen(SettingsPage.TvHub) },
+            GlassEntry(tvTransferTitle(), null, SettingsArts.Tv, listOf("تلویزیون", "TV", "QR", "دریافت از گوشی", "ارسال به گوشی", "ارسال به تلویزیون")) { onOpen(SettingsPage.TvHub) },
             GlassEntry(stringResource(Res.string.per_app_title), perAppValue, SettingsArts.PerApp, emptyList()) { onOpen(SettingsPage.PerApp) },
             GlassEntry(stringResource(Res.string.assets_title), null, SettingsArts.Assets, listOf(stringResource(Res.string.assets_subtitle))) { onOpen(SettingsPage.Assets) },
         ),
@@ -955,10 +965,10 @@ private fun BentoRoot(
         ) { onOpen(SettingsPage.Faq) })
         add(dev.cluvex.zedsecure.ui.bento.BentoHubEntry(
             key = "tv-receive",
-            title = "ارسال به تلویزیون",
+            title = tvTransferTitle(),
             summary = "ارسال از گوشی یا دریافت روی تلویزیون",
             art = SettingsArts.Tv,
-            keywords = listOf("TV", "QR", "تلویزیون", "دریافت از گوشی"),
+            keywords = listOf("TV", "QR", "تلویزیون", "دریافت از گوشی", "ارسال به گوشی", "ارسال به تلویزیون"),
         ) { onOpen(SettingsPage.TvHub) })
         add(dev.cluvex.zedsecure.ui.bento.BentoHubEntry(
             key = "speed-test",

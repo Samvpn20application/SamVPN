@@ -54,7 +54,7 @@ jobs:
           set -e
           V='${{ needs.version.outputs.name }}'
           ls -l dist
-          for f in "ZedSecure-$V-arm64-v8a.apk" "ZedSecure-$V-universal.apk" "ZedSecure-$V-x86.apk" \
+          for f in "SamVPN-$V-arm64-v8a.apk" "SamVPN-$V-universal.apk" "SamVPN-$V-TV.apk" \
                    "ZedSecure-$V-x86_64.msi" "ZedSecure-$V-arm64.msi" \
                    "ZedSecure-$V-linux-x86_64.tar.gz" "ZedSecure-$V-linux-aarch64.tar.gz" \
                    "ZedSecure-$V-macos-arm64.dmg" "ZedSecure-$V-macos-x86_64.dmg"; do

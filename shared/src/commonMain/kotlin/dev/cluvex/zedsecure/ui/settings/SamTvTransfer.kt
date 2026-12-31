@@ -39,6 +39,10 @@ import androidx.compose.ui.unit.sp
 import dev.cluvex.zedsecure.data.config.ConfigRepository
 import dev.cluvex.zedsecure.platform.currentTimeMillis
 import dev.cluvex.zedsecure.ui.components.QrCode
+import dev.cluvex.zedsecure.ui.components.rememberQrSide
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import dev.cluvex.zedsecure.ui.format.ltrIsolate
 import dev.cluvex.zedsecure.ui.platform.LocalPlatform
 import dev.cluvex.zedsecure.ui.platform.TvReceiveSession
@@ -152,13 +156,42 @@ internal fun TvReceivePage(contentPadding: PaddingValues, modifier: Modifier) {
                     Text("زمان دریافت تمام شد یا کد چند بار اشتباه وارد شد.", color = p.bad, textAlign = TextAlign.Center)
                 }
                 else -> {
-                    Text("در گوشی: تنظیمات › امنیت و ابزارها › انتقال به تلویزیون، سپس این QR را اسکن کنید.", color = p.text, textAlign = TextAlign.Center)
-                    QrCode(s.url, Modifier.widthIn(max = 300.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)))
-                    Text("یا دستی وارد کنید:", color = p.text2)
-                    Text(ltrIsolate("${s.host}:${s.port}"), color = p.text, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                    Text("کد: " + ltrIsolate(s.code), color = p.accent, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+                    val instructions = "در گوشی: تنظیمات › امنیت و ابزارها › ارسال به تلویزیون، سپس این QR را اسکن کنید."
                     val left = ((s.deadlineMs - now) / 1000).coerceAtLeast(0)
-                    Text("زمان باقی‌مانده: ${left / 60}:${(left % 60).toString().padStart(2, '0')}", color = p.text2)
+                    // The whole code must fit above the bottom bar on a 960x540dp TV (720p and 1080p alike):
+                    // its side is what the window leaves after the header, the paddings and the bar.
+                    val reserve = contentPadding.calculateTopPadding() + contentPadding.calculateBottomPadding() +
+                        if (platform.isTv) 200.dp else 330.dp
+                    val side = rememberQrSide(reserve = reserve, max = if (platform.isTv) 340.dp else 300.dp)
+                    val qrFocus = remember { FocusRequester() }
+                    if (platform.isTv) {
+                        // TV: initial focus on the code, so it is scrolled fully into view with the focus ring.
+                        LaunchedEffect(s) {
+                            delay(350)
+                            runCatching { qrFocus.requestFocus() }
+                        }
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(24.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            QrCode(s.url, Modifier.size(side).focusRequester(qrFocus).clip(RoundedCornerShape(16.dp)))
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Text(instructions, color = p.text)
+                                Text("یا دستی وارد کنید:", color = p.text2)
+                                Text(ltrIsolate("${s.host}:${s.port}"), color = p.text, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                                Text("کد: " + ltrIsolate(s.code), color = p.accent, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+                                Text("زمان باقی‌مانده: ${left / 60}:${(left % 60).toString().padStart(2, '0')}", color = p.text2)
+                            }
+                        }
+                    } else {
+                        Text(instructions, color = p.text, textAlign = TextAlign.Center)
+                        QrCode(s.url, Modifier.widthIn(max = side).fillMaxWidth().clip(RoundedCornerShape(16.dp)))
+                        Text("یا دستی وارد کنید:", color = p.text2)
+                        Text(ltrIsolate("${s.host}:${s.port}"), color = p.text, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                        Text("کد: " + ltrIsolate(s.code), color = p.accent, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+                        Text("زمان باقی‌مانده: ${left / 60}:${(left % 60).toString().padStart(2, '0')}", color = p.text2)
+                    }
                 }
             }
             if (state != 0 || (session?.let { now > it.deadlineMs } == true)) {
