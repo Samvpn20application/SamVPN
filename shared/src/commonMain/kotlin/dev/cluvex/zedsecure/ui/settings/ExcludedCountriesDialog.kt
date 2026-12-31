@@ -72,11 +72,11 @@ internal fun ExcludedCountriesDialog(
                 }
             }
         },
-        confirmButton = {
+        confirmButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
             TextButton(onClick = { onDone(codes.filter { it in picked }) }) { Text(stringResource(Res.string.action_ok)) }
-        },
-        dismissButton = {
+        } },
+        dismissButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
             TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_close)) }
-        },
+        } },
     )
 }

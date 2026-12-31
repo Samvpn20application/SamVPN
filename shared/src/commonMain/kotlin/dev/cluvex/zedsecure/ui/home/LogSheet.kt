@@ -167,8 +167,10 @@ fun LogSheet(onDismiss: () -> Unit, startOnSites: Boolean = false) {
         return
     }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberAppSheetState()) {
+        dev.cluvex.zedsecure.ui.tv.TvFocusHost {
         LogPanel(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 20.dp), fill = false, startOnSites = startOnSites)
     }
+}
 }
 
 private const val SITES_TAB = "sites"

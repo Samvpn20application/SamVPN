@@ -214,11 +214,7 @@ class AndroidPlatform(
     }
 
     override val isTv: Boolean
-        get() = runCatching {
-            val ui = context.getSystemService(android.app.UiModeManager::class.java)
-            ui?.currentModeType == android.content.res.Configuration.UI_MODE_TYPE_TELEVISION ||
-                context.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
-        }.getOrDefault(false)
+        get() = TvDetect.isTv(context)
 
     private val updater by lazy { dev.cluvex.zedsecure.core.SamUpdater(context) }
 

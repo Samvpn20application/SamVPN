@@ -67,6 +67,7 @@ fun ProxyChainSheet(
     val available = candidates.filter { it.id !in selected }.filterByChainQuery(query)
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberAppSheetState()) {
+        dev.cluvex.zedsecure.ui.tv.TvFocusHost {
         Column(Modifier.fillMaxWidth().imePadding()) {
             val listState = rememberLazyListState()
             LazyColumn(
@@ -237,6 +238,7 @@ fun ProxyChainSheet(
             }
         }
     }
+}
 }
 
 private fun <T> androidx.compose.runtime.snapshots.SnapshotStateList<T>.swap(a: Int, b: Int) {

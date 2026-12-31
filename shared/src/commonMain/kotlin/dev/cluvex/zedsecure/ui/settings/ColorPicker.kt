@@ -78,17 +78,17 @@ fun ColorPickerDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        confirmButton = {
+        confirmButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
             TextButton(onClick = { onPick(color) }) { Text(stringResource(Res.string.action_save)) }
-        },
-        dismissButton = {
+        } },
+        dismissButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
             Row {
                 TextButton(onClick = onReset) { Text(stringResource(Res.string.personalize_reset)) }
                 TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) }
             }
-        },
+        } },
         title = { Text(title) },
-        text = {
+        text = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
             Column(Modifier.fillMaxWidth()) {
                 preview(color)
                 Spacer(Modifier.height(16.dp))
@@ -134,7 +134,7 @@ fun ColorPickerDialog(
                     )
                 }
             }
-        },
+        } },
     )
 }
 

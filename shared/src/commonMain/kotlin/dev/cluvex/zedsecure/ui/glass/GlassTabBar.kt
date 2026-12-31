@@ -1,5 +1,7 @@
 package dev.cluvex.zedsecure.ui.glass
 
+import dev.cluvex.zedsecure.ui.tv.tvClickable
+import dev.cluvex.zedsecure.ui.tv.tvNavItem
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
@@ -401,7 +403,7 @@ private fun TabPill(
                             selected = on
                             contentDescription = label
                             onClick { onSelect(dest); true }
-                        },
+                        }.tvNavItem(on).tvClickable { onSelect(dest) },
                     )
                 }
             }

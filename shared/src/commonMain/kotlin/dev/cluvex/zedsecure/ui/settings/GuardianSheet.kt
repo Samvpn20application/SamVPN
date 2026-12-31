@@ -109,6 +109,7 @@ internal fun GuardianSheet(
     onDismiss: () -> Unit,
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberAppSheetState()) {
+        dev.cluvex.zedsecure.ui.tv.TvFocusHost {
         Column(
             Modifier
                 .fillMaxWidth()
@@ -163,6 +164,7 @@ internal fun GuardianSheet(
             )
         }
     }
+}
 }
 
 @Composable

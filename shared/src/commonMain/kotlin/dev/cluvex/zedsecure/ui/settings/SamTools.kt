@@ -245,15 +245,15 @@ internal fun UsagePage(contentPadding: PaddingValues, modifier: Modifier) {
     if (confirmReset) {
         AlertDialog(
             onDismissRequest = { confirmReset = false },
-            text = { Text(stringResource(Res.string.sam_usage_reset_confirm)) },
-            confirmButton = {
+            text = { dev.cluvex.zedsecure.ui.tv.TvFocusHost { Text(stringResource(Res.string.sam_usage_reset_confirm)) } },
+            confirmButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                 TextButton(onClick = {
                     platform.setSamPref(SamUsage.KEY, null)
                     confirmReset = false
                     tick++
                 }) { Text(stringResource(Res.string.sam_usage_reset_yes)) }
-            },
-            dismissButton = { TextButton(onClick = { confirmReset = false }) { Text(stringResource(Res.string.sam_usage_cancel)) } },
+            } },
+            dismissButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost { TextButton(onClick = { confirmReset = false }) { Text(stringResource(Res.string.sam_usage_cancel)) } } },
         )
     }
 

@@ -186,6 +186,7 @@ internal fun ServiceAccessSheet(onDismiss: () -> Unit) {
     }
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberAppSheetState(), containerColor = p.sheet) {
+        dev.cluvex.zedsecure.ui.tv.TvFocusHost {
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
                 .padding(horizontal = 18.dp).navigationBarsPadding().padding(bottom = 16.dp),
@@ -225,6 +226,7 @@ internal fun ServiceAccessSheet(onDismiss: () -> Unit) {
             Group("شبکه‌های اجتماعی", SOCIAL_SERVICES, results, running, p)
         }
     }
+}
 }
 
 @Composable

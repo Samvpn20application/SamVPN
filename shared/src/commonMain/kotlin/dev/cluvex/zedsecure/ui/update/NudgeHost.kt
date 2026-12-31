@@ -165,7 +165,11 @@ fun UpdateDialog(info: UpdateInfo, onDismiss: () -> Unit) {
     }
 
     val inAppFocus = androidx.compose.runtime.remember { androidx.compose.ui.focus.FocusRequester() }
-    LaunchedEffect(Unit) {
+    // TV / D-pad: the primary action («به‌روزرسانی داخل برنامه», later «نصب») always gets focus.
+    val tvMode = dev.cluvex.zedsecure.ui.tv.LocalTv.current != null
+    val tvFocusMod = if (tvMode) Modifier.focusRequester(inAppFocus) else Modifier
+    LaunchedEffect(if (tvMode) dl?.status else Unit) {
+        if (dl?.status == dev.cluvex.zedsecure.ui.platform.UpdateDownloadStatus.Running) return@LaunchedEffect
         kotlinx.coroutines.delay(300)
         runCatching { inAppFocus.requestFocus() }
     }
@@ -188,7 +192,7 @@ fun UpdateDialog(info: UpdateInfo, onDismiss: () -> Unit) {
             }
         },
         title = { Text(stringResource(Res.string.update_available_title)) },
-        text = {
+        text = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
             Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     VersionPill(if (info.versionCode > 0 && AppInfo.versionCode > 0) "${AppInfo.versionName} (${AppInfo.versionCode})" else AppInfo.versionName, MaterialTheme.colorScheme.surfaceVariant)
@@ -238,12 +242,12 @@ fun UpdateDialog(info: UpdateInfo, onDismiss: () -> Unit) {
                     Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                 }
             }
-        },
-        confirmButton = {
+        } },
+        confirmButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
             val s = dl
             when {
-                !inApp -> Button(onClick = { platform.openUri(pageUrl); onDismiss() }) { Text("دانلود از گیت‌هاب") }
-                s?.status == dev.cluvex.zedsecure.ui.platform.UpdateDownloadStatus.Done -> Button(onClick = { install() }) { Text("نصب") }
+                !inApp -> Button(modifier = tvFocusMod, onClick = { platform.openUri(pageUrl); onDismiss() }) { Text("دانلود از گیت‌هاب") }
+                s?.status == dev.cluvex.zedsecure.ui.platform.UpdateDownloadStatus.Done -> Button(modifier = tvFocusMod, onClick = { install() }) { Text("نصب") }
                 s?.status == dev.cluvex.zedsecure.ui.platform.UpdateDownloadStatus.Running -> Button(onClick = {}, enabled = false) { Text("در حال دانلود…") }
                 else -> Button(modifier = Modifier.focusRequester(inAppFocus), onClick = {
                     problem = null
@@ -256,13 +260,13 @@ fun UpdateDialog(info: UpdateInfo, onDismiss: () -> Unit) {
                     }
                 }) { Text("به‌روزرسانی داخل برنامه") }
             }
-        },
-        dismissButton = {
+        } },
+        dismissButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
             Row {
                 if (inApp) TextButton(onClick = { platform.openUri(pageUrl) }) { Text("دانلود از گیت‌هاب") }
                 TextButton(onClick = onDismiss) { Text(stringResource(Res.string.update_action_later)) }
             }
-        },
+        } },
     )
 }
 
@@ -300,18 +304,18 @@ private fun RateDialog(onDismiss: () -> Unit, onNever: () -> Unit) {
             }
         },
         title = { Text(stringResource(Res.string.rate_prompt_title)) },
-        text = { Text(stringResource(Res.string.rate_prompt_body)) },
-        confirmButton = {
+        text = { dev.cluvex.zedsecure.ui.tv.TvFocusHost { Text(stringResource(Res.string.rate_prompt_body)) } },
+        confirmButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
             Button(onClick = { platform.openStorePage(); onDismiss() }) {
                 Text(stringResource(Res.string.rate_action_rate))
             }
-        },
-        dismissButton = {
+        } },
+        dismissButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
             Row {
                 TextButton(onClick = onNever) { Text(stringResource(Res.string.rate_action_never)) }
                 TextButton(onClick = onDismiss) { Text(stringResource(Res.string.rate_action_later)) }
             }
-        },
+        } },
     )
 }
 

@@ -29,12 +29,8 @@ class SamUpdater(context: Context) {
     private fun file(): File = File(ctx.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: File(ctx.filesDir, "updates"), "SamVPN-update.apk")
 
     /** The asset for this device: the TV file on TV, else the ABI split, else universal. */
-    fun assetUrl(info: UpdateInfo, tv: Boolean): String? {
-        val v = info.versionName
-        if (tv) info.assets["SamVPN-$v-TV.apk"]?.let { return it }
-        Build.SUPPORTED_ABIS.forEach { abi -> info.assets["SamVPN-$v-$abi.apk"]?.let { return it } }
-        return info.assets["SamVPN-$v-universal.apk"] ?: info.downloadUrl?.takeIf { it.endsWith(".apk") }
-    }
+    fun assetUrl(info: UpdateInfo, tv: Boolean): String? =
+        UpdateChecker.pickApkAsset(info.assets, info.versionName, tv, Build.SUPPORTED_ABIS.toList(), info.downloadUrl)
 
     fun start(info: UpdateInfo, tv: Boolean): Boolean = runCatching {
         val url = assetUrl(info, tv) ?: return false
@@ -111,11 +107,15 @@ class SamUpdater(context: Context) {
             return UpdateInstallProblem.Signature
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !ctx.packageManager.canRequestPackageInstalls()) {
-            runCatching {
-                ctx.startActivity(
-                    Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${ctx.packageName}"))
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                )
+            // Some Android TV builds have no per-app "unknown sources" screen: fall back to app details,
+            // then to the security settings, so the remote always lands somewhere it can grant it.
+            val pkg = Uri.parse("package:${ctx.packageName}")
+            listOf(
+                Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, pkg),
+                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg),
+                Intent(Settings.ACTION_SECURITY_SETTINGS),
+            ).firstOrNull { intent ->
+                runCatching { ctx.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); true }.getOrDefault(false)
             }
             return UpdateInstallProblem.Permission
         }

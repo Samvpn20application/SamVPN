@@ -50,7 +50,7 @@ fun DeepLinkImportHost(repository: ConfigRepository, onImported: () -> Unit) {
                 ),
             )
         },
-        text = {
+        text = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     stringResource(
@@ -86,8 +86,8 @@ fun DeepLinkImportHost(repository: ConfigRepository, onImported: () -> Unit) {
                     )
                 }
             }
-        },
-        confirmButton = {
+        } },
+        confirmButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
             TextButton(onClick = {
                 DeepLinkBus.clear()
 
@@ -136,9 +136,9 @@ fun DeepLinkImportHost(repository: ConfigRepository, onImported: () -> Unit) {
                     ),
                 )
             }
-        },
-        dismissButton = {
+        } },
+        dismissButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
             TextButton(onClick = { DeepLinkBus.clear() }) { Text(stringResource(Res.string.action_cancel)) }
-        },
+        } },
     )
 }

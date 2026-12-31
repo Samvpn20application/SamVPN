@@ -1376,6 +1376,6 @@ private fun UseInConfigDialog(profiles: List<VpnProfile>, onDismiss: () -> Unit,
             }
         },
         confirmButton = {},
-        dismissButton = { TextButton(onClick = { onDismiss() }) { Text(stringResource(Res.string.action_cancel)) } },
+        dismissButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost { TextButton(onClick = { onDismiss() }) { Text(stringResource(Res.string.action_cancel)) } } },
     )
 }

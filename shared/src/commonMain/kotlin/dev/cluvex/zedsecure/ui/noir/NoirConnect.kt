@@ -1,5 +1,6 @@
 package dev.cluvex.zedsecure.ui.noir
 
+import dev.cluvex.zedsecure.ui.tv.tvConnectTarget
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.LinearEasing
@@ -161,9 +162,9 @@ internal fun NoirConnectControl(
     modifier: Modifier = Modifier,
 ) {
     when (Noir.prefs.connect) {
-        NoirConnect.Pill -> PillControl(state, elapsedSeconds, onToggle, animate, modifier)
-        NoirConnect.Ring -> RingControl(state, elapsedSeconds, onToggle, animate, modifier)
-        NoirConnect.Slide -> SlideControl(state, elapsedSeconds, onToggle, animate, modifier)
+        NoirConnect.Pill -> PillControl(state, elapsedSeconds, onToggle, animate, modifier.tvConnectTarget())
+        NoirConnect.Ring -> RingControl(state, elapsedSeconds, onToggle, animate, modifier.tvConnectTarget())
+        NoirConnect.Slide -> SlideControl(state, elapsedSeconds, onToggle, animate, modifier.tvConnectTarget(onToggle))
     }
 }
 

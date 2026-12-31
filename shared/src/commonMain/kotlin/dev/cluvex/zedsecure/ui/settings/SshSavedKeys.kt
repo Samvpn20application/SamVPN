@@ -34,16 +34,16 @@ internal fun SshSavedKeys() {
         AlertDialog(
             onDismissRequest = { asking = false },
             title = { Text(stringResource(Res.string.ssh_saved_keys_forget_title)) },
-            text = { Text(stringResource(Res.string.ssh_saved_keys_forget_body)) },
-            confirmButton = {
+            text = { dev.cluvex.zedsecure.ui.tv.TvFocusHost { Text(stringResource(Res.string.ssh_saved_keys_forget_body)) } },
+            confirmButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                 TextButton(onClick = {
                     SshHostKeys.forgetAll()
                     asking = false
                 }) { Text(stringResource(Res.string.ssh_server_key_forget)) }
-            },
-            dismissButton = {
+            } },
+            dismissButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                 TextButton(onClick = { asking = false }) { Text(stringResource(Res.string.action_cancel)) }
-            },
+            } },
         )
     }
 }

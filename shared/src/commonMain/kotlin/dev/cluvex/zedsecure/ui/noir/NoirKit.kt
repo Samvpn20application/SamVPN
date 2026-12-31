@@ -955,6 +955,7 @@ fun NoirSheet(
             )
         },
     ) {
+        dev.cluvex.zedsecure.ui.tv.TvFocusHost {
         Column(
             Modifier
                 .fillMaxWidth()
@@ -973,6 +974,7 @@ fun NoirSheet(
             content()
         }
     }
+}
 }
 
 @Composable

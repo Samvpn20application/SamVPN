@@ -5,6 +5,7 @@
 
 package dev.cluvex.zedsecure.ui.home
 
+import dev.cluvex.zedsecure.ui.tv.tvConnectTarget
 import dev.cluvex.zedsecure.platform.currentTimeMillis
 import org.jetbrains.compose.resources.DrawableResource
 
@@ -629,6 +630,7 @@ fun HomeScreen(
                         customColor = personalization.connectColor,
                         customActiveColor = personalization.connectedColor,
                         compact = compact,
+                        modifier = Modifier.tvConnectTarget(),
                     )
                 }
                 Spacer(Modifier.height(12.dp))
@@ -801,6 +803,7 @@ private fun Hero(
         modifier = Modifier
             .size(size)
             .tourTarget(TourTargets.CORE)
+            .then(if (onTap != null) Modifier.tvConnectTarget(onTap, focusable = false) else Modifier)
             .then(
                 if (budget == MotionBudget.Full) {
                     Modifier.scale(if (state.isActive) breathe else 1f)
@@ -1778,6 +1781,7 @@ private fun ConnectButton(
         contentColor = content,
         interactionSource = interaction,
         modifier = Modifier
+            .tvConnectTarget()
             .fillMaxWidth()
             .height(if (compact) 56.dp else 72.dp)
             .scale(scale),

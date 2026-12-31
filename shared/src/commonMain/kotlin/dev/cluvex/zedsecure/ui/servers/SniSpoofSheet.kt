@@ -63,6 +63,7 @@ fun SniSpoofSheet(
     var manual by remember { mutableStateOf(candidates.isEmpty() || (initial != null && pickedName.isEmpty())) }
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberAppSheetState()) {
+        dev.cluvex.zedsecure.ui.tv.TvFocusHost {
         Column(
             Modifier.fillMaxWidth().appVerticalScroll(rememberScrollState()).imePadding()
                 .padding(start = 20.dp, end = 20.dp, bottom = 28.dp),
@@ -155,6 +156,7 @@ fun SniSpoofSheet(
             ) { Text(stringResource(Res.string.action_save), fontWeight = FontWeight.SemiBold) }
         }
     }
+}
 }
 
 @Composable

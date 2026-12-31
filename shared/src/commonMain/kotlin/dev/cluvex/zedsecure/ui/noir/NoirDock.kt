@@ -1,5 +1,6 @@
 package dev.cluvex.zedsecure.ui.noir
 
+import dev.cluvex.zedsecure.ui.tv.tvNavItem
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
@@ -515,6 +516,7 @@ private fun DockItem(
         modifier
             .fillMaxHeight()
             .tourTarget(TourTargets.nav(dest.name))
+            .tvNavItem(selected)
             .noirPress(interaction, 0.88f)
             .clip(NoirShapes.pill)
             .clickable(interactionSource = interaction, indication = null, role = Role.Tab, onClick = onClick)

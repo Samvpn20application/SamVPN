@@ -1,5 +1,6 @@
 package dev.cluvex.zedsecure.ui.glass
 
+import dev.cluvex.zedsecure.ui.tv.tvConnectTarget
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
@@ -328,7 +329,7 @@ private fun Hero(
     val connectLabel = stringResource(Res.string.action_connect)
     val disconnectLabel = stringResource(Res.string.action_disconnect)
     val connectingLabel = stringResource(Res.string.state_connecting)
-    Box(Modifier.fillMaxWidth().height(height), contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxWidth().height(height).tvConnectTarget(), contentAlignment = Alignment.Center) {
         when (prefs.connect) {
             GlassConnect.Z -> {
                 val zWidth = (height - 70.dp).coerceIn(140.dp, 176.dp)

@@ -5,6 +5,7 @@
 
 package dev.cluvex.zedsecure.ui.home
 
+import dev.cluvex.zedsecure.ui.tv.tvConnectTarget
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SizeTransform
@@ -513,6 +514,7 @@ private fun PixelDoor(
         Modifier
             .size(doorSize)
             .tourTarget(TourTargets.CORE)
+            .tvConnectTarget(onTap, focusable = false)
             .graphicsLayer {
                 scaleX = squash
                 scaleY = squash

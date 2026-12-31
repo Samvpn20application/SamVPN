@@ -135,25 +135,25 @@ fun RoutingScreen(
         AlertDialog(
             onDismissRequest = { deleting = null },
             title = { Text(stringResource(Res.string.rule_delete_confirm_title)) },
-            text = {
+            text = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                 Text(
                     stringResource(
                         Res.string.rule_delete_confirm_body,
                         target.remarks.ifBlank { target.outboundTag },
                     ),
                 )
-            },
-            confirmButton = {
+            } },
+            confirmButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                 TextButton(onClick = {
                     mutate { l -> l.filterNot { it.id == target.id } }
                     deleting = null
                 }) { Text(stringResource(Res.string.action_delete)) }
-            },
-            dismissButton = {
+            } },
+            dismissButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                 TextButton(onClick = { deleting = null }) {
                     Text(stringResource(Res.string.action_cancel))
                 }
-            },
+            } },
         )
     }
 
@@ -161,18 +161,18 @@ fun RoutingScreen(
         AlertDialog(
             onDismissRequest = { unlocking = null },
             title = { Text(stringResource(Res.string.rule_unlock_title)) },
-            text = { Text(stringResource(Res.string.rule_locked_desc)) },
-            confirmButton = {
+            text = { dev.cluvex.zedsecure.ui.tv.TvFocusHost { Text(stringResource(Res.string.rule_locked_desc)) } },
+            confirmButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                 TextButton(onClick = {
                     mutate { l -> l.map { if (it.id == rule.id) it.copy(locked = false) else it } }
                     unlocking = null
                 }) { Text(stringResource(Res.string.rule_unlock)) }
-            },
-            dismissButton = {
+            } },
+            dismissButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                 TextButton(onClick = { unlocking = null }) {
                     Text(stringResource(Res.string.action_cancel))
                 }
-            },
+            } },
         )
     }
 

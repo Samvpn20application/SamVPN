@@ -72,6 +72,7 @@ fun RuleEditSheet(
     val canSave = domainError == null && ipError == null && portValid && !remarksBlank
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberAppSheetState()) {
+        dev.cluvex.zedsecure.ui.tv.TvFocusHost {
         Column(
             Modifier
                 .fillMaxWidth()
@@ -221,6 +222,7 @@ fun RuleEditSheet(
             Spacer(Modifier.height(4.dp))
         }
     }
+}
 }
 
 @Composable

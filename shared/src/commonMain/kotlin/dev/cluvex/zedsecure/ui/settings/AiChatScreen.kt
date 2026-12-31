@@ -118,20 +118,20 @@ fun AiChatScreen(
             title = {
                 Text(stringResource(if (deletes) Res.string.ai_confirm_delete_title else Res.string.ai_confirm_disconnect_title))
             },
-            text = {
+            text = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                 Text(
                     if (deletes) stringResource(Res.string.ai_confirm_delete_text, asked.server.orEmpty())
                     else stringResource(Res.string.ai_confirm_disconnect_text),
                 )
-            },
-            confirmButton = {
+            } },
+            confirmButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                 TextButton(onClick = { asked.answer.complete(true) }) {
                     Text(stringResource(if (deletes) Res.string.action_delete else Res.string.action_disconnect))
                 }
-            },
-            dismissButton = {
+            } },
+            dismissButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                 TextButton(onClick = { asked.answer.complete(false) }) { Text(stringResource(Res.string.action_cancel)) }
-            },
+            } },
         )
     }
 

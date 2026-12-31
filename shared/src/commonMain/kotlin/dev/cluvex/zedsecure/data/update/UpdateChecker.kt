@@ -151,6 +151,17 @@ object UpdateChecker {
         )
     }
 
+    /**
+     * The APK asset for this device: on TV `SamVPN-<v>-TV.apk`, otherwise (or when a release has no TV
+     * file) the first ABI split the device supports, then `SamVPN-<v>-universal.apk`, then [fallback] if it
+     * is a direct .apk link. Asset names are matched exactly as published on the GitHub release.
+     */
+    fun pickApkAsset(assets: Map<String, String>, versionName: String, tv: Boolean, abis: List<String>, fallback: String? = null): String? {
+        if (tv) assets["SamVPN-$versionName-TV.apk"]?.let { return it }
+        abis.forEach { abi -> assets["SamVPN-$versionName-$abi.apk"]?.let { return it } }
+        return assets["SamVPN-$versionName-universal.apk"] ?: fallback?.takeIf { it.endsWith(".apk") }
+    }
+
     fun releaseNotesFrom(markdown: String): String {
         val start = markdown.indexOf(WHATS_NEW)
         if (start < 0) return ""

@@ -2,6 +2,7 @@
 
 package dev.cluvex.zedsecure.ui.navigation
 
+import dev.cluvex.zedsecure.ui.tv.tvNavItem
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
@@ -88,7 +89,7 @@ private fun FloatingPillBar(
                     selected = current == dest,
                     compact = compact,
                     onClick = { onSelect(dest) },
-                    modifier = Modifier.tourTarget(TourTargets.nav(dest.name)),
+                    modifier = Modifier.tourTarget(TourTargets.nav(dest.name)).tvNavItem(dest == current),
                 )
             }
         }
@@ -130,7 +131,7 @@ private fun ExpressivePillBar(tabs: List<TopDestination>, current: TopDestinatio
                         shape = CircleShape,
                         color = bg,
                         contentColor = fg,
-                        modifier = Modifier.tourTarget(TourTargets.nav(dest.name)),
+                        modifier = Modifier.tourTarget(TourTargets.nav(dest.name)).tvNavItem(dest == current),
                     ) {
                         Row(
                             Modifier.padding(horizontal = if (selected) 14.dp else 12.dp, vertical = 10.dp),
@@ -176,7 +177,7 @@ private fun MaterialBar(
         tabs.forEach { dest ->
             val selected = current == dest
             NavigationBarItem(
-                modifier = Modifier.tourTarget(TourTargets.nav(dest.name)),
+                modifier = Modifier.tourTarget(TourTargets.nav(dest.name)).tvNavItem(dest == current),
                 selected = selected,
                 onClick = { onSelect(dest) },
                 icon = {
@@ -231,7 +232,7 @@ private fun MinimalBar(tabs: List<TopDestination>, current: TopDestination, onSe
             )
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.tourTarget(TourTargets.nav(dest.name)),
+                modifier = Modifier.tourTarget(TourTargets.nav(dest.name)).tvNavItem(dest == current),
             ) {
                 IconButton(onClick = { onSelect(dest) }) {
                     Icon(

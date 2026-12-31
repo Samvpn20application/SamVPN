@@ -139,6 +139,7 @@ fun GlassSheet(
             )
         },
     ) {
+        dev.cluvex.zedsecure.ui.tv.TvFocusHost {
         Column(
             Modifier
                 .fillMaxWidth()
@@ -167,6 +168,7 @@ fun GlassSheet(
             content()
         }
     }
+}
 }
 
 @Composable

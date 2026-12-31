@@ -513,14 +513,14 @@ fun ServersScreen(
     if (showRealDelayNote) {
         AlertDialog(
             onDismissRequest = { showRealDelayNote = false },
-            confirmButton = {
+            confirmButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                 TextButton(onClick = { showRealDelayNote = false }) {
                     Text(stringResource(Res.string.action_ok))
                 }
-            },
+            } },
             icon = { Icon(painterResource(Res.drawable.ic_speed), contentDescription = null) },
             title = { Text(stringResource(Res.string.real_delay_note_title)) },
-            text = {
+            text = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                 Text(
                     stringResource(Res.string.real_delay_note_body),
 
@@ -529,7 +529,7 @@ fun ServersScreen(
                         .fontSize * 1.55f,
                     modifier = Modifier.fillMaxWidth(),
                 )
-            },
+            } },
         )
     }
 
@@ -1653,7 +1653,7 @@ fun ServersScreen(
         AlertDialog(
             onDismissRequest = { ovpnPrompt = null },
             title = { Text(stringResource(Res.string.ovpn_credentials_title)) },
-            text = {
+            text = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                 Column {
                     Text(stringResource(Res.string.ovpn_credentials_body, prompt.name))
                     Spacer(Modifier.height(12.dp))
@@ -1676,13 +1676,13 @@ fun ServersScreen(
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
-            },
-            confirmButton = {
+            } },
+            confirmButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                 TextButton(onClick = save) { Text(stringResource(Res.string.action_save)) }
-            },
-            dismissButton = {
+            } },
+            dismissButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                 TextButton(onClick = { ovpnPrompt = null }) { Text(stringResource(Res.string.action_cancel)) }
-            },
+            } },
         )
     }
 
@@ -1932,19 +1932,19 @@ fun ServersScreen(
         AlertDialog(
             onDismissRequest = { obfuscateCandidates = emptyList() },
             title = { Text(stringResource(Res.string.wg_obfuscate_title)) },
-            text = { Text(stringResource(Res.string.wg_obfuscate_body, pending.size)) },
-            confirmButton = {
+            text = { dev.cluvex.zedsecure.ui.tv.TvFocusHost { Text(stringResource(Res.string.wg_obfuscate_body, pending.size)) } },
+            confirmButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                 TextButton(onClick = {
                     val n = repository.enableWireguardObfuscation(pending)
                     obfuscateCandidates = emptyList()
                     toastRes(Res.string.wg_obfuscate_done, n)
                 }) { Text(stringResource(Res.string.wg_obfuscate_enable)) }
-            },
-            dismissButton = {
+            } },
+            dismissButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                 TextButton(onClick = { obfuscateCandidates = emptyList() }) {
                     Text(stringResource(Res.string.wg_obfuscate_keep))
                 }
-            },
+            } },
         )
     }
 
@@ -2220,7 +2220,7 @@ fun ServersScreen(
         AlertDialog(
             onDismissRequest = { renameTarget = null },
             title = { Text(stringResource(Res.string.servers_rename)) },
-            text = {
+            text = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
@@ -2229,15 +2229,15 @@ fun ServersScreen(
                     keyboardActions = KeyboardActions(onDone = { save() }),
                     modifier = Modifier.fillMaxWidth(),
                 )
-            },
-            confirmButton = {
+            } },
+            confirmButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                 TextButton(onClick = save) { Text(stringResource(Res.string.action_save)) }
-            },
-            dismissButton = {
+            } },
+            dismissButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                 TextButton(onClick = { renameTarget = null }) {
                     Text(stringResource(Res.string.action_cancel))
                 }
-            },
+            } },
         )
     }
 
@@ -2246,8 +2246,8 @@ fun ServersScreen(
             onDismissRequest = { confirmDeleteInvalid = null },
             icon = { Icon(painterResource(Res.drawable.ic_delete), null) },
             title = { Text(stringResource(Res.string.del_invalid)) },
-            text = { Text(stringResource(Res.string.del_invalid_confirm, count)) },
-            confirmButton = {
+            text = { dev.cluvex.zedsecure.ui.tv.TvFocusHost { Text(stringResource(Res.string.del_invalid_confirm, count)) } },
+            confirmButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                 TextButton(
                     enabled = count > 0,
                     onClick = {
@@ -2260,12 +2260,12 @@ fun ServersScreen(
                         }
                     },
                 ) { Text(stringResource(Res.string.action_delete)) }
-            },
-            dismissButton = {
+            } },
+            dismissButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                 TextButton(onClick = { confirmDeleteInvalid = null }) {
                     Text(stringResource(Res.string.action_cancel))
                 }
-            },
+            } },
         )
     }
 
@@ -2274,8 +2274,8 @@ fun ServersScreen(
             onDismissRequest = { confirmDeleteAll = false },
             icon = { Icon(painterResource(Res.drawable.ic_delete), null) },
             title = { Text(stringResource(Res.string.del_all)) },
-            text = { Text(stringResource(Res.string.del_all_confirm)) },
-            confirmButton = {
+            text = { dev.cluvex.zedsecure.ui.tv.TvFocusHost { Text(stringResource(Res.string.del_all_confirm)) } },
+            confirmButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                 TextButton(onClick = {
                     confirmDeleteAll = false
 
@@ -2283,12 +2283,12 @@ fun ServersScreen(
                     repository.removeAll { !it.isLocked }
                     toastRes(Res.string.removed_count, removed)
                 }) { Text(stringResource(Res.string.action_delete)) }
-            },
-            dismissButton = {
+            } },
+            dismissButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                 TextButton(onClick = { confirmDeleteAll = false }) {
                     Text(stringResource(Res.string.action_cancel))
                 }
-            },
+            } },
         )
     }
 
@@ -2296,7 +2296,7 @@ fun ServersScreen(
         AlertDialog(
             onDismissRequest = { moveSelectionTo = false },
             title = { Text(stringResource(Res.string.groups_move)) },
-            text = {
+            text = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                 Column {
                     listOf("" to stringResource(Res.string.groups_manual)).plus(
                         subscriptions.map { it.id to it.name },
@@ -2316,12 +2316,12 @@ fun ServersScreen(
                         }
                     }
                 }
-            },
-            confirmButton = {
+            } },
+            confirmButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                 TextButton(onClick = { moveSelectionTo = false }) {
                     Text(stringResource(Res.string.action_cancel))
                 }
-            },
+            } },
         )
     }
 
@@ -2329,8 +2329,8 @@ fun ServersScreen(
         AlertDialog(
             onDismissRequest = { confirmDeleteSelection = false },
             title = { Text(stringResource(Res.string.action_delete)) },
-            text = { Text(stringResource(Res.string.select_delete_confirm, selected.size)) },
-            confirmButton = {
+            text = { dev.cluvex.zedsecure.ui.tv.TvFocusHost { Text(stringResource(Res.string.select_delete_confirm, selected.size)) } },
+            confirmButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                 TextButton(onClick = {
                     val n = selected.size
                     repository.removeAll(selected)
@@ -2339,12 +2339,12 @@ fun ServersScreen(
                     selected = emptySet()
                     toastRes(Res.string.removed_count, n)
                 }) { Text(stringResource(Res.string.action_delete)) }
-            },
-            dismissButton = {
+            } },
+            dismissButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                 TextButton(onClick = { confirmDeleteSelection = false }) {
                     Text(stringResource(Res.string.action_cancel))
                 }
-            },
+            } },
         )
     }
 
@@ -2352,7 +2352,7 @@ fun ServersScreen(
         AlertDialog(
             onDismissRequest = { moveTarget = null },
             title = { Text(stringResource(Res.string.groups_move)) },
-            text = {
+            text = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                 Column {
                     listOf("" to stringResource(Res.string.groups_manual)).plus(
                         subscriptions.map { it.id to it.name },
@@ -2372,10 +2372,10 @@ fun ServersScreen(
                         }
                     }
                 }
-            },
-            confirmButton = {
+            } },
+            confirmButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                 TextButton(onClick = { moveTarget = null }) { Text(stringResource(Res.string.action_cancel)) }
-            },
+            } },
         )
     }
 
@@ -2384,18 +2384,18 @@ fun ServersScreen(
             onDismissRequest = { deleteTarget = null },
             icon = { Icon(painterResource(Res.drawable.ic_delete), null) },
             title = { Text(stringResource(Res.string.servers_delete_confirm_title)) },
-            text = { Text(stringResource(Res.string.servers_delete_confirm_body, target.name)) },
-            confirmButton = {
+            text = { dev.cluvex.zedsecure.ui.tv.TvFocusHost { Text(stringResource(Res.string.servers_delete_confirm_body, target.name)) } },
+            confirmButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                 TextButton(onClick = {
                     repository.remove(target.id)
                     deleteTarget = null
                 }) { Text(stringResource(Res.string.action_delete)) }
-            },
-            dismissButton = {
+            } },
+            dismissButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                 TextButton(onClick = { deleteTarget = null }) {
                     Text(stringResource(Res.string.action_cancel))
                 }
-            },
+            } },
         )
     }
 }
@@ -2702,6 +2702,7 @@ private fun AddServerSheet(
         return
     }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberAppSheetState()) {
+        dev.cluvex.zedsecure.ui.tv.TvFocusHost {
         Column(
             Modifier
                 .fillMaxWidth()
@@ -2749,6 +2750,7 @@ private fun AddServerSheet(
             Option(Res.drawable.ic_add_link, Res.string.subs_add, onSubscription)
         }
     }
+}
 }
 
 @Composable
@@ -2931,6 +2933,7 @@ private fun RawJsonSheet(
 
         sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded)),
     ) {
+        dev.cluvex.zedsecure.ui.tv.TvFocusHost {
         Column(
             Modifier
                 .fillMaxSize()
@@ -3009,6 +3012,7 @@ private fun RawJsonSheet(
             }
         }
     }
+}
 }
 
 private enum class JsonFlavour { Xray, SingBox }

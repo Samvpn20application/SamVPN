@@ -429,6 +429,7 @@ private fun SamGenericSheet(sub: Subscription, plan: SamPlan, palette: SamPalett
             )
         },
     ) {
+        dev.cluvex.zedsecure.ui.tv.TvFocusHost {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 18.dp)) {
             Text(
                 stringResource(Res.string.sam_plan_title),
@@ -454,6 +455,7 @@ private fun SamGenericSheet(sub: Subscription, plan: SamPlan, palette: SamPalett
             }
         }
     }
+}
 }
 
 /** Sheet content shared by all designs: days / traffic left, used of total, bar, warning, renew / support / channel. */

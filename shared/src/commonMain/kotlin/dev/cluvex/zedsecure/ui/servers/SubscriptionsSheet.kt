@@ -88,6 +88,7 @@ fun SubscriptionsSheet(
 
         sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded)),
     ) {
+        dev.cluvex.zedsecure.ui.tv.TvFocusHost {
         SubscriptionsPanel(
             repository = repository,
             onImported = onDismiss,
@@ -99,6 +100,7 @@ fun SubscriptionsSheet(
                 .padding(start = 20.dp, end = 20.dp, bottom = 26.dp),
         )
     }
+}
 }
 
 @Composable
@@ -365,7 +367,7 @@ fun SubscriptionsPanel(
         AlertDialog(
             onDismissRequest = { renameTarget = null },
             title = { Text(stringResource(Res.string.subs_edit)) },
-            text = {
+            text = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                 Column(
                     Modifier.heightIn(max = 560.dp).appVerticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -415,8 +417,8 @@ fun SubscriptionsPanel(
                         )
                     }
                 }
-            },
-            confirmButton = {
+            } },
+            confirmButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                 TextButton(onClick = {
                     val changed = preset != target.preset
                     repository.editSubscription(target.id, newName, newUa, newUrl, preset)
@@ -429,12 +431,12 @@ fun SubscriptionsPanel(
                         }
                     }
                 }) { Text(stringResource(Res.string.action_save)) }
-            },
-            dismissButton = {
+            } },
+            dismissButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                 TextButton(onClick = { renameTarget = null }) {
                     Text(stringResource(Res.string.action_cancel))
                 }
-            },
+            } },
         )
     }
 
@@ -443,18 +445,18 @@ fun SubscriptionsPanel(
             onDismissRequest = { deleteTarget = null },
             icon = { Icon(painterResource(Res.drawable.ic_delete), null) },
             title = { Text(stringResource(Res.string.subs_delete_confirm_title)) },
-            text = { Text(stringResource(Res.string.subs_delete_confirm_body, target.name)) },
-            confirmButton = {
+            text = { dev.cluvex.zedsecure.ui.tv.TvFocusHost { Text(stringResource(Res.string.subs_delete_confirm_body, target.name)) } },
+            confirmButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                 TextButton(onClick = {
                     repository.removeSubscription(target.id, alsoRemoveServers = true)
                     deleteTarget = null
                 }) { Text(stringResource(Res.string.action_delete)) }
-            },
-            dismissButton = {
+            } },
+            dismissButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                 TextButton(onClick = { deleteTarget = null }) {
                     Text(stringResource(Res.string.action_cancel))
                 }
-            },
+            } },
         )
     }
 }

@@ -650,7 +650,7 @@ fun SettingsEditRow(
                 )
             },
             title = { Text(title, style = MaterialTheme.typography.headlineSmallEmphasized) },
-            text = {
+            text = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                 OutlinedTextField(
                     value = text,
                     onValueChange = { text = it },
@@ -685,15 +685,15 @@ fun SettingsEditRow(
                     },
                     modifier = Modifier.fillMaxWidth(),
                 )
-            },
-            confirmButton = {
+            } },
+            confirmButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                 Button(onClick = save) { Text(stringResource(Res.string.action_save)) }
-            },
-            dismissButton = {
+            } },
+            dismissButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                 TextButton(onClick = { showDialog = false }) {
                     Text(stringResource(Res.string.action_cancel))
                 }
-            },
+            } },
         )
     }
 }

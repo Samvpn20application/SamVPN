@@ -279,6 +279,7 @@ fun BentoHub(
 
     if (adding) {
         ModalBottomSheet(onDismissRequest = { adding = false }, sheetState = rememberAppSheetState(), containerColor = c.ground) {
+        dev.cluvex.zedsecure.ui.tv.TvFocusHost {
             Column(
                 Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = BentoMetrics.gutter, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -307,6 +308,7 @@ fun BentoHub(
                 Spacer(Modifier.height(16.dp))
             }
         }
+}
     }
 }
 

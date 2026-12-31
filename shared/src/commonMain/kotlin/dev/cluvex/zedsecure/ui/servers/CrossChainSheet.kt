@@ -79,6 +79,7 @@ fun CrossChainSheet(
 
         sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded)),
     ) {
+        dev.cluvex.zedsecure.ui.tv.TvFocusHost {
         Column(Modifier.fillMaxWidth().imePadding()) {
             val listState = rememberLazyListState()
             LazyColumn(
@@ -244,6 +245,7 @@ fun CrossChainSheet(
             }
         }
     }
+}
 }
 
 @Composable

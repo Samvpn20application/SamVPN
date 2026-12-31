@@ -130,6 +130,7 @@ private fun CountryPickerSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded)),
     ) {
+        dev.cluvex.zedsecure.ui.tv.TvFocusHost {
         Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 8.dp)) {
             Text(
                 stringResource(Res.string.psiphon_country_pick),
@@ -157,6 +158,7 @@ private fun CountryPickerSheet(
             }
         }
     }
+}
 }
 
 @Composable

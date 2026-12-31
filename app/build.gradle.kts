@@ -91,6 +91,25 @@ android {
         }
     }
 
+    testOptions {
+        unitTests {
+            // Robolectric TV UI tests (app/src/test) read the merged app assets (Compose resources).
+            isIncludeAndroidResources = true
+            all { test ->
+                test.maxHeapSize = "2g"
+                providers.gradleProperty("tv.settle").orNull?.let { test.systemProperty("tv.settle", it) }
+                // Optional proxy for Robolectric's one-time android-all download (sandbox builds only).
+                providers.gradleProperty("samvpn.testProxyHost").orNull?.let { host ->
+                    val port = providers.gradleProperty("samvpn.testProxyPort").getOrElse("3128")
+                    test.systemProperty("http.proxyHost", host)
+                    test.systemProperty("https.proxyHost", host)
+                    test.systemProperty("http.proxyPort", port)
+                    test.systemProperty("https.proxyPort", port)
+                }
+            }
+        }
+    }
+
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"

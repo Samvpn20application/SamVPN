@@ -62,8 +62,9 @@ import dev.cluvex.zedsecure.ui.settings.SettingsScreen
 import dev.cluvex.zedsecure.ui.update.NudgeHost
 import dev.cluvex.zedsecure.ui.vault.VaultImportHost
 import dev.cluvex.zedsecure.ui.vault.VaultScreen
+import dev.cluvex.zedsecure.ui.tv.tvNavGroup
+import dev.cluvex.zedsecure.ui.tv.tvContentGroup
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun MainScaffold(
     settings: AppSettings,
@@ -79,6 +80,45 @@ fun MainScaffold(
     appVersion: String = "",
 ) {
     val platform = dev.cluvex.zedsecure.ui.platform.LocalPlatform.current
+    val isTv = androidx.compose.runtime.remember(platform) { platform.isTv }
+    val accent = when (settings.appDesign) {
+        dev.cluvex.zedsecure.domain.model.AppDesign.Noir -> dev.cluvex.zedsecure.ui.noir.Noir.colors.accent
+        dev.cluvex.zedsecure.domain.model.AppDesign.Glass -> dev.cluvex.zedsecure.ui.glass.Glass.colors.tint
+        dev.cluvex.zedsecure.domain.model.AppDesign.Bento -> dev.cluvex.zedsecure.ui.bento.Bento.colors.lime
+        else -> MaterialTheme.colorScheme.primary
+    }
+    dev.cluvex.zedsecure.ui.tv.TvRoot(isTv = isTv, accent = accent) {
+        MainScaffoldBody(
+            settings = settings,
+            configRepository = configRepository,
+            onToggleConnection = onToggleConnection,
+            onActiveServerChanged = onActiveServerChanged,
+            onImportZsx = onImportZsx,
+            onUpdateSettings = onUpdateSettings,
+            onLanguage = onLanguage,
+            aiBridge = aiBridge,
+            appVersion = appVersion,
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun MainScaffoldBody(
+    settings: AppSettings,
+    configRepository: ConfigRepository,
+    onToggleConnection: () -> Unit,
+
+    onActiveServerChanged: () -> Unit = {},
+    onImportZsx: () -> Unit,
+    onUpdateSettings: ((AppSettings) -> AppSettings) -> Unit,
+    onLanguage: (AppLanguage) -> Unit,
+
+    aiBridge: dev.cluvex.zedsecure.domain.ai.AiAppBridge? = null,
+    appVersion: String = "",
+) {
+    val platform = dev.cluvex.zedsecure.ui.platform.LocalPlatform.current
+    val tv = dev.cluvex.zedsecure.ui.tv.LocalTv.current
     var current by rememberSaveable { mutableStateOf(TopDestination.Home) }
 
     var setupDone by rememberSaveable {
@@ -131,7 +171,7 @@ fun MainScaffold(
                 available: androidx.compose.ui.geometry.Offset,
                 source: androidx.compose.ui.input.nestedscroll.NestedScrollSource,
             ): androidx.compose.ui.geometry.Offset {
-                if (glassShrink) {
+                if (glassShrink && tv == null) {
                     if (consumed.y < -4f) glassMini = true else if (consumed.y > 4f || available.y > 24f) glassMini = false
                 }
                 return androidx.compose.ui.geometry.Offset.Zero
@@ -146,7 +186,7 @@ fun MainScaffold(
                 available: androidx.compose.ui.geometry.Offset,
                 source: androidx.compose.ui.input.nestedscroll.NestedScrollSource,
             ): androidx.compose.ui.geometry.Offset {
-                if (autoHide) {
+                if (autoHide && tv == null) {
                     if (consumed.y < -4f) dockShown = false else if (consumed.y > 4f || available.y > 24f) dockShown = true
                 }
                 return androidx.compose.ui.geometry.Offset.Zero
@@ -161,7 +201,7 @@ fun MainScaffold(
                 available: androidx.compose.ui.geometry.Offset,
                 source: androidx.compose.ui.input.nestedscroll.NestedScrollSource,
             ): androidx.compose.ui.geometry.Offset {
-                if (noirAutoHide) {
+                if (noirAutoHide && tv == null) {
                     if (consumed.y < -4f) dockShown = false else if (consumed.y > 4f || available.y > 24f) dockShown = true
                 }
                 return androidx.compose.ui.geometry.Offset.Zero
@@ -207,7 +247,12 @@ fun MainScaffold(
 
     NudgeHost(settings = settings, onUpdateSettings = onUpdateSettings)
 
-    BackHandler(enabled = current != TopDestination.Home) { current = TopDestination.Home }
+    // TV: BACK first brings focus down to the bottom bar; the next BACK then goes Home / exits.
+    // (One handler, deciding at press time, so handler ordering can't swallow the second BACK.)
+    BackHandler(enabled = current != TopDestination.Home || (tv != null && !tv.navHasFocus && tourStep < 0)) {
+        if (tv != null && !tv.navHasFocus && tourStep < 0 && tv.focusNav()) return@BackHandler
+        current = TopDestination.Home
+    }
 
     BackHandler(enabled = glass && glassSearch.active) { glassSearch.close() }
 
@@ -249,6 +294,15 @@ fun MainScaffold(
 
     dev.cluvex.zedsecure.ui.sam.SamIntroHost(enabled = tourStep < 0 && !spaceUnlocked)
 
+    if (tv != null) {
+        androidx.compose.runtime.SideEffect { tv.screen = current.name }
+        androidx.compose.runtime.LaunchedEffect(current) {
+            if (current != TopDestination.Home || tv.navHasFocus) return@LaunchedEffect
+            kotlinx.coroutines.delay(450)
+            if (!tv.navHasFocus && !tv.focusConnect()) tv.focusNav()
+        }
+    }
+
     val serverTargets = androidx.compose.runtime.remember(profiles) {
         profiles.filter { it.standardLink != null }.map { it.id to it.name }
     }
@@ -274,12 +328,23 @@ fun MainScaffold(
         contentColor = MaterialTheme.colorScheme.onBackground,
         bottomBar = {
             if (!dock && !glass && !noir) {
-                dev.cluvex.zedsecure.ui.navigation.ZedNavBar(
-                    style = barStyle,
-                    tabs = tabs,
-                    current = current,
-                    onSelect = { current = it },
-                )
+                if (tv != null) {
+                    androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().tvNavGroup()) {
+                        dev.cluvex.zedsecure.ui.navigation.ZedNavBar(
+                            style = barStyle,
+                            tabs = tabs,
+                            current = current,
+                            onSelect = { current = it },
+                        )
+                    }
+                } else {
+                    dev.cluvex.zedsecure.ui.navigation.ZedNavBar(
+                        style = barStyle,
+                        tabs = tabs,
+                        current = current,
+                        onSelect = { current = it },
+                    )
+                }
             }
         },
     ) { scaffoldPadding ->
@@ -305,6 +370,7 @@ fun MainScaffold(
       androidx.compose.foundation.layout.Box(
           Modifier
               .fillMaxSize()
+              .tvContentGroup()
               .then(
                   when {
                       dock -> Modifier.nestedScroll(dockScroll)
@@ -602,8 +668,8 @@ fun MainScaffold(
             tabs = tabs,
             current = current,
             onSelect = { current = it },
-            visible = dockShown || !autoHide,
-            modifier = Modifier.align(Alignment.BottomCenter),
+            visible = dockShown || !autoHide || tv != null,
+            modifier = Modifier.align(Alignment.BottomCenter).tvNavGroup(),
         )
     }
 
@@ -617,14 +683,14 @@ fun MainScaffold(
                 current = it
             },
             backdrop = glassChrome.combined,
-            minimized = glassMini,
+            minimized = glassMini && tv == null,
             onExpand = { glassMini = false },
             search = glassSearch,
             onOpenSearch = {
                 if (current != TopDestination.Servers && current != TopDestination.Settings) current = TopDestination.Servers
                 glassSearch.active = true
             },
-            modifier = Modifier.align(Alignment.BottomCenter),
+            modifier = Modifier.align(Alignment.BottomCenter).tvNavGroup(),
             tilt = dev.cluvex.zedsecure.ui.glass.rememberGlassTilt(settings.glass.motionHighlights),
         )
     }
@@ -634,7 +700,7 @@ fun MainScaffold(
             tabs = tabs,
             current = current,
             onSelect = { current = it },
-            dockVisible = dockShown || !settings.noir.dockAutoHide,
+            dockVisible = dockShown || !settings.noir.dockAutoHide || tv != null,
             backdrop = noirBackdrop,
             ui = connectionVm.ui,
             info = homeVm.info,
@@ -655,7 +721,7 @@ fun MainScaffold(
             locatesExit = activeProfile?.isDnsTunnel != true,
             onLocate = { key -> homeVm.refresh(settleDelayMs = 300, exitKey = key) },
             onOpenHome = { current = TopDestination.Home },
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().tvNavGroup(),
         )
     }
 

@@ -65,7 +65,7 @@ fun QrDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
-        text = {
+        text = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
             Column(
                 Modifier.fillMaxWidth().appVerticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -86,14 +86,14 @@ fun QrDialog(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-        },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(closeLabel) } },
-        dismissButton = {
+        } },
+        confirmButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost { TextButton(onClick = onDismiss) { Text(closeLabel) } } },
+        dismissButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
             Row2(
                 first = { TextButton(onClick = onCopy) { Text(copyLabel) } },
                 second = { TextButton(onClick = onShare) { Text(shareLabel) } },
             )
-        },
+        } },
     )
 }
 

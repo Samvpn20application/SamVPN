@@ -1,5 +1,6 @@
 package dev.cluvex.zedsecure.ui.bento
 
+import dev.cluvex.zedsecure.ui.tv.tvConnectTarget
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -113,12 +114,12 @@ fun BentoConnectControl(
     serverName: String? = null,
 ) {
     when (Bento.prefs.connect) {
-        BentoConnect.Slide -> BentoConnectBar(state, onToggle, animate, modifier)
-        BentoConnect.Button -> BentoConnectButton(state, onToggle, modifier)
-        BentoConnect.Morph -> BentoConnectMorph(state, onToggle, animate, elapsedSeconds, serverName, modifier)
-        BentoConnect.Rail -> BentoConnectRail(state, onToggle, animate, elapsedSeconds, modifier)
-        BentoConnect.Hold -> BentoConnectHold(state, onToggle, animate, elapsedSeconds, serverName, modifier)
-        BentoConnect.Tile -> BentoConnectTile(state, onToggle, animate, elapsedSeconds, serverName, modifier)
+        BentoConnect.Slide -> BentoConnectBar(state, onToggle, animate, modifier.tvConnectTarget(onToggle))
+        BentoConnect.Button -> BentoConnectButton(state, onToggle, modifier.tvConnectTarget())
+        BentoConnect.Morph -> BentoConnectMorph(state, onToggle, animate, elapsedSeconds, serverName, modifier.tvConnectTarget())
+        BentoConnect.Rail -> BentoConnectRail(state, onToggle, animate, elapsedSeconds, modifier.tvConnectTarget())
+        BentoConnect.Hold -> BentoConnectHold(state, onToggle, animate, elapsedSeconds, serverName, modifier.tvConnectTarget(onToggle))
+        BentoConnect.Tile -> BentoConnectTile(state, onToggle, animate, elapsedSeconds, serverName, modifier.tvConnectTarget())
     }
 }
 

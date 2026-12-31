@@ -95,7 +95,7 @@ internal fun VaultUnlockDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(painterResource(Res.drawable.ic_encrypted), null) },
         title = { Text(name.ifBlank { stringResource(Res.string.vault_unlock_title) }) },
-        text = {
+        text = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (note.isNotBlank()) {
                     NoteText(
@@ -135,17 +135,17 @@ internal fun VaultUnlockDialog(
                     )
                 }
             }
-        },
-        confirmButton = {
+        } },
+        confirmButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
             TextButton(
                 onClick = { onUnlock(if (passwordProtected) password else null) },
                 enabled = !passwordProtected || password.isNotBlank(),
             ) {
                 Text(stringResource(if (passwordProtected) Res.string.vault_unlock else Res.string.zsx_import_action))
             }
-        },
-        dismissButton = {
+        } },
+        dismissButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
             TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) }
-        },
+        } },
     )
 }

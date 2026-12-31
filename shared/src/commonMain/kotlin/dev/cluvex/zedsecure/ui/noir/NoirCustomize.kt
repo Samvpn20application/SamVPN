@@ -296,10 +296,10 @@ internal fun NoirCustomizePage(
             title = {
                 Text(stringResource(Res.string.noir_customize_reset_confirm), style = NoirType.title(22.sp), color = c.text)
             },
-            text = {
+            text = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                 Text(stringResource(Res.string.noir_customize_reset_sub), style = NoirType.body(14.sp), color = c.text2)
-            },
-            confirmButton = {
+            } },
+            confirmButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                 NoirButton(
                     text = stringResource(Res.string.personalize_reset),
                     onClick = {
@@ -310,15 +310,15 @@ internal fun NoirCustomizePage(
                     kind = NoirButtonKind.Danger,
                     height = 44.dp,
                 )
-            },
-            dismissButton = {
+            } },
+            dismissButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                 NoirButton(
                     text = stringResource(Res.string.action_cancel),
                     onClick = { confirmReset = false },
                     kind = NoirButtonKind.Ghost,
                     height = 44.dp,
                 )
-            },
+            } },
         )
     }
 }

@@ -88,6 +88,7 @@ internal fun ResolverScanTools(
     if (scanning) {
         val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
         ModalBottomSheet(onDismissRequest = { scanning = false }, sheetState = state) {
+        dev.cluvex.zedsecure.ui.tv.TvFocusHost {
             DnsScannerPage(
                 contentPadding = PaddingValues(bottom = 24.dp),
                 modifier = Modifier.fillMaxWidth().fillMaxHeight(0.94f),
@@ -103,5 +104,6 @@ internal fun ResolverScanTools(
                 ),
             )
         }
+}
     }
 }

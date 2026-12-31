@@ -64,6 +64,7 @@ fun MasterDnsSheet(
 
         sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded)),
     ) {
+        dev.cluvex.zedsecure.ui.tv.TvFocusHost {
         Column(
             Modifier
                 .fillMaxWidth()
@@ -174,6 +175,7 @@ fun MasterDnsSheet(
             }
         }
     }
+}
 }
 
 @Composable

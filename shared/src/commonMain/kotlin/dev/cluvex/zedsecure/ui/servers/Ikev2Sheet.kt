@@ -113,6 +113,7 @@ fun Ikev2Sheet(
 
         sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded)),
     ) {
+        dev.cluvex.zedsecure.ui.tv.TvFocusHost {
         Column(
             Modifier
                 .fillMaxWidth()
@@ -369,6 +370,7 @@ fun Ikev2Sheet(
             }
         }
     }
+}
 }
 
 @Composable

@@ -1,5 +1,6 @@
 package dev.cluvex.zedsecure.ui.bento
 
+import dev.cluvex.zedsecure.ui.tv.tvNavItem
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
@@ -127,6 +128,7 @@ private fun DockItem(
     Row(
         Modifier
             .tourTarget(TourTargets.nav(destination.name))
+            .tvNavItem(active)
             .height(BentoDockHeight - 8.dp)
             .widthIn(min = 50.dp)
             .clip(RoundedCornerShape(24.dp))

@@ -560,7 +560,7 @@ private fun NoirSettingsEditDialog(
         containerColor = c.sheet,
         shape = RoundedCornerShape(Noir.corner + 4.dp),
         title = { Text(title, style = NoirType.title(22.sp), color = c.text) },
-        text = {
+        text = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
             BasicTextField(
                 value = field,
                 onValueChange = { field = it },
@@ -606,13 +606,13 @@ private fun NoirSettingsEditDialog(
                     }
                 },
             )
-        },
-        confirmButton = {
+        } },
+        confirmButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
             NoirButton(stringResource(Res.string.action_save), onClick = save, height = 44.dp)
-        },
-        dismissButton = {
+        } },
+        dismissButton = { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
             NoirButton(stringResource(Res.string.action_cancel), onClick = onDismiss, kind = NoirButtonKind.Ghost, height = 44.dp)
-        },
+        } },
     )
 }
 

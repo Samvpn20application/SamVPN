@@ -59,6 +59,7 @@ fun SshSheet(
 
         sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded)),
     ) {
+        dev.cluvex.zedsecure.ui.tv.TvFocusHost {
         Column(
             Modifier.fillMaxWidth().appVerticalScroll(rememberScrollState()).imePadding()
                 .padding(start = 20.dp, end = 20.dp, bottom = 28.dp),
@@ -109,6 +110,7 @@ fun SshSheet(
             ) { Text(stringResource(Res.string.action_save), fontWeight = FontWeight.SemiBold) }
         }
     }
+}
 }
 
 @Composable
