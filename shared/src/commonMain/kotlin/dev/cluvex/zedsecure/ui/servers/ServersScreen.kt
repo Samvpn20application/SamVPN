@@ -753,9 +753,9 @@ fun ServersScreen(
                                 onDismissRequest = { pingMenu = false },
                                 shape = RoundedCornerShape(24.dp),
                                 containerColor = gc.menu,
-                            ) {
+                            ) { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                                 pingMenuItems()
-                            }
+                            }}
                         }
                         dev.cluvex.zedsecure.ui.glass.GlassToolIcon(
                             icon = dev.cluvex.zedsecure.ui.glass.GlassIcons.Plus,
@@ -775,7 +775,7 @@ fun ServersScreen(
                                 onDismissRequest = { overflowOpen = false },
                                 shape = RoundedCornerShape(24.dp),
                                 containerColor = gc.menu,
-                            ) {
+                            ) { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                                 if (onDetectServerLocation != null) {
                                     dev.cluvex.zedsecure.ui.glass.ZedMenuItem(
                                         text = stringResource(Res.string.bento_detect_location_title),
@@ -799,7 +799,7 @@ fun ServersScreen(
                                 )
                                 dev.cluvex.zedsecure.ui.glass.ZedMenuDivider()
                                 overflowItems()
-                            }
+                            }}
                         }
                     }
                 }
@@ -826,9 +826,9 @@ fun ServersScreen(
                             onDismissRequest = { pingMenu = false },
                             shape = dev.cluvex.zedsecure.ui.glass.zedMenuShape(MaterialTheme.shapes.largeIncreased),
                             containerColor = dev.cluvex.zedsecure.ui.glass.zedMenuContainer(),
-                        ) {
+                        ) { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                             pingMenuItems()
-                        }
+                        }}
                     }
                     Box {
                         dev.cluvex.zedsecure.ui.bento.BentoIconButton(
@@ -842,9 +842,9 @@ fun ServersScreen(
                             onDismissRequest = { overflowOpen = false },
                             shape = dev.cluvex.zedsecure.ui.glass.zedMenuShape(MaterialTheme.shapes.largeIncreased),
                             containerColor = dev.cluvex.zedsecure.ui.glass.zedMenuContainer(),
-                        ) {
+                        ) { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                             overflowItems()
-                        }
+                        }}
                     }
                     dev.cluvex.zedsecure.ui.bento.MotifButton(
                         shape = androidx.compose.material3.MaterialShapes.Clover4Leaf,
@@ -894,9 +894,9 @@ fun ServersScreen(
                         onDismissRequest = { pingMenu = false },
                         shape = dev.cluvex.zedsecure.ui.glass.zedMenuShape(MaterialTheme.shapes.largeIncreased),
                         containerColor = dev.cluvex.zedsecure.ui.glass.zedMenuContainer(),
-                    ) {
+                    ) { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                         pingMenuItems()
-                    }
+                    }}
                 }
 
                 if (testing) {
@@ -953,9 +953,9 @@ fun ServersScreen(
                         onDismissRequest = { overflowOpen = false },
                         shape = dev.cluvex.zedsecure.ui.glass.zedMenuShape(MaterialTheme.shapes.largeIncreased),
                         containerColor = dev.cluvex.zedsecure.ui.glass.zedMenuContainer(),
-                    ) {
+                    ) { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                         overflowItems()
-                    }
+                    }}
                 }
             }
 
@@ -1089,7 +1089,7 @@ fun ServersScreen(
                                 onDismissRequest = { menuOpen = false },
                                 shape = dev.cluvex.zedsecure.ui.glass.zedMenuShape(MaterialTheme.shapes.largeIncreased),
                                 containerColor = dev.cluvex.zedsecure.ui.glass.zedMenuContainer(),
-                            ) {
+                            ) { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                                 dev.cluvex.zedsecure.ui.glass.ZedMenuItem(
                                     text = stringResource(Res.string.subs_update),
                                     icon = Res.drawable.ic_sync,
@@ -1109,7 +1109,7 @@ fun ServersScreen(
                                         showSubs = true
                                     },
                                 )
-                            }
+                            }}
                         }
                     }
                 }
@@ -2596,7 +2596,7 @@ private fun ServerCard(
                     onDismissRequest = { menuOpen = false },
                     shape = dev.cluvex.zedsecure.ui.glass.zedMenuShape(MaterialTheme.shapes.largeIncreased),
                     containerColor = dev.cluvex.zedsecure.ui.glass.zedMenuContainer(),
-                ) {
+                ) { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                     ServerMenuItems(
                         profile = profile,
                         shareLink = shareLink,
@@ -2610,7 +2610,7 @@ private fun ServerCard(
                         onDelete = onDelete,
                         close = { menuOpen = false },
                     )
-                }
+                }}
             }
         }
     }

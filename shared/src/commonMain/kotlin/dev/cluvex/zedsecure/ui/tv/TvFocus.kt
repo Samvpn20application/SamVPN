@@ -24,6 +24,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import kotlinx.coroutines.launch
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.composed
@@ -176,9 +181,29 @@ fun TvRoot(isTv: Boolean, accent: Color, content: @Composable () -> Unit) {
         ),
         LocalTvAccent provides accent,
     ) {
-        TvFocusBox(Modifier.fillMaxSize(), root = true) { content() }
+        // A phone layout stretched over a 16:9 screen looks oversized: on TV draw everything a touch
+        // denser and keep the app in a centred column, with the theme background filling the sides.
+        val base = androidx.compose.ui.platform.LocalDensity.current
+        val tvDensity = androidx.compose.ui.unit.Density(base.density * TvDensityScale, base.fontScale)
+        androidx.compose.foundation.layout.Box(
+            Modifier.fillMaxSize().background(androidx.compose.material3.MaterialTheme.colorScheme.background),
+            contentAlignment = Alignment.Center,
+        ) {
+            CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides tvDensity) {
+                TvFocusBox(
+                    Modifier.fillMaxHeight().widthIn(max = TvContentMaxWidth).fillMaxWidth(),
+                    root = true,
+                ) { content() }
+            }
+        }
     }
 }
+
+/** TV only: how much denser than the system density the UI is drawn (0.88 → ~1090×615 dp on 1080p). */
+const val TvDensityScale = 0.88f
+
+/** TV only: the app column's widest size, so lists and cards don't stretch edge to edge. */
+val TvContentMaxWidth = 820.dp
 
 val LocalTvAccent = staticCompositionLocalOf { Color(0xFFFFC94D) }
 

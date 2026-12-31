@@ -227,7 +227,7 @@ fun NoirServersTopBar(
                     onDismissRequest = onPingMenuDismiss,
                     shape = menuShape,
                     containerColor = c.menu,
-                    content = pingMenu,
+                    content = { dev.cluvex.zedsecure.ui.tv.TvFocusHost { pingMenu() } },
                 )
             }
             Box {
@@ -242,7 +242,7 @@ fun NoirServersTopBar(
                     onDismissRequest = onMoreMenuDismiss,
                     shape = menuShape,
                     containerColor = c.menu,
-                    content = moreMenu,
+                    content = { dev.cluvex.zedsecure.ui.tv.TvFocusHost { moreMenu() } },
                 )
             }
             NoirIconButton(
@@ -586,9 +586,9 @@ fun NoirServersRow(
                 onDismissRequest = { menuOpen = false },
                 shape = RoundedCornerShape(Noir.corner * 0.8f),
                 containerColor = c.menu,
-            ) {
+            ) { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                 menu { menuOpen = false }
-            }
+            }}
         }
     }
 }

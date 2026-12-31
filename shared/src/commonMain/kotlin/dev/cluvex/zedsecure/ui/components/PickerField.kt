@@ -43,7 +43,7 @@ fun <T> PickerField(
                 .fillMaxWidth()
                 .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
         )
-        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
             options.forEach { (value, text) ->
                 DropdownMenuItem(
                     text = { Text(text) },
@@ -53,6 +53,6 @@ fun <T> PickerField(
                     },
                 )
             }
-        }
+        }}
     }
 }

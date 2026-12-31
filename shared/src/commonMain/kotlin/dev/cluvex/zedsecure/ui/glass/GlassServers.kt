@@ -183,9 +183,9 @@ fun GlassServerRow(
                 onDismissRequest = { menuOpen = false },
                 shape = RoundedCornerShape(24.dp),
                 containerColor = c.menu,
-            ) {
+            ) { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                 menu { menuOpen = false }
-            }
+            }}
         }
     }
 }

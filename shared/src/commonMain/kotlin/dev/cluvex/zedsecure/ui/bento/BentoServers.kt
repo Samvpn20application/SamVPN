@@ -152,9 +152,9 @@ fun BentoServerRow(
                 expanded = menuOpen,
                 onDismissRequest = { menuOpen = false },
                 shape = MaterialTheme.shapes.largeIncreased,
-            ) {
+            ) { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                 menu { menuOpen = false }
-            }
+            }}
         }
     }
 }

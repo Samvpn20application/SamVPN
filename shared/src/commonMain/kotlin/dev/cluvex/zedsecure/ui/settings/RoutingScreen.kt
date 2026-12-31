@@ -267,7 +267,7 @@ fun RoutingScreen(
                         OutlinedButton(onClick = { presetOpen = true }) {
                             Text(stringResource(Res.string.routing_add_preset))
                         }
-                        DropdownMenu(expanded = presetOpen, onDismissRequest = { presetOpen = false }) {
+                        DropdownMenu(expanded = presetOpen, onDismissRequest = { presetOpen = false }) { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                             RulesetPresets.all().forEach { preset ->
                                 DropdownMenuItem(
                                     text = { Text(preset.label) },
@@ -283,7 +283,7 @@ fun RoutingScreen(
                                     },
                                 )
                             }
-                        }
+                        }}
                     }
                     Spacer(Modifier.width(8.dp))
                     OutlinedButton(onClick = {
@@ -301,7 +301,7 @@ fun RoutingScreen(
                                 contentDescription = stringResource(Res.string.routing_ruleset_menu),
                             )
                         }
-                        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                             RoutingPresetType.entries.forEach { type ->
                                 DropdownMenuItem(
                                     text = { Text(type.label()) },
@@ -336,7 +336,7 @@ fun RoutingScreen(
                                     platform.toast(exportOkMsg)
                                 },
                             )
-                        }
+                        }}
                     }
                 }
             }

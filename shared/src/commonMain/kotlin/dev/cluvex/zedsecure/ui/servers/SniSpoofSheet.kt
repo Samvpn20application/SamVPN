@@ -102,7 +102,7 @@ fun SniSpoofSheet(
                             androidx.compose.material3.ExposedDropdownMenuAnchorType.PrimaryNotEditable,
                         ),
                     )
-                    DropdownMenu(expanded = pickerOpen, onDismissRequest = { pickerOpen = false }) {
+                    DropdownMenu(expanded = pickerOpen, onDismissRequest = { pickerOpen = false }) { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                         candidates.forEach { server ->
                             DropdownMenuItem(
                                 text = { Text("${server.name} · ${server.address}:${server.port}") },
@@ -119,7 +119,7 @@ fun SniSpoofSheet(
                                 },
                             )
                         }
-                    }
+                    }}
                 }
                 Row {
                     AssistChip(

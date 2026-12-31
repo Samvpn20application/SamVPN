@@ -379,7 +379,7 @@ private fun ModelPicker(models: List<AiModel>, selected: String, onSelect: (Stri
         ExposedDropdownMenu(
             expanded = open,
             onDismissRequest = { open = false; filter = "" },
-        ) {
+        ) { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
             if (shown.isEmpty()) {
                 DropdownMenuItem(
                     text = { Text(stringResource(Res.string.ai_model_none)) },
@@ -408,6 +408,6 @@ private fun ModelPicker(models: List<AiModel>, selected: String, onSelect: (Stri
                     },
                 )
             }
-        }
+        }}
     }
 }

@@ -546,7 +546,7 @@ private fun PresetField(
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable),
         )
-        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
             presets.forEach { (preset, text) ->
                 DropdownMenuItem(
                     text = { Text(text, maxLines = 2) },
@@ -556,7 +556,7 @@ private fun PresetField(
                     },
                 )
             }
-        }
+        }}
     }
 }
 

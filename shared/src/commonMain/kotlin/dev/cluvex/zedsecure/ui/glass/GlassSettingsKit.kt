@@ -176,7 +176,7 @@ fun <T> GlassListRow(
                 onDismissRequest = { open = false },
                 shape = RoundedCornerShape(24.dp),
                 containerColor = c.menu,
-            ) {
+            ) { dev.cluvex.zedsecure.ui.tv.TvFocusHost {
                 options.forEach { (value, label) ->
                     DropdownMenuItem(
                         text = { Text(label, style = GlassType.body(), color = c.label) },
@@ -193,7 +193,7 @@ fun <T> GlassListRow(
                         },
                     )
                 }
-            }
+            }}
         }
     }
 }
