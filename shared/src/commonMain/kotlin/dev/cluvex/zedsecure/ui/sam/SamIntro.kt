@@ -67,7 +67,9 @@ private val CARDS = listOf(
     ),
 )
 
-private const val KEY_DONE = "sam_intro_v1"
+/** Set once the first-run intro was finished or skipped. */
+const val SAM_INTRO_DONE_KEY = "sam_intro_v1"
+private const val KEY_DONE = SAM_INTRO_DONE_KEY
 private val BG = Color(0xFF0B0C0D)
 private val CARD = Color(0xFF17191B)
 private val ACCENT = Color(0xFFC7F24E)

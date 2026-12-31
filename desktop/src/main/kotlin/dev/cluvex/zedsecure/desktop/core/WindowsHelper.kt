@@ -29,7 +29,7 @@ object WindowsHelper {
         val out = PrintWriter(OutputStreamWriter(socket.getOutputStream(), Charsets.UTF_8), true)
         val input = BufferedReader(InputStreamReader(socket.getInputStream(), Charsets.UTF_8))
         val jobs = Jobs(out)
-        jobs.clearLeftovers()
+        jobs.clearLeftovers(args.getOrNull(1)?.let { File(it).absoluteFile.parentFile })
         out.println("$HELLO $token")
         try {
             while (true) {
@@ -188,7 +188,33 @@ object WindowsHelper {
             runCommand("netsh", "advfirewall", "firewall", "delete", "rule", "name=$LAN_RULE")
         }
 
-        fun clearLeftovers() = clearNrpt()
+        fun clearLeftovers(work: File?) {
+            clearNrpt()
+            work?.let { runCatching { endOrphanTunnels(it) } }
+        }
+
+        /**
+         * A helper that was ended hard (the app killed, a crash, sign-out) left zeptun or hev running
+         * as administrator with the Wintun adapter still up. The app cannot end an administrator
+         * program, so the next helper does it before it brings a tunnel up again.
+         */
+        private fun endOrphanTunnels(workDir: File) {
+            val work = runCatching { workDir.canonicalFile }.getOrNull() ?: return
+            val me = ProcessHandle.current()
+            val myStart = me.info().startInstant().orElse(null) ?: return
+            ProcessHandle.allProcesses().filter { handle ->
+                if (handle.pid() == me.pid()) return@filter false
+                val info = handle.info()
+                val command = info.command().orElse(null) ?: return@filter false
+                if (File(command).name.lowercase() !in TUNNEL_ENGINES) return@filter false
+                val started = info.startInstant().orElse(null) ?: return@filter false
+                isOrphanEngine(File(command), work, started, myStart)
+            }.forEach { handle ->
+                println("ending ${handle.info().command().orElse("")} (${handle.pid()}) left by an earlier helper")
+                handle.destroyForcibly()
+                runCatching { handle.onExit().get(5, TimeUnit.SECONDS) }
+            }
+        }
 
         private fun clearNrpt() {
             runCatching { WinApi.deleteMachineKey(NRPT_KEY) }
@@ -347,6 +373,7 @@ object WindowsHelper {
     private const val OC_WAIT_MS = 90_000L
     private const val STOP_WAIT_MS = 10_000L
     private const val HEV_STOP_WAIT_MS = 1_500L
+    private val TUNNEL_ENGINES = setOf("zeptun.exe", "hev-socks5-tunnel.exe", "xray.exe")
     private const val LAN_RULE = "SamVPN LAN sharing"
     private const val POLL_MS = 200L
 }
