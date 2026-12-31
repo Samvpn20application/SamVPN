@@ -888,7 +888,9 @@ object DesktopVpn {
         dev.cluvex.zedsecure.desktop.core.MacTunHelper.close()
     }
 
+    /** Cleans up after a run that did not quit properly. Blocks briefly; call it off the UI thread. */
     fun repairLeftovers() {
+        runCatching { dev.cluvex.zedsecure.desktop.core.DesktopLeftovers.clean(work) }
         if (Os.current != Os.MACOS || !dev.cluvex.zedsecure.desktop.core.MacTunHelper.dnsLeftBehind) return
         thread(name = "desktop-repair") {
             val repaired = dev.cluvex.zedsecure.desktop.core.MacTunHelper.repair(

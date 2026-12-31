@@ -1,19 +1,96 @@
 package dev.cluvex.zedsecure.desktop.core
 
 object SystemProxy {
-    fun set(host: String, port: Int): Boolean = when (Os.current) {
-        Os.LINUX -> linux(host, port, on = true)
-        Os.WINDOWS -> windows(host, port, on = true)
-        Os.MACOS -> macos(host, port, on = true)
-        else -> false
+    /**
+     * Written while SamVPN has the system proxy pointed at itself. A run that was killed or crashed
+     * never cleared it, which left Windows sending every app to a dead local port until someone
+     * found the proxy switch; the next start puts it back with [restoreIfLeftBehind].
+     */
+    private val marker: java.io.File
+        get() = java.io.File(dev.cluvex.zedsecure.desktop.platform.DesktopKeyValueStore.configDir(), "system-proxy.owned")
+
+    @Volatile private var setThisRun = false
+
+    @Synchronized
+    fun set(host: String, port: Int): Boolean {
+        val done = when (Os.current) {
+            Os.LINUX -> linux(host, port, on = true)
+            Os.WINDOWS -> windows(host, port, on = true)
+            Os.MACOS -> macos(host, port, on = true)
+            else -> false
+        }
+        if (done) {
+            setThisRun = true
+            runCatching { marker.parentFile.mkdirs(); marker.writeText("$host:$port") }
+        }
+        return done
     }
 
-    fun clear(): Boolean = when (Os.current) {
-        Os.LINUX -> linux("", 0, on = false)
-        Os.WINDOWS -> windows("", 0, on = false)
-        Os.MACOS -> macos("", 0, on = false)
-        else -> false
+    @Synchronized
+    fun clear(): Boolean {
+        val done = when (Os.current) {
+            Os.LINUX -> linux("", 0, on = false)
+            Os.WINDOWS -> windows("", 0, on = false)
+            Os.MACOS -> macos("", 0, on = false)
+            else -> false
+        }
+        if (done) {
+            setThisRun = false
+            marker.delete()
+        }
+        return done
     }
+
+    /** Quit could not finish its teardown: at least do not leave the system proxy pointing at SamVPN. */
+    fun clearIfSetThisRun(): Boolean = setThisRun && clear()
+
+    /**
+     * Turns the system proxy off when an earlier run left it pointing at SamVPN. A proxy the user
+     * changed since then is left alone. True when something was put back.
+     */
+    @Synchronized
+    fun restoreIfLeftBehind(): Boolean {
+        if (setThisRun) return false
+        val ours = runCatching { marker.takeIf { it.isFile }?.readText()?.trim() }.getOrNull() ?: return false
+        if (Os.current == Os.WINDOWS) {
+            val (enabled, server) = windowsCurrent() ?: return false
+            if (!leftBehind(ours, enabled, server)) {
+                marker.delete()
+                return false
+            }
+        }
+        return clear()
+    }
+
+    /** Windows still sends traffic to the proxy SamVPN set ([ours] is its host:port). */
+    internal fun leftBehind(ours: String, enabled: Boolean, server: String?): Boolean {
+        if (!enabled || server.isNullOrBlank()) return false
+        val entries = server.split(';').map { it.substringAfter('=').trim() }
+        return entries.any { it.equals(ours, ignoreCase = true) }
+    }
+
+    private fun windowsCurrent(): Pair<Boolean, String?>? {
+        val (code, text) = exec("reg", "query", INTERNET_SETTINGS, timeoutSec = 10)
+        if (code != 0) return null
+        return parseRegQuery(text)
+    }
+
+    /** ProxyEnable and ProxyServer out of `reg query` output. */
+    internal fun parseRegQuery(text: String): Pair<Boolean, String?> {
+        var enabled = false
+        var server: String? = null
+        text.lineSequence().map { it.trim() }.forEach { line ->
+            val parts = line.split(Regex("\\s{2,}|\\t+"), limit = 3)
+            if (parts.size < 3) return@forEach
+            when (parts[0]) {
+                "ProxyEnable" -> enabled = parts[2].trim().let { it == "0x1" || it == "1" }
+                "ProxyServer" -> server = parts[2].trim()
+            }
+        }
+        return enabled to server
+    }
+
+    private const val INTERNET_SETTINGS = """HKCU\Software\Microsoft\Windows\CurrentVersion\Internet Settings"""
 
     private val bypass = listOf("localhost", "127.0.0.0/8", "::1", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")
 
