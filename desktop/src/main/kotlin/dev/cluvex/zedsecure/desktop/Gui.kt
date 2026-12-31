@@ -82,6 +82,7 @@ import dev.cluvex.zedsecure.desktop.core.Os
 import dev.cluvex.zedsecure.desktop.core.TunMode
 import dev.cluvex.zedsecure.desktop.platform.AdminPassword
 import dev.cluvex.zedsecure.desktop.platform.DesktopKeyValueStore
+import dev.cluvex.zedsecure.desktop.platform.DesktopLifecycleLog
 import dev.cluvex.zedsecure.desktop.platform.DesktopProbe
 import dev.cluvex.zedsecure.desktop.platform.DesktopPlatform
 import dev.cluvex.zedsecure.desktop.platform.DesktopSettings
@@ -98,7 +99,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import java.awt.GraphicsEnvironment
 
 private val configRepository by lazy { ConfigRepository(DesktopKeyValueStore("configs", durable = true)) }
-private val desktopSettings by lazy { DesktopSettings(DesktopKeyValueStore("settings")) }
+private val desktopSettings by lazy { DesktopSettings(DesktopKeyValueStore("settings", durable = true)) }
 
 private val WIN_W = 420.dp
 private val WIN_H = 860.dp
@@ -127,14 +128,24 @@ fun main(args: Array<String>) {
         println("SamVPN $BUILD_VERSION")
         return
     }
+    if (args.firstOrNull() == "--quit") {
+        println(if (SingleInstance.requestQuit()) "Asked SamVPN to quit" else "SamVPN is not running")
+        return
+    }
+    val launchedAt = System.currentTimeMillis()
     if (!SingleInstance.claim()) {
         println("SamVPN is already running; its window was brought to the front")
         return
     }
+    DesktopLifecycleLog.write("start SamVPN $BUILD_VERSION on ${Os.current} (${System.getProperty("os.name")})")
+    Thread.setDefaultUncaughtExceptionHandler { thread, error ->
+        DesktopLifecycleLog.write("uncaught error on ${thread.name}: $error")
+        error.printStackTrace()
+    }
     AppInfo.versionName = BUILD_VERSION
     dev.cluvex.zedsecure.desktop.core.PrivateDirs.dropSharedLeftover()
     dev.cluvex.zedsecure.core.SshHostKeys.attach(DesktopKeyValueStore("ssh-keys", durable = true))
-    Runtime.getRuntime().addShutdownHook(Thread { runCatching { DesktopVpn.shutdown() } })
+    Runtime.getRuntime().addShutdownHook(Thread({ DesktopExit.onJvmShutdown() }, "desktop-shutdown-hook"))
 
     val rendering = DesktopRendering.apply(
         runCatching { desktopSettings.settings.value.renderingMode }.getOrDefault(RenderingMode.Auto),
@@ -153,11 +164,14 @@ fun main(args: Array<String>) {
 
     val background = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO)
     wireDesktopServices(configRepository, desktopSettings, background)
-    DesktopVpn.repairLeftovers()
     val startHidden = desktopSettings.settings.value.startInTray || START_IN_TRAY in args
-    if (desktopSettings.settings.value.autoConnectOnBoot && configRepository.activeProfile() != null) {
-        LogBus.append("I/Desktop connecting at start")
-        DesktopVpn.toggle(configRepository)
+    // Off the main thread: the window comes up first, whatever cleaning up or connecting takes.
+    background.launch {
+        DesktopVpn.repairLeftovers()
+        if (desktopSettings.settings.value.autoConnectOnBoot && configRepository.activeProfile() != null) {
+            LogBus.append("I/Desktop connecting at start")
+            DesktopVpn.toggle(configRepository)
+        }
     }
 
     kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO).launch {
@@ -168,7 +182,14 @@ fun main(args: Array<String>) {
         }
     }
     if (Os.current == Os.LINUX) LinuxDesktop.claimWindowClass()
-    application {
+    val ended = runCatching { runApplication(startHidden, launchedAt) }
+    ended.exceptionOrNull()?.let { DesktopLifecycleLog.write("the window failed: $it"); it.printStackTrace() }
+    DesktopExit.finish(if (ended.isSuccess) 0 else 1)
+}
+
+private fun runApplication(startHidden: Boolean, launchedAt: Long) {
+    // Return here instead of exiting inside Compose, so DesktopExit.finish decides how the process ends.
+    application(exitProcessOnExit = false) {
         setSingletonImageLoaderFactory { ctx ->
             ImageLoader.Builder(ctx).components { add(SvgDecoder.Factory()) }.build()
         }
@@ -220,9 +241,17 @@ fun main(args: Array<String>) {
         val noTrayGnomeHint = stringResource(Res.string.tray_missing_gnome)
         var noTrayNoticeShown by remember { mutableStateOf(false) }
         LaunchedEffect(Unit) {
+            SingleInstance.markReady()
+            DesktopLifecycleLog.write("ui ready in ${System.currentTimeMillis() - launchedAt} ms")
             SingleInstance.showRequests.collect {
                 windowVisible = true
                 raiseWindow++
+            }
+        }
+        LaunchedEffect(Unit) {
+            SingleInstance.quitRequests.collect {
+                DesktopExit.requested("SamVPN --quit")
+                exitApplication()
             }
         }
         val status by remember {
@@ -399,7 +428,7 @@ fun main(args: Array<String>) {
                     windowVisible = !windowVisible
                     if (windowVisible) raiseWindow++
                 })
-                add(TrayEntry.Action(labelQuit) { DesktopVpn.shutdown(); exitApplication() })
+                add(TrayEntry.Action(labelQuit) { DesktopExit.requested("tray Quit"); exitApplication() })
             }
             val trayIconKey = when {
                 connected -> "connected"
@@ -450,7 +479,7 @@ fun main(args: Array<String>) {
                             }
                         }
                     }
-                    else -> { DesktopVpn.shutdown(); exitApplication() }
+                    else -> { DesktopExit.requested("window closed"); exitApplication() }
                 }
             },
             visible = windowVisible,
@@ -473,6 +502,7 @@ fun main(args: Array<String>) {
                 java.awt.Toolkit.getDefaultToolkit().addAWTEventListener(listener, java.awt.AWTEvent.MOUSE_EVENT_MASK)
                 onDispose { java.awt.Toolkit.getDefaultToolkit().removeAWTEventListener(listener) }
             }
+            LaunchedEffect(Unit) { DesktopLifecycleLog.write("window composed (visible=$windowVisible)") }
             LaunchedEffect(raiseWindow) {
                 if (raiseWindow > 0) {
                     window.isMinimized = false
