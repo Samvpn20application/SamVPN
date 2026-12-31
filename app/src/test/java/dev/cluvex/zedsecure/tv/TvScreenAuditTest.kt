@@ -59,6 +59,7 @@ class TvScreenAuditTest(private val design: AppDesign) {
     /** Returns problems found on the page on show (empty when it is fine). */
     private fun auditCurrent(name: String): List<String> {
         val problems = mutableListOf<String>()
+        h.clearTrace()
         rule.runOnUiThread { h.tv.focusNav() }
         h.settle()
         val seenTop = HashSet<Int>()
@@ -76,6 +77,7 @@ class TvScreenAuditTest(private val design: AppDesign) {
         look()
         h.press(KeyEvent.KEYCODE_DPAD_UP)
         look()
+        if (h.focusedNodes().isEmpty() && !h.tv.navHasFocus) problems += "$name: UP from the bar left nothing focused (${h.state()})"
         var presses = 0
         while (!h.tv.navHasFocus && presses < 45) {
             h.press(KeyEvent.KEYCODE_DPAD_DOWN)
@@ -86,9 +88,9 @@ class TvScreenAuditTest(private val design: AppDesign) {
                 break
             }
         }
-        if (!h.tv.navHasFocus) problems += "$name: DOWN x$presses did not end on the bottom bar (${h.state()})"
+        if (!h.tv.navHasFocus) problems += "$name: DOWN x$presses did not end on the bottom bar (${h.state()})${h.trace(10)}"
         val clipped = all.filterKeys { it !in seenTop || it !in seenBottom }
-        if (clipped.isNotEmpty()) problems += "$name: never fully visible above the bar: ${clipped.values.take(6)}"
+        if (clipped.isNotEmpty()) problems += "$name: never fully visible above the bar: ${clipped.values.take(6)} (bar top ${rule.navTop()})${h.trace(8)}"
         return problems
     }
 

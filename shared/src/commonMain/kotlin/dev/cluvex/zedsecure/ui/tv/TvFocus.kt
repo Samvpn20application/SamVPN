@@ -93,21 +93,33 @@ class TvState {
     /** The top-level screen on show (TopDestination name), for UI tests and diagnostics. */
     var screen by mutableStateOf("")
 
+    /** True while focus is anywhere inside the screen content area. */
+    var contentHasFocus by mutableStateOf(false)
+
     /** True while the home connect control has focus. */
     var connectHasFocus by mutableStateOf(false)
 
     /** Vertical scroll containers on show (newest last): D-pad scrolls them when no focusable item is left. */
-    internal val scrollers = mutableListOf<ScrollState>()
+    internal val scrollers = mutableListOf<TvScroller>()
 
     internal var scope: CoroutineScope? = null
 
-    /** Scrolls the newest scroll container a step in [forward] direction; false when it can't move. */
+    /**
+     * The scroll container D-pad should move: the innermost one holding focus, else the biggest one on show
+     * (hidden or collapsed containers with no viewport never count).
+     */
+    internal fun activeScroller(): ScrollState? =
+        scrollers.lastOrNull { it.hasFocus && it.state.viewportSize > 0 }?.state
+            ?: scrollers.filter { it.state.viewportSize > 0 }.maxByOrNull { it.state.viewportSize }?.state
+
+    /** Scrolls the active scroll container a step in [forward] direction; false when it can't move. */
     fun scrollStep(forward: Boolean): Boolean {
-        val s = scrollers.lastOrNull() ?: return false
+        val s = activeScroller() ?: return false
         val can = if (forward) s.canScrollForward else s.canScrollBackward
         if (!can) return false
-        val step = (s.viewportSize.takeIf { it > 0 } ?: 600) * 0.4f
+        val step = s.viewportSize * 0.4f
         val sc = scope ?: return false
+        TvFocusDebug.log { "scrollStep forward=$forward value=${s.value}/${s.maxValue} viewport=${s.viewportSize}" }
         sc.launch { s.animateScrollBy(if (forward) step else -step) }
         return true
     }
@@ -132,8 +144,19 @@ val TvMinTarget = 56.dp
 val TvFocusRingKey = SemanticsPropertyKey<Rect>("TvFocusRing")
 var SemanticsPropertyReceiver.tvFocusRing by TvFocusRingKey
 
+internal class TvScroller(val state: ScrollState) {
+    var hasFocus = false
+}
+
 /** Test hook: how many times a focus ring frame was drawn. */
 object TvFocusDebug {
+    /** When non-null, D-pad decisions are appended here (UI tests print it on failure). */
+    var trace: MutableList<String>? = null
+
+    internal inline fun log(msg: () -> String) {
+        trace?.let { if (it.size < 4000) it += msg() }
+    }
+
     var ringDraws: Int = 0
 
     /** The live [TvState] (for UI tests). */
@@ -281,7 +304,21 @@ fun Modifier.tvFocusRing(root: Boolean): Modifier {
                             if (!focusManager.moveFocus(FocusDirection.Up) && !tv.focusContent()) tv.scrollStep(forward = false)
                             true
                         }
-                        e.key == Key.DirectionUp -> focusManager.moveFocus(FocusDirection.Up) || tv.scrollStep(forward = false)
+                        e.key == Key.DirectionUp -> {
+                            // At the top there is nothing to go to: keep focus (an unhandled UP made Android move
+                            // focus out of the Compose view, leaving no focused item and no ring).
+                            if (!focusManager.moveFocus(FocusDirection.Up)) tv.scrollStep(forward = false)
+                            true
+                        }
+                        else -> false
+                    }
+                }.onKeyEvent { e ->
+                    // LEFT/RIGHT nobody handled (e.g. at the edge of a row): move focus ourselves and consume, so
+                    // the framework never hands focus outside the Compose view. Sliders etc. consume them first.
+                    if (e.type != KeyEventType.KeyDown) return@onKeyEvent false
+                    when (e.key) {
+                        Key.DirectionLeft -> { focusManager.moveFocus(FocusDirection.Left); true }
+                        Key.DirectionRight -> { focusManager.moveFocus(FocusDirection.Right); true }
                         else -> false
                     }
                 }
@@ -306,10 +343,14 @@ fun Modifier.tvFocusRing(root: Boolean): Modifier {
  */
 internal fun tvMoveDown(tv: TvState, fm: FocusManager, focusedRect: () -> Rect?) {
     val before = focusedRect()
-    if (fm.moveFocus(FocusDirection.Down)) {
+    val moved = fm.moveFocus(FocusDirection.Down)
+    TvFocusDebug.log { "DOWN from $before: 2D moved=$moved nav=${tv.navHasFocus} now=${focusedRect()}" }
+    if (moved) {
         if (!tv.navHasFocus || before == null) return
         // 2D search left the content for the bar: go back and look for a later item below.
-        if (!tv.focusContent() || tv.navHasFocus) { tv.focusNav(); return }
+        val restored = tv.focusContent() && !tv.navHasFocus
+        TvFocusDebug.log { "  restore content=$restored now=${focusedRect()}" }
+        if (!restored) { tv.focusNav(); return }
     } else if (before == null) {
         tv.focusNav()
         return
@@ -326,7 +367,9 @@ internal fun tvMoveDown(tv: TvState, fm: FocusManager, focusedRect: () -> Rect?)
 /** Moves with Next (reading order) until an item strictly below [before] has focus; false if none. */
 private fun tvNextBelow(tv: TvState, fm: FocusManager, before: Rect, focusedRect: () -> Rect?): Boolean {
     repeat(24) {
-        if (!fm.moveFocus(FocusDirection.Next) || tv.navHasFocus) return false
+        val ok = fm.moveFocus(FocusDirection.Next)
+        TvFocusDebug.log { "  Next ok=$ok nav=${tv.navHasFocus} now=${focusedRect()}" }
+        if (!ok || tv.navHasFocus) return false
         val r = focusedRect() ?: return false
         if (r.top < before.top - 1f) return false // wrapped around to the top
         if (r.top >= before.top + minOf(before.height, 8f) - 0.5f && r.top > before.top + 0.5f) return true
@@ -344,15 +387,16 @@ fun Modifier.tvFocusableBlock(): Modifier {
     return this.focusable()
 }
 
-/** Registers [state] as the scroll container on show, so D-pad can scroll text with nothing focusable. TV only. */
+/** Registers [state] as a scroll container on show, so D-pad can scroll text with nothing focusable. TV only. */
 @Composable
 fun Modifier.tvScrollTarget(state: ScrollState): Modifier {
     val tv = LocalTv.current ?: return this
-    androidx.compose.runtime.DisposableEffect(tv, state) {
-        tv.scrollers.add(state)
-        onDispose { tv.scrollers.remove(state) }
+    val entry = remember(state) { TvScroller(state) }
+    androidx.compose.runtime.DisposableEffect(tv, entry) {
+        tv.scrollers.add(entry)
+        onDispose { tv.scrollers.remove(entry) }
     }
-    return this
+    return this.onFocusChanged { entry.hasFocus = it.hasFocus }
 }
 
 /** Bridges the composable ring to its anchor node (a never-focusable focus group around the content). */
@@ -443,7 +487,8 @@ fun Modifier.tvNavItem(selected: Boolean): Modifier {
 @Composable
 fun Modifier.tvContentGroup(): Modifier {
     val tv = LocalTv.current ?: return this
-    return this.testTag(TV_CONTENT_TAG).focusRequester(tv.contentRequester).focusRestorer().focusGroup()
+    return this.testTag(TV_CONTENT_TAG).onFocusChanged { tv.contentHasFocus = it.hasFocus }
+        .focusRequester(tv.contentRequester).focusRestorer().focusGroup()
 }
 
 /** The bottom bar's container: tracks whether focus is inside it (TV only). */

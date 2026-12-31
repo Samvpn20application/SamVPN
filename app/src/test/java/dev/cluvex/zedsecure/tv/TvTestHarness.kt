@@ -78,7 +78,15 @@ class TvHarness(private val rule: TvRule, private val design: AppDesign, private
     var toggles = 0
     val tv: TvState get() = TvFocusDebug.state ?: error("TvRoot did not install a TvState: the scaffold is not in TV mode")
 
-    init { TvFocusDebug.state = null }
+    init {
+        TvFocusDebug.state = null
+        TvFocusDebug.trace = mutableListOf()
+    }
+
+    /** The last D-pad decisions (TvFocus trace), for failure messages. */
+    fun trace(n: Int = 14): String = TvFocusDebug.trace.orEmpty().takeLast(n).joinToString("\n    ", prefix = "\n    ")
+
+    fun clearTrace() { TvFocusDebug.trace?.clear() }
 
     private val settleMs = System.getProperty("tv.settle")?.toLongOrNull() ?: 450L
 

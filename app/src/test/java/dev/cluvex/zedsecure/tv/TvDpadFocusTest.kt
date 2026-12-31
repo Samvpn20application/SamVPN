@@ -60,7 +60,7 @@ class TvDpadFocusTest(private val design: AppDesign) {
             h.press(KeyEvent.KEYCODE_DPAD_DOWN)
             assertSomethingFocused("$step DOWN #${i + 1}")
         }
-        assertTrue("[$design] DOWN x$max never reached the bottom bar ($step; ${h.state()})", h.tv.navHasFocus)
+        assertTrue("[$design] DOWN x$max never reached the bottom bar ($step; ${h.state()})${h.trace()}", h.tv.navHasFocus)
         return max
     }
 
@@ -145,6 +145,9 @@ class TvDpadFocusTest(private val design: AppDesign) {
         downToNav(12, "home")
         openTab("Servers")
         h.press(KeyEvent.KEYCODE_DPAD_UP)
+        // Noir shows the connection status pill above its dock (part of the bar chrome) once a server is
+        // active: the first UP may land there, the next one enters the list.
+        if (h.tv.navHasFocus) h.press(KeyEvent.KEYCODE_DPAD_UP)
         assertTrue("[$design] UP from the bar did not enter the server list (${h.state()})", !h.tv.navHasFocus)
         val seen = LinkedHashSet<String>()
         var presses = 0

@@ -181,13 +181,14 @@ abstract class TvQrSettingsBase(private val design: AppDesign) {
         rule.runOnUiThread { h.tv.focusNav() }
         h.settle()
         h.press(KeyEvent.KEYCODE_DPAD_UP)
-        assertTrue("$tag UP from the bar did not enter the settings (${h.state()})", !h.tv.navHasFocus)
+        assertTrue("$tag UP from the bar did not enter the settings (${h.state()})", !h.tv.navHasFocus && focusedMerged() != null)
         // Walk to the top first.
         var guard = 0
         var last: Int? = null
         while (guard++ < 80) {
             h.press(KeyEvent.KEYCODE_DPAD_UP)
             val id = focusedMerged()?.id
+            assertTrue("$tag UP #$guard lost focus (${h.state()})${h.trace()}", id != null)
             if (id == last) break
             last = id
         }
@@ -210,9 +211,9 @@ abstract class TvQrSettingsBase(private val design: AppDesign) {
             presses++
             if (h.tv.navHasFocus) break
             val f = focusedMerged()
-            assertTrue("$tag focus lost after DOWN #$presses (${h.state()})", f != null)
+            assertTrue("$tag focus lost after DOWN #$presses (${h.state()})${h.trace()}", f != null)
             val r = rowOf[f!!.id]
-            assertTrue("$tag DOWN #$presses focused something outside the settings rows: ${h.focusedLabel()}", r != null)
+            assertTrue("$tag DOWN #$presses focused something outside the settings rows: ${h.focusedLabel()}${h.trace()}", r != null)
             if (r != visitedRows.last()) visitedRows += r!!
             val b = f.boundsInRoot
             assertTrue(
@@ -221,9 +222,9 @@ abstract class TvQrSettingsBase(private val design: AppDesign) {
             )
             assertTrue("$tag no focus ring after DOWN #$presses", h.ringRects().isNotEmpty())
         }
-        assertTrue("$tag DOWN x$presses never reached the bottom bar (${h.state()})", h.tv.navHasFocus)
+        assertTrue("$tag DOWN x$presses never reached the bottom bar (${h.state()})${h.trace()}", h.tv.navHasFocus)
         assertEquals(
-            "$tag DOWN skipped or reordered settings rows: visited $visitedRows of ${rows.size} rows",
+            "$tag DOWN skipped or reordered settings rows: visited $visitedRows of ${rows.size} rows${h.trace(30)}",
             (0 until rows.size).toList(),
             visitedRows,
         )

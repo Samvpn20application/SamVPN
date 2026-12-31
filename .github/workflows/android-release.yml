@@ -68,6 +68,11 @@ jobs:
         run: |
           umask 077
           if [ "$USE_PLAY" = "true" ]; then
+            [ -n "$PLAY_KEYSTORE_BASE64" ] && [ -n "$PLAY_KEY_ALIAS" ] || { echo "::error::PLAY_KEYSTORE_BASE64 / PLAY_KEY_ALIAS secrets are empty; nothing can be signed"; exit 1; }
+          else
+            [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEY_ALIAS" ] || { echo "::error::KEYSTORE_BASE64 / KEY_ALIAS secrets are empty; nothing can be signed"; exit 1; }
+          fi
+          if [ "$USE_PLAY" = "true" ]; then
             printf '%s' "$PLAY_KEYSTORE_BASE64" | base64 -d > release.keystore
             STORE_PW="$PLAY_KEYSTORE_PASSWORD"; KEY_PW="$PLAY_KEY_PASSWORD"; ALIAS="$PLAY_KEY_ALIAS"
           else
@@ -83,17 +88,23 @@ jobs:
           build || build
 
       - name: Name them for people
+        env:
+          # v2 signing certificate every published SamVPN APK carries; anything else must not ship.
+          EXPECTED_CERT: "5b11e6f9290f9677d560dd3d5d0ae13d0e8e28ee600114b88345df4618138f92"
         run: |
           set -e
           mkdir -p dist
           V='${{ steps.v.outputs.name }}'
-          for abi in arm64-v8a armeabi-v7a x86 x86_64; do
+          for abi in arm64-v8a armeabi-v7a x86_64; do
             src="app/build/outputs/apk/release/app-$abi-release.apk"
             [ -f "$src" ] || { echo "::error::$src was not built"; exit 1; }
-            cp "$src" "dist/ZedSecure-$V-$abi.apk"
+            cp "$src" "dist/SamVPN-$V-$abi.apk"
           done
+          # TV / Android box: the Gradle universal APK (arm64 + armv7 + x86_64 for x86 boxes).
+          cp app/build/outputs/apk/release/app-universal-release.apk "dist/SamVPN-$V-TV.apk"
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          python3 tools/universal-apk.py "dist/ZedSecure-$V-arm64-v8a.apk" /tmp/universal.apk "dist/ZedSecure-$V-armeabi-v7a.apk"
+          # Phones: universal = arm64 + armv7 only.
+          python3 tools/universal-apk.py "dist/SamVPN-$V-arm64-v8a.apk" /tmp/universal.apk "dist/SamVPN-$V-armeabi-v7a.apk"
           "$BT/zipalign" -f -P 16 4 /tmp/universal.apk /tmp/universal-aligned.apk
           STORE_PW=$(grep '^storePassword=' keystore.properties | cut -d= -f2-) \
           KEY_PW=$(grep '^keyPassword=' keystore.properties | cut -d= -f2-) \
@@ -101,17 +112,21 @@ jobs:
             --ks-key-alias "$(grep '^keyAlias=' keystore.properties | cut -d= -f2-)" \
             --ks-pass env:STORE_PW --key-pass env:KEY_PW \
             --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled false --v4-signing-enabled false \
-            --out "dist/ZedSecure-$V-universal.apk" /tmp/universal-aligned.apk
+            --out "dist/SamVPN-$V-universal.apk" /tmp/universal-aligned.apk
           rm -f /tmp/universal.apk /tmp/universal-aligned.apk
-          for apk in dist/ZedSecure-*.apk; do
+          CODE=$(grep '^zedsecure.versionCode=' gradle.properties | cut -d= -f2)
+          for apk in dist/SamVPN-*.apk; do
             "$BT/apksigner" verify "$apk"
-            a=$("$BT/apksigner" verify --print-certs "$apk" | grep -m1 'SHA-256' | awk '{print $NF}')
-            b=$("$BT/apksigner" verify --print-certs "dist/ZedSecure-$V-arm64-v8a.apk" | grep -m1 'SHA-256' | awk '{print $NF}')
-            [ "$a" = "$b" ] || { echo "::error::$apk is signed with a different key"; exit 1; }
+            cert=$("$BT/apksigner" verify --print-certs "$apk" | grep -m1 'certificate SHA-256 digest' | awk '{print $NF}')
+            [ "$cert" = "$EXPECTED_CERT" ] || { echo "::error::$apk is signed with $cert, not the SamVPN certificate"; exit 1; }
+            badging=$("$BT/aapt2" dump badging "$apk" | head -1)
+            echo "$apk: $badging"
+            echo "$badging" | grep -q "name='com.samvpn.app' versionCode='$CODE' versionName='$V'" \
+              || { echo "::error::$apk is not com.samvpn.app $V ($CODE)"; exit 1; }
           done
-          "$BT/aapt2" dump badging "dist/ZedSecure-$V-universal.apk" | grep -q "native-code: 'arm64-v8a' 'armeabi-v7a'" \
+          "$BT/aapt2" dump badging "dist/SamVPN-$V-universal.apk" | grep -q "native-code: 'arm64-v8a' 'armeabi-v7a'" \
             || { echo "::error::the universal APK does not carry both ARM ABIs"; exit 1; }
-          ( cd dist && sha256sum ZedSecure-*.apk > SHA256SUMS-android.txt )
+          ( cd dist && sha256sum SamVPN-*.apk > SHA256SUMS-android.txt && cat SHA256SUMS-android.txt )
           ls -l dist
 
       - name: Forget the key

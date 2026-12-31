@@ -162,6 +162,16 @@ fun SettingsScreen(
 
     BackHandler(enabled = page != SettingsPage.Root) { goUp() }
 
+    // TV: opening a page (OK on a row, BACK to the parent, a deep link) removes the focused row, which left
+    // the remote with no focus and no ring until a key was pressed. Give the new page its first item.
+    val tvState = dev.cluvex.zedsecure.ui.tv.LocalTv.current
+    if (tvState != null) {
+        androidx.compose.runtime.LaunchedEffect(page) {
+            kotlinx.coroutines.delay(450)
+            if (!tvState.navHasFocus && !tvState.contentHasFocus) tvState.focusContent()
+        }
+    }
+
     val stateHolder = rememberSaveableStateHolder()
 
     val goBack: (() -> Unit)? = if (page == SettingsPage.Root) null else goUp

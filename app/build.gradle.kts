@@ -113,6 +113,12 @@ android {
         }
     }
 
+    lint {
+        // AGP 9.3 lint crashes initializing InferredThreadDetector ("Can't initialize detector"), which
+        // aborts the whole lint run; its single issue is ThreadConstraint. Everything else still runs.
+        disable += "ThreadConstraint"
+    }
+
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
