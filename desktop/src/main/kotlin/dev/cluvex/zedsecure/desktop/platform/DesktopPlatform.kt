@@ -46,6 +46,12 @@ object DesktopPlatform : Platform {
         )
     }
 
+    private val samPrefs by lazy { DesktopSamPrefs(DesktopKeyValueStore(DesktopSamPrefs.FILE, durable = true)) }
+
+    override fun samPref(key: String): String? = samPrefs.get(key)
+
+    override fun setSamPref(key: String, value: String?) = samPrefs.set(key, value)
+
     override val dnsScanner: dev.cluvex.zedsecure.scan.ScanBackend? get() = scanner
 
     private val aether by lazy {

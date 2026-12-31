@@ -6,6 +6,7 @@ import dev.cluvex.zedsecure.platform.KeyValueStore
 import java.io.File
 import java.io.FileOutputStream
 import java.nio.file.AtomicMoveNotSupportedException
+import java.nio.file.FileSystemException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption.ATOMIC_MOVE
 import java.nio.file.StandardCopyOption.REPLACE_EXISTING
@@ -63,10 +64,37 @@ class DesktopKeyValueStore(
             props.store(out, "SamVPN")
             if (durable) out.fd.sync()
         }
+        replaceWith(tmp)
+    }
+
+    /**
+     * Puts the freshly written copy in place. On Windows the rename fails while anything else has the
+     * file open (an antivirus scan, the search indexer, a backup tool): the change was then dropped,
+     * so settings and the first-run flag came back on the next start. Wait a little and try again,
+     * and as a last resort write over the file in place.
+     */
+    private fun replaceWith(tmp: File) {
+        var last: Exception? = null
+        for (attempt in 0 until MOVE_ATTEMPTS) {
+            try {
+                try {
+                    Files.move(tmp.toPath(), file.toPath(), REPLACE_EXISTING, ATOMIC_MOVE)
+                } catch (_: AtomicMoveNotSupportedException) {
+                    Files.move(tmp.toPath(), file.toPath(), REPLACE_EXISTING)
+                }
+                return
+            } catch (e: FileSystemException) {
+                last = e
+                Thread.sleep(MOVE_RETRY_MS * (attempt + 1))
+            }
+        }
         try {
-            Files.move(tmp.toPath(), file.toPath(), REPLACE_EXISTING, ATOMIC_MOVE)
-        } catch (_: AtomicMoveNotSupportedException) {
-            Files.move(tmp.toPath(), file.toPath(), REPLACE_EXISTING)
+            Files.copy(tmp.toPath(), file.toPath(), REPLACE_EXISTING)
+            tmp.delete()
+            LogBus.append("W/Desktop ${file.name} was busy; saved it in place")
+        } catch (e: Exception) {
+            last?.let(e::addSuppressed)
+            throw e
         }
     }
 
@@ -80,11 +108,18 @@ class DesktopKeyValueStore(
     override fun remove(key: String) = change { remove(key) }
 
     companion object {
+        private const val MOVE_ATTEMPTS = 6
+        private const val MOVE_RETRY_MS = 40L
+
+        /** Tests and CI point this somewhere else with `-Dsamvpn.configDir=...`. */
+        const val CONFIG_DIR_PROPERTY = "samvpn.configDir"
+
         fun configDir(): File {
+            System.getProperty(CONFIG_DIR_PROPERTY)?.takeIf { it.isNotBlank() }?.let { return File(it) }
             val os = System.getProperty("os.name").lowercase()
             val home = System.getProperty("user.home")
             return when {
-                os.contains("win") -> File(System.getenv("APPDATA") ?: "$home\\AppData\\Roaming", "SamVPN")
+                os.contains("win") -> File(System.getenv("APPDATA")?.takeIf { it.isNotBlank() } ?: "$home\\AppData\\Roaming", "SamVPN")
                 os.contains("mac") -> File("$home/Library/Application Support/SamVPN")
                 else -> File(System.getenv("XDG_CONFIG_HOME") ?: "$home/.config", "zedsecure")
             }
