@@ -143,6 +143,7 @@ fun main(args: Array<String>) {
         error.printStackTrace()
     }
     AppInfo.versionName = BUILD_VERSION
+    FirstRunState.logAtStart(desktopSettings.settings.value)
     dev.cluvex.zedsecure.desktop.core.PrivateDirs.dropSharedLeftover()
     dev.cluvex.zedsecure.core.SshHostKeys.attach(DesktopKeyValueStore("ssh-keys", durable = true))
     Runtime.getRuntime().addShutdownHook(Thread({ DesktopExit.onJvmShutdown() }, "desktop-shutdown-hook"))
@@ -243,6 +244,7 @@ private fun runApplication(startHidden: Boolean, launchedAt: Long) {
         LaunchedEffect(Unit) {
             SingleInstance.markReady()
             DesktopLifecycleLog.write("ui ready in ${System.currentTimeMillis() - launchedAt} ms")
+            FirstRunState.finishForSmokeTest(desktopSettings)
             SingleInstance.showRequests.collect {
                 windowVisible = true
                 raiseWindow++

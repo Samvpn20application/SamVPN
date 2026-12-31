@@ -89,7 +89,12 @@ class DesktopKeyValueStore(
             }
         }
         try {
-            Files.copy(tmp.toPath(), file.toPath(), REPLACE_EXISTING)
+            // Replacing (rename or copy) needs delete access, which the other program's handle denies;
+            // writing into the file it has open does not.
+            FileOutputStream(file).use { out ->
+                tmp.inputStream().use { it.copyTo(out) }
+                if (durable) out.fd.sync()
+            }
             tmp.delete()
             LogBus.append("W/Desktop ${file.name} was busy; saved it in place")
         } catch (e: Exception) {
